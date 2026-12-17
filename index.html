@@ -459,6 +459,9 @@
         .opt-season-winter { background-color: #e6f0fa !important; border: 1px solid #b2cce8 !important; }
         .card-lh { background: linear-gradient(135deg, #8e44ad, #6c3483); }
         .opt-lh { background-color: #f3e8ff !important; border: 1px solid #d8b4fe !important; }
+        .card-yy { background: linear-gradient(135deg, #0d9488, #0f766e); }
+        .card-chong { background: linear-gradient(135deg, #e11d48, #be123c); }
+
         .hot8-box {
             background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
             border: 2px solid #f59e0b;
@@ -991,6 +994,55 @@
             background: #d97706;
             color: #ffffff;
         }
+
+        /* v3.5.5 六肖对六肖（五大对立属性）样式 */
+        .liuxiao-pair-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .liuxiao-pair-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+        .liuxiao-pair-title {
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .liuxiao-split-bar {
+            display: flex;
+            gap: 6px;
+        }
+        .liuxiao-half {
+            flex: 1;
+            padding: 6px 5px;
+            border-radius: 6px;
+            color: #fff;
+            text-align: center;
+            font-weight: bold;
+            position: relative;
+        }
+        .lx-jq { background: linear-gradient(135deg, #16a34a, #15803d); }
+        .lx-ys { background: linear-gradient(135deg, #d97706, #b45309); }
+        .lx-tian { background: linear-gradient(135deg, #0284c7, #0369a1); }
+        .lx-di { background: linear-gradient(135deg, #78716c, #44403c); }
+        .lx-yin { background: linear-gradient(135deg, #4f46e5, #3730a3); }
+        .lx-yang { background: linear-gradient(135deg, #e11d48, #be123c); }
+        .lx-bai { background: linear-gradient(135deg, #64748b, #475569); }
+        .lx-hei { background: linear-gradient(135deg, #1e293b, #0f172a); }
+        .lx-ji { background: linear-gradient(135deg, #0d9488, #0f766e); }
+        .lx-xiong { background: linear-gradient(135deg, #dc2626, #991b1b); }
+        .lx-cnt { display: block; font-size: 16px; font-weight: 900; margin-top: 2px; }
+        .lx-sub { display: block; font-size: 10px; opacity: 0.92; font-weight: normal; }
+    
 </style>
 </head>
 <body>
@@ -1136,6 +1188,12 @@
             <div id="statArea" class="stat-container"></div>
             <div style="font-size:13px; font-weight:bold; color:#6c3483; margin-top:12px;">4️⃣ 🤝 生肖六合双肖冷热与遗漏统计（随农历自动更新）</div>
             <div id="liuheStatArea" class="stat-container"></div>
+            <div style="font-size:13px; font-weight:bold; color:#0f766e; margin-top:12px;">5️⃣ ☯️ 阴阳双肖冷热与遗漏统计（虎鼠/牛猪/狗猴/鸡羊/马龙/蛇兔）</div>
+            <div id="yyPairStatArea" class="stat-container"></div>
+            <div style="font-size:13px; font-weight:bold; color:#be123c; margin-top:12px;">6️⃣ ⚔️ 六冲吉凶双肖冷热与遗漏统计（鼠马/牛羊/虎猴/兔鸡/龙狗/蛇猪）</div>
+            <div id="chongPairStatArea" class="stat-container"></div>
+            <div style="font-size:13px; font-weight:bold; color:#0f4c81; margin-top:12px;">5️⃣ ⚖️ 六肖对六肖冷热、连开与遗漏统计（随农历自动更新）</div>
+            <div id="liuxiaoStatArea" class="liuxiao-pair-grid"></div>
             <div class="bs-container" id="bsArea"></div>
         </div>
 
@@ -1238,6 +1296,47 @@
                         <tr><th width="18%">六合组合</th><th width="18%">地支合化</th><th width="12%">码数</th><th>包含号码与波色</th></tr>
                     </thead>
                     <tbody id="liuheRefTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 id="liuxiaoTableTitle">⚖️ 六肖对六肖属性号码对照表（随农历自动更新）</h3>
+            <div class="table-responsive-wrap">
+                <table class="ref-table-mobile">
+                    <thead>
+                        <tr>
+                            <th width="14%">对立属性</th>
+                            <th width="20%">包含六肖</th>
+                            <th width="10%">码数</th>
+                            <th>包含号码与波色</th>
+                        </tr>
+                    </thead>
+                    <tbody id="liuxiaoRefTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 id="yyPairTableTitle">☯️ 阴阳双肖号码对照表（虎鼠/牛猪/狗猴/鸡羊/马龙/蛇兔 · 随农历自动更新）</h3>
+            <div class="table-responsive-wrap">
+                <table class="ref-table-mobile">
+                    <thead>
+                        <tr><th width="18%">双肖组合</th><th width="18%">阴阳属性</th><th width="12%">码数</th><th>包含号码与波色</th></tr>
+                    </thead>
+                    <tbody id="yyPairRefTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 id="chongPairTableTitle">⚔️ 六冲吉凶双肖号码对照表（鼠马/牛羊/虎猴/兔鸡/龙狗/蛇猪 · 随农历自动更新）</h3>
+            <div class="table-responsive-wrap">
+                <table class="ref-table-mobile">
+                    <thead>
+                        <tr><th width="18%">双肖组合</th><th width="18%">吉凶/相冲</th><th width="12%">码数</th><th>包含号码与波色</th></tr>
+                    </thead>
+                    <tbody id="chongPairRefTableBody"></tbody>
                 </table>
             </div>
         </div>
@@ -1685,6 +1784,123 @@
         '龙鸡': '龙合鸡', '蛇猴': '蛇合猴', '马羊': '马合羊'
     };
 
+
+    // === 5️⃣ 阴阳双肖（六对）与 6️⃣ 吉凶/内外生肖对（六对） ===
+    const YINYANG_PAIR_GROUPS = [
+        { key: '虎鼠', label: '虎·鼠', desc: '双阳', zodiacs: ['虎', '鼠'] },
+        { key: '牛猪', label: '牛·猪', desc: '双阴', zodiacs: ['牛', '猪'] },
+        { key: '狗猴', label: '狗·猴', desc: '双阳', zodiacs: ['狗', '猴'] },
+        { key: '鸡羊', label: '鸡·羊', desc: '双阴', zodiacs: ['鸡', '羊'] },
+        { key: '马龙', label: '马·龙', desc: '双阳', zodiacs: ['马', '龙'] },
+        { key: '蛇兔', label: '蛇·兔', desc: '双阴', zodiacs: ['蛇', '兔'] }
+    ];
+    const ZODIAC_TO_YYPAIR = {
+        '虎': '虎鼠', '鼠': '虎鼠',
+        '牛': '牛猪', '猪': '牛猪',
+        '狗': '狗猴', '猴': '狗猴',
+        '鸡': '鸡羊', '羊': '鸡羊',
+        '马': '马龙', '龙': '马龙',
+        '蛇': '蛇兔', '兔': '蛇兔'
+    };
+    const YYPAIR_KEY_TO_LABEL = {
+        '虎鼠': '虎·鼠', '牛猪': '牛·猪', '狗猴': '狗·猴',
+        '鸡羊': '鸡·羊', '马龙': '马·龙', '蛇兔': '蛇·兔'
+    };
+    function getYinYangPairBallsForDate(dateInput) {
+        const lunarInfo = getLunarYearInfo(dateInput);
+        const res = { '虎鼠': [], '牛猪': [], '狗猴': [], '鸡羊': [], '马龙': [], '蛇兔': [] };
+        for (let n = 1; n <= 49; n++) {
+            const z = lunarInfo.orderedZodiacs[(n - 1) % 12];
+            const k = ZODIAC_TO_YYPAIR[z];
+            if (k) res[k].push(n.toString().padStart(2, '0'));
+        }
+        return res;
+    }
+
+    const CHONG_PAIR_GROUPS = [
+        { key: '鼠马', label: '鼠·马', desc: '凶对/子午冲', zodiacs: ['鼠', '马'] },
+        { key: '牛羊', label: '牛·羊', desc: '吉对/丑未冲', zodiacs: ['牛', '羊'] },
+        { key: '虎猴', label: '虎·猴', desc: '凶对/寅申冲', zodiacs: ['虎', '猴'] },
+        { key: '兔鸡', label: '兔·鸡', desc: '吉对/卯酉冲', zodiacs: ['兔', '鸡'] },
+        { key: '龙狗', label: '龙·狗', desc: '吉对/辰戌冲', zodiacs: ['龙', '狗'] },
+        { key: '蛇猪', label: '蛇·猪', desc: '凶对/巳亥冲', zodiacs: ['蛇', '猪'] }
+    ];
+    const ZODIAC_TO_CHONGPAIR = {
+        '鼠': '鼠马', '马': '鼠马',
+        '牛': '牛羊', '羊': '牛羊',
+        '虎': '虎猴', '猴': '虎猴',
+        '兔': '兔鸡', '鸡': '兔鸡',
+        '龙': '龙狗', '狗': '龙狗',
+        '蛇': '蛇猪', '猪': '蛇猪'
+    };
+    const CHONGPAIR_KEY_TO_LABEL = {
+        '鼠马': '鼠·马', '牛羊': '牛·羊', '虎猴': '虎·猴',
+        '兔鸡': '兔·鸡', '龙狗': '龙·狗', '蛇猪': '蛇·猪'
+    };
+    function getChongPairBallsForDate(dateInput) {
+        const lunarInfo = getLunarYearInfo(dateInput);
+        const res = { '鼠马': [], '牛羊': [], '虎猴': [], '兔鸡': [], '龙狗': [], '蛇猪': [] };
+        for (let n = 1; n <= 49; n++) {
+            const z = lunarInfo.orderedZodiacs[(n - 1) % 12];
+            const k = ZODIAC_TO_CHONGPAIR[z];
+            if (k) res[k].push(n.toString().padStart(2, '0'));
+        }
+        return res;
+    }
+
+    
+    // === 六肖对六肖（五大经典对立属性，随农历自动更新） ===
+    const LIUXIAO_PAIRS = [
+        {
+            id: 'jq_ys', label: '家禽 vs 野兽',
+            a: { key: '家禽', name: '家禽', cls: 'lx-jq', zodiacs: ['牛', '马', '羊', '鸡', '狗', '猪'] },
+            b: { key: '野兽', name: '野兽', cls: 'lx-ys', zodiacs: ['鼠', '虎', '兔', '龙', '蛇', '猴'] }
+        },
+        {
+            id: 'tian_di', label: '天肖 vs 地肖',
+            a: { key: '天肖', name: '天肖', cls: 'lx-tian', zodiacs: ['兔', '马', '猴', '猪', '牛', '龙'] },
+            b: { key: '地肖', name: '地肖', cls: 'lx-di', zodiacs: ['鼠', '虎', '蛇', '羊', '鸡', '狗'] }
+        },
+        {
+            id: 'yin_yang', label: '阴肖 vs 阳肖',
+            a: { key: '阴肖', name: '阴肖', cls: 'lx-yin', zodiacs: ['鼠', '龙', '蛇', '马', '狗', '猪'] },
+            b: { key: '阳肖', name: '阳肖', cls: 'lx-yang', zodiacs: ['牛', '虎', '兔', '羊', '猴', '鸡'] }
+        },
+        {
+            id: 'bai_hei', label: '白肖 vs 黑肖',
+            a: { key: '白肖', name: '白肖', cls: 'lx-bai', zodiacs: ['鼠', '牛', '虎', '鸡', '狗', '猪'] },
+            b: { key: '黑肖', name: '黑肖', cls: 'lx-hei', zodiacs: ['兔', '龙', '蛇', '马', '羊', '猴'] }
+        },
+        {
+            id: 'ji_xiong', label: '吉肖 vs 凶肖',
+            a: { key: '吉肖', name: '吉肖', cls: 'lx-ji', zodiacs: ['兔', '龙', '蛇', '马', '羊', '鸡'] },
+            b: { key: '凶肖', name: '凶肖', cls: 'lx-xiong', zodiacs: ['鼠', '牛', '虎', '猴', '狗', '猪'] }
+        }
+    ];
+
+    function getLiuxiaoBallsForDate(dateInput) {
+        const lunarInfo = getLunarYearInfo(dateInput);
+        const res = {};
+        LIUXIAO_PAIRS.forEach(p => { res[p.a.key] = []; res[p.b.key] = []; });
+        for (let n = 1; n <= 49; n++) {
+            const z = lunarInfo.orderedZodiacs[(n - 1) % 12];
+            const numStr = n.toString().padStart(2, '0');
+            LIUXIAO_PAIRS.forEach(p => {
+                if (p.a.zodiacs.includes(z)) res[p.a.key].push(numStr);
+                else if (p.b.zodiacs.includes(z)) res[p.b.key].push(numStr);
+            });
+        }
+        return res;
+    }
+
+    function getLiuxiaoAttrForZodiac(zodiac) {
+        const res = {};
+        LIUXIAO_PAIRS.forEach(p => {
+            res[p.id] = p.a.zodiacs.includes(zodiac) ? p.a.key : p.b.key;
+        });
+        return res;
+    }
+
     function getLiuheBallsForDate(dateInput) {
         const lunarInfo = getLunarYearInfo(dateInput);
         const res = { '鼠牛': [], '虎猪': [], '兔狗': [], '龙鸡': [], '蛇猴': [], '马羊': [] };
@@ -1802,6 +2018,63 @@
                 </tr>`;
             }).join('');
         }
+        const recDateForPairs = (recDateEl && recDateEl.value) ? recDateEl.value : new Date();
+        const yyMap = getYinYangPairBallsForDate(recDateForPairs);
+        const yyTitle = document.getElementById('yyPairTableTitle');
+        if (yyTitle) yyTitle.innerText = `☯️ 阴阳双肖号码对照表 (${lunarInfo.lunarYear} ${lunarInfo.ganZhi}${lunarInfo.taiSui}年 · 随农历自动更新)`;
+        const yyBody = document.getElementById('yyPairRefTableBody');
+        if (yyBody) {
+            yyBody.innerHTML = YINYANG_PAIR_GROUPS.map(g => {
+                const balls = yyMap[g.key] || [];
+                return `<tr>
+                    <td><span class="tag" style="background:#0f766e;">${g.label}</span></td>
+                    <td><strong>${g.desc}</strong></td>
+                    <td>${balls.length}个</td>
+                    <td><div class="balls-container">${balls.map(num => `<div class="m6-ball ${getBallColor(num).c}">${num}</div>`).join('')}</div></td>
+                </tr>`;
+            }).join('');
+        }
+        const chongMap = getChongPairBallsForDate(recDateForPairs);
+        const chongTitle = document.getElementById('chongPairTableTitle');
+        if (chongTitle) chongTitle.innerText = `⚔️ 六冲吉凶双肖号码对照表 (${lunarInfo.lunarYear} ${lunarInfo.ganZhi}${lunarInfo.taiSui}年 · 随农历自动更新)`;
+        const chongBody = document.getElementById('chongPairRefTableBody');
+        if (chongBody) {
+            chongBody.innerHTML = CHONG_PAIR_GROUPS.map(g => {
+                const balls = chongMap[g.key] || [];
+                return `<tr>
+                    <td><span class="tag" style="background:#be123c;">${g.label}</span></td>
+                    <td><strong>${g.desc}</strong></td>
+                    <td>${balls.length}个</td>
+                    <td><div class="balls-container">${balls.map(num => `<div class="m6-ball ${getBallColor(num).c}">${num}</div>`).join('')}</div></td>
+                </tr>`;
+            }).join('');
+        }
+        const lxBallsMap = getLiuxiaoBallsForDate((recDateEl && recDateEl.value) ? recDateEl.value : new Date());
+        const lxTitleEl = document.getElementById('liuxiaoTableTitle');
+        if (lxTitleEl) {
+            lxTitleEl.innerText = `⚖️ 六肖对六肖属性号码对照表 (${lunarInfo.lunarYear} ${lunarInfo.ganZhi}${lunarInfo.taiSui}年 · 随农历自动更新)`;
+        }
+        const lxBody = document.getElementById('liuxiaoRefTableBody');
+        if (lxBody) {
+            let rowsHtml = '';
+            LIUXIAO_PAIRS.forEach(p => {
+                const aBalls = lxBallsMap[p.a.key] || [];
+                const bBalls = lxBallsMap[p.b.key] || [];
+                rowsHtml += `<tr>
+                    <td><span class="tag" style="background:#0f4c81;">${p.a.name}</span></td>
+                    <td><strong>${p.a.zodiacs.join('、')}</strong></td>
+                    <td>${aBalls.length}个</td>
+                    <td><div class="balls-container">${aBalls.map(num => `<div class="m6-ball ${getBallColor(num).c}">${num}</div>`).join('')}</div></td>
+                </tr>`;
+                rowsHtml += `<tr style="background:#f8fafc;">
+                    <td><span class="tag" style="background:#475569;">${p.b.name}</span></td>
+                    <td><strong>${p.b.zodiacs.join('、')}</strong></td>
+                    <td>${bBalls.length}个</td>
+                    <td><div class="balls-container">${bBalls.map(num => `<div class="m6-ball ${getBallColor(num).c}">${num}</div>`).join('')}</div></td>
+                </tr>`;
+            });
+            lxBody.innerHTML = rowsHtml;
+        }
     }
 
     function toggleThresholdUI() {
@@ -1855,7 +2128,11 @@
         let liuheLabel = LIUHE_KEY_TO_LABEL[liuhe] || '鼠合牛';
         let dx = num === 49 ? '和' : (num >= 25 ? '大' : '小');
         let ds = num === 49 ? '和' : (num % 2 !== 0 ? '单' : '双');
-        return { color, wx, zodiac, season, liuhe, liuheLabel, numStr: num.toString().padStart(2, '0'), dxds: num === 49 ? '49和局' : dx + ds, dx, ds };
+        let yyPair = ZODIAC_TO_YYPAIR[zodiac] || '虎鼠';
+        let yyPairLabel = YYPAIR_KEY_TO_LABEL[yyPair] || '虎·鼠';
+        let chongPair = ZODIAC_TO_CHONGPAIR[zodiac] || '鼠马';
+        let chongPairLabel = CHONGPAIR_KEY_TO_LABEL[chongPair] || '鼠·马';
+        return { color, wx, zodiac, season, liuhe, liuheLabel, yyPair, yyPairLabel, chongPair, chongPairLabel, numStr: num.toString().padStart(2, '0'), dxds: num === 49 ? '49和局' : dx + ds, dx, ds };
     }
 
     function evaluateStrategyStep(strategy, prevInfo, currInfo, histWxOmit, omitThreshold, lockedColdWx, currDateStr) {
@@ -2537,10 +2814,12 @@
         const totalN = sampleRecords.length;
         let colorCount = { '红波': 0, '蓝波': 0, '绿波': 0 }, wxCount = { '金': 0, '木': 0, '水': 0, '火': 0, '土': 0 }, seasonCount = { '春': 0, '夏': 0, '秋': 0, '冬': 0 };
         let liuheCount = { '鼠牛': 0, '虎猪': 0, '兔狗': 0, '龙鸡': 0, '蛇猴': 0, '马羊': 0 };
+        let yyPairCount = { '虎鼠': 0, '牛猪': 0, '狗猴': 0, '鸡羊': 0, '马龙': 0, '蛇兔': 0 };
+        let chongPairCount = { '鼠马': 0, '牛羊': 0, '虎猴': 0, '兔鸡': 0, '龙狗': 0, '蛇猪': 0 };
         let bigCount = 0, smallCount = 0, oddCount = 0, evenCount = 0;
         sampleRecords.forEach(r => {
             let info = getDetailInfo(r.num, r.datetime);
-            colorCount[info.color.t]++; wxCount[info.wx.t]++; seasonCount[info.season]++; liuheCount[info.liuhe]++;
+            colorCount[info.color.t]++; wxCount[info.wx.t]++; seasonCount[info.season]++; liuheCount[info.liuhe]++; yyPairCount[info.yyPair]++; chongPairCount[info.chongPair]++;
             if (info.dx === '大') bigCount++; else if (info.dx === '小') smallCount++;
             if (info.ds === '单') oddCount++; else if (info.ds === '双') evenCount++;
         });
@@ -2553,8 +2832,12 @@
         for (let k in seasonOmit) for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).season === k) { seasonOmit[k] = i; break; }
         let liuheOmit = { '鼠牛': analysisRecords.length, '虎猪': analysisRecords.length, '兔狗': analysisRecords.length, '龙鸡': analysisRecords.length, '蛇猴': analysisRecords.length, '马羊': analysisRecords.length };
         for (let k in liuheOmit) for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).liuhe === k) { liuheOmit[k] = i; break; }
+        let yyPairOmit = { '虎鼠': analysisRecords.length, '牛猪': analysisRecords.length, '狗猴': analysisRecords.length, '鸡羊': analysisRecords.length, '马龙': analysisRecords.length, '蛇兔': analysisRecords.length };
+        for (let k in yyPairOmit) for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).yyPair === k) { yyPairOmit[k] = i; break; }
+        let chongPairOmit = { '鼠马': analysisRecords.length, '牛羊': analysisRecords.length, '虎猴': analysisRecords.length, '兔鸡': analysisRecords.length, '龙狗': analysisRecords.length, '蛇猪': analysisRecords.length };
+        for (let k in chongPairOmit) for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).chongPair === k) { chongPairOmit[k] = i; break; }
 
-        let streakColor = '-', streakColorCount = 0, streakWx = '-', streakWxCount = 0, streakSeason = '-', streakSeasonCount = 0, streakLh = '-', streakLhCount = 0;
+        let streakColor = '-', streakColorCount = 0, streakWx = '-', streakWxCount = 0, streakSeason = '-', streakSeasonCount = 0, streakLh = '-', streakLhCount = 0, streakYy = '-', streakYyCount = 0, streakChong = '-', streakChongCount = 0;
         if (analysisRecords.length > 0) {
             streakColor = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime).color.t;
             for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).color.t === streakColor) streakColorCount++; else break;
@@ -2564,6 +2847,10 @@
             for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).season === streakSeason) streakSeasonCount++; else break;
             streakLh = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime).liuhe;
             for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).liuhe === streakLh) streakLhCount++; else break;
+            streakYy = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime).yyPair;
+            for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).yyPair === streakYy) streakYyCount++; else break;
+            streakChong = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime).chongPair;
+            for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).chongPair === streakChong) streakChongCount++; else break;
         }
 
         document.getElementById('colorStatArea').innerHTML = `
@@ -2586,6 +2873,77 @@
             const bCnt = (curLiuheBallsMap[g.key] || []).length;
             return `<div class="stat-card card-lh"><span class="omit-tag">漏${liuheOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${liuheCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((liuheCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
         }).join('');
+        const recDateValStat = document.getElementById('recDate')?.value || new Date();
+        const curYyBallsMap = getYinYangPairBallsForDate(recDateValStat);
+        const yyAreaEl = document.getElementById('yyPairStatArea');
+        if (yyAreaEl) {
+            yyAreaEl.innerHTML = YINYANG_PAIR_GROUPS.map(g => {
+                const bCnt = (curYyBallsMap[g.key] || []).length;
+                return `<div class="stat-card card-yy"><span class="omit-tag">漏${yyPairOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${yyPairCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((yyPairCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+            }).join('');
+        }
+        const curChongBallsMap = getChongPairBallsForDate(recDateValStat);
+        const chongAreaEl = document.getElementById('chongPairStatArea');
+        if (chongAreaEl) {
+            chongAreaEl.innerHTML = CHONG_PAIR_GROUPS.map(g => {
+                const bCnt = (curChongBallsMap[g.key] || []).length;
+                return `<div class="stat-card card-chong"><span class="omit-tag">漏${chongPairOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${chongPairCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((chongPairCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+            }).join('');
+        }
+        const curLxBallsMap = getLiuxiaoBallsForDate(document.getElementById('recDate')?.value || new Date());
+        const lxStatEl = document.getElementById('liuxiaoStatArea');
+        if (lxStatEl) {
+            lxStatEl.innerHTML = LIUXIAO_PAIRS.map(p => {
+                let cntA = 0, cntB = 0;
+                sampleRecords.forEach(r => {
+                    const z = getDetailInfo(r.num, r.datetime).zodiac;
+                    if (p.a.zodiacs.includes(z)) cntA++; else cntB++;
+                });
+                let omitA = analysisRecords.length, omitB = analysisRecords.length;
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    const z = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
+                    if (p.a.zodiacs.includes(z)) { omitA = i; break; }
+                }
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    const z = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
+                    if (p.b.zodiacs.includes(z)) { omitB = i; break; }
+                }
+                let streakKey = '-', streakCnt = 0;
+                if (analysisRecords.length > 0) {
+                    const z0 = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime).zodiac;
+                    streakKey = p.a.zodiacs.includes(z0) ? p.a.key : p.b.key;
+                    for (let i = 0; i < analysisRecords.length; i++) {
+                        const zi = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
+                        const ki = p.a.zodiacs.includes(zi) ? p.a.key : p.b.key;
+                        if (ki === streakKey) streakCnt++; else break;
+                    }
+                }
+                const pctA = totalN > 0 ? ((cntA / totalN) * 100).toFixed(1) : '0.0';
+                const pctB = totalN > 0 ? ((cntB / totalN) * 100).toFixed(1) : '0.0';
+                const lenA = (curLxBallsMap[p.a.key] || []).length;
+                const lenB = (curLxBallsMap[p.b.key] || []).length;
+                return `<div class="liuxiao-pair-card">
+                    <div class="liuxiao-pair-title">
+                        <span>${p.label}</span>
+                        <span style="font-size:11px; color:#0f4c81;">连开：${streakKey}${streakCnt}期</span>
+                    </div>
+                    <div class="liuxiao-split-bar">
+                        <div class="liuxiao-half ${p.a.cls}">
+                            <span class="omit-tag">漏${omitA}期</span>
+                            ${p.a.name}(${lenA}码)
+                            <span class="lx-cnt">${cntA} 次</span>
+                            <span class="lx-sub">${pctA}%</span>
+                        </div>
+                        <div class="liuxiao-half ${p.b.cls}">
+                            <span class="omit-tag">漏${omitB}期</span>
+                            ${p.b.name}(${lenB}码)
+                            <span class="lx-cnt">${cntB} 次</span>
+                            <span class="lx-sub">${pctB}%</span>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
         document.getElementById('bsArea').innerHTML = `<div class="bs-card">📊 大小：<span style="color:#d32f2f;">大 ${bigCount}</span> vs <span style="color:#1976d2;">小 ${smallCount}</span></div><div class="bs-card">🎲 单双：<span style="color:#388e3c;">单 ${oddCount}</span> vs <span style="color:#7b1fa2;">双 ${evenCount}</span></div>`;
 
         let trendEl = document.getElementById('trendArea');
@@ -2619,6 +2977,18 @@
             for (let lh in liuheOmit) if (liuheOmit[lh] > maxOmitLhVal) { maxOmitLhVal = liuheOmit[lh]; maxOmitLh = lh; }
             let coldLhBalls = curLiuheBallsMap[maxOmitLh] || [];
 
+            let sameYy = latestInfo.yyPair;
+            let sameYyBalls = curYyBallsMap[sameYy] || [];
+            let maxOmitYy = '虎鼠', maxOmitYyVal = -1;
+            for (let k in yyPairOmit) if (yyPairOmit[k] > maxOmitYyVal) { maxOmitYyVal = yyPairOmit[k]; maxOmitYy = k; }
+            let coldYyBalls = curYyBallsMap[maxOmitYy] || [];
+
+            let sameChong = latestInfo.chongPair;
+            let sameChongBalls = curChongBallsMap[sameChong] || [];
+            let maxOmitChong = '鼠马', maxOmitChongVal = -1;
+            for (let k in chongPairOmit) if (chongPairOmit[k] > maxOmitChongVal) { maxOmitChongVal = chongPairOmit[k]; maxOmitChong = k; }
+            let coldChongBalls = curChongBallsMap[maxOmitChong] || [];
+
             trendEl.innerHTML = `
                 <div class="trend-box">
                     <div>📌 <strong>${REGION_TAG}最新一期回顾</strong>：第 <strong style="color:#d32f2f;">${latestInfo.numStr}</strong> 号（生肖 <strong>${latestInfo.zodiac}</strong> · <span style="color:${latestInfo.color.h};font-weight:bold;">${latestInfo.color.t}</span> · <span style="color:${SEASON_STYLE_MAP[latestInfo.season].badgeBg};font-weight:bold;">${latestInfo.season}季</span> · 五行 <strong>${latestInfo.wx.t}</strong> · <span style="color:#7e22ce;font-weight:bold;">${latestInfo.liuheLabel}</span> · ${latestInfo.dxds}）。当前 <strong>${streakColor}</strong> 连开 <strong>${streakColorCount}</strong> 期，<strong>${streakSeason}季</strong> 连开 <strong>${streakSeasonCount}</strong> 期，五行 <strong>${streakWx}</strong> 连开 <strong>${streakWxCount}</strong> 期，六合 <strong>${LIUHE_KEY_TO_LABEL[streakLh]}</strong> 连开 <strong>${streakLhCount}</strong> 期。</div>
@@ -2645,6 +3015,39 @@
                         <div><strong>4️⃣ 🤝 生肖六合双肖推导（基于上期生肖【${latestInfo.zodiac}】）：</strong></div>
                         <div style="margin-top:4px;">• <strong>追六合连组（${LIUHE_KEY_TO_LABEL[sameLh]} · 已连${streakLhCount}期 · ${sameLhBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(sameLhBalls)}</span> <span style="display:inline-flex; align-items:center; gap:5px; margin-left:6px; vertical-align:middle;"><label style="display:inline-flex; align-items:center; gap:3px; margin:0; font-size:12px; font-weight:normal; color:#78350f;">单注金额($)<input type="number" id="grpAmt_liuhe" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #d97706; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#fffbeb; color:#92400e;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('${sameLhBalls.join(',')}', '六合连组·${LIUHE_KEY_TO_LABEL[sameLh]}', 'grpAmt_liuhe')">⚡ 一键注入记账</button></span></div>
                         <div style="margin-top:4px;">• <strong>最冷遗漏六合双肖（${LIUHE_KEY_TO_LABEL[maxOmitLh]} · 已漏${maxOmitLhVal}期 · ${coldLhBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(coldLhBalls)}</span></div>
+                    </div>
+                    <div class="shrink-row">
+                        <div><strong>5️⃣ ☯️ 阴阳双肖推导（基于上期生肖【${latestInfo.zodiac}】）：</strong></div>
+                        <div style="margin-top:4px;">• <strong>追阴阳连组（${YYPAIR_KEY_TO_LABEL[sameYy]} · 已连${streakYyCount}期 · ${sameYyBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(sameYyBalls)}</span> <span style="display:inline-flex; align-items:center; gap:5px; margin-left:6px; vertical-align:middle;"><label style="display:inline-flex; align-items:center; gap:3px; margin:0; font-size:12px; font-weight:normal; color:#0f766e;">单注金额($)<input type="number" id="grpAmt_yy" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #0f766e; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#f0fdfa; color:#0f766e;"></label><button type="button" class="btn-inject-hot8" style="background:#0f766e; padding:3px 9px;" onclick="injectGroupToLedger('${sameYyBalls.join(',')}', '阴阳双肖·${YYPAIR_KEY_TO_LABEL[sameYy]}', 'grpAmt_yy')">⚡ 一键注入记账</button></span></div>
+                        <div style="margin-top:4px;">• <strong>最冷遗漏阴阳双肖（${YYPAIR_KEY_TO_LABEL[maxOmitYy]} · 已漏${maxOmitYyVal}期 · ${coldYyBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(coldYyBalls)}</span></div>
+                    </div>
+                    <div class="shrink-row">
+                        <div><strong>6️⃣ ⚔️ 六冲吉凶双肖推导（基于上期生肖【${latestInfo.zodiac}】）：</strong></div>
+                        <div style="margin-top:4px;">• <strong>追六冲连组（${CHONGPAIR_KEY_TO_LABEL[sameChong]} · 已连${streakChongCount}期 · ${sameChongBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(sameChongBalls)}</span> <span style="display:inline-flex; align-items:center; gap:5px; margin-left:6px; vertical-align:middle;"><label style="display:inline-flex; align-items:center; gap:3px; margin:0; font-size:12px; font-weight:normal; color:#be123c;">单注金额($)<input type="number" id="grpAmt_chong" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #be123c; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#fff1f2; color:#be123c;"></label><button type="button" class="btn-inject-hot8" style="background:#be123c; padding:3px 9px;" onclick="injectGroupToLedger('${sameChongBalls.join(',')}', '六冲双肖·${CHONGPAIR_KEY_TO_LABEL[sameChong]}', 'grpAmt_chong')">⚡ 一键注入记账</button></span></div>
+                        <div style="margin-top:4px;">• <strong>最冷遗漏六冲双肖（${CHONGPAIR_KEY_TO_LABEL[maxOmitChong]} · 已漏${maxOmitChongVal}期 · ${coldChongBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(coldChongBalls)}</span></div>
+                    </div>
+                    <div class="shrink-row">
+                        <div><strong>5️⃣ ⚖️ 六肖对六肖推导（基于上期生肖【${latestInfo.zodiac}】）：</strong></div>
+                        ${LIUXIAO_PAIRS.map(p => {
+                            const isA = p.a.zodiacs.includes(latestInfo.zodiac);
+                            const curSide = isA ? p.a : p.b;
+                            const oppSide = isA ? p.b : p.a;
+                            const curBalls = curLxBallsMap[curSide.key] || [];
+                            const oppBalls = curLxBallsMap[oppSide.key] || [];
+                            let sCnt = 0;
+                            for (let i = 0; i < analysisRecords.length; i++) {
+                                const zi = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
+                                const ki = p.a.zodiacs.includes(zi) ? p.a.key : p.b.key;
+                                if (ki === curSide.key) sCnt++; else break;
+                            }
+                            return `<div style="margin-top:5px; padding-top:4px; border-top:1px dashed #e2e8f0;">
+                                • <strong>${p.label}</strong>：上期【<strong>${curSide.name}</strong>】（已连<strong>${sCnt}</strong>期 · ${curBalls.length}码） | 反手【${oppSide.name}】(${oppBalls.length}码)
+                                <span style="margin-left:6px;">
+                                    <button type="button" class="btn-inject-hot8" style="padding:2px 7px; font-size:11px;" onclick="injectGroupToLedger('${curBalls.join(',')}', '六肖·${curSide.name}(${curBalls.length}码)')">追${curSide.name}</button>
+                                    <button type="button" class="mini-chip-btn" style="padding:2px 7px; font-size:11px;" onclick="injectGroupToLedger('${oppBalls.join(',')}', '六肖·${oppSide.name}(${oppBalls.length}码)')">防${oppSide.name}</button>
+                                </span>
+                            </div>`;
+                        }).join('')}
                     </div>
                     <div class="shrink-row">
                         <div><strong>🎯 三波 × 四季 × 五行 × 六合 四维交叉缩水精选：</strong></div>
