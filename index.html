@@ -1334,8 +1334,8 @@
                         <tr>
                             <th width="13%">开奖日期</th>
                             <th width="8%">特码</th>
-                            <th width="10%">大小单双</th>
                             <th width="8%">生肖</th>
+                            <th width="10%">大小单双</th>
                             <th width="10%">波色</th>
                             <th width="8%">四季</th>
                             <th width="7%">五行</th>
@@ -3385,8 +3385,30 @@
                             latestInfo.dxds === '小单' ? `<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_streak" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #d97706; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#fffbeb; color:#92400e;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('01,03,05,07,09,11,13,15,17,19,21,23', '追连小单(12码)', 'grpAmt_dx_streak')">⚡ 一键注入记账</button></span>` :
                             `<span style="color:#64748b;">49和局不建议追连</span>`
                         }</div>
+                        ${(() => {
+                            const dxdsBallsMap = {
+                                '大双': ['26','28','30','32','34','36','38','40','42','44','46','48'],
+                                '小双': ['02','04','06','08','10','12','14','16','18','20','22','24'],
+                                '大单': ['25','27','29','31','33','35','37','39','41','43','45','47'],
+                                '小单': ['01','03','05','07','09','11','13','15','17','19','21','23']
+                            };
+                            let coldDxdsKey = '大双', maxDxdsOmit = -1, minDxdsCnt = Infinity;
+                            ['大双','小双','大单','小单'].forEach(k => {
+                                const o = dxds4Omit[k] || 0;
+                                const c = dxds4Count[k] || 0;
+                                if (o > maxDxdsOmit || (o === maxDxdsOmit && c < minDxdsCnt)) {
+                                    maxDxdsOmit = o;
+                                    minDxdsCnt = c;
+                                    coldDxdsKey = k;
+                                }
+                            });
+                            const coldDxdsBalls = dxdsBallsMap[coldDxdsKey] || [];
+                            return `<div style="margin-top:6px;">• <strong>最冷遗漏大小单双（【${coldDxdsKey}】· 已漏${maxDxdsOmit}期 · ${coldDxdsBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(coldDxdsBalls)}</span></div>`;
+                        })()}
+                        </div>
                     </div>
-                    <div><strong>1️⃣ 🔴🔵🟢 红蓝绿三波推导（基于上期【${latestInfo.color.t}】）：</strong></div>
+                    <div class="shrink-row">
+                        <div><strong>1️⃣ 🔴🔵🟢 红蓝绿三波推导（基于上期【${latestInfo.color.t}】）：</strong></div>
                         <div style="margin-top:4px;">• <strong>追波色连波（追连【${streakColor}】· 已连${streakColorCount}期 · ${streakColorBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(streakColorBalls)}</span> <span style="display:inline-flex; align-items:center; gap:5px; margin-left:6px; vertical-align:middle;"><label style="display:inline-flex; align-items:center; gap:3px; margin:0; font-size:12px; font-weight:normal; color:#78350f;">单注金额($)<input type="number" id="grpAmt_color" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #d97706; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#fffbeb; color:#92400e;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('${streakColorBalls.join(',')}', '${streakColor}(${streakColorBalls.length}码)', 'grpAmt_color')">⚡ 一键注入记账</button></span></div>
                         <div style="margin-top:4px;">• <strong>近期热波（【${hotColor}】· 出现${maxColorCnt}次 · ${hotColorBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(hotColorBalls)}</span></div>
                         <div style="margin-top:4px;">• <strong>最冷遗漏波色（【${coldColor}】· 已漏${maxColorOmit}期 · ${coldColorBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(coldColorBalls)}</span></div>
@@ -3611,7 +3633,7 @@
                         : `<span style="color:#dc2626; font-weight:bold;">${pVal}</span>`;
                 }
             }
-            tbody.innerHTML += `<tr><td style="font-size:12px;">${r.datetime.split(' ')[0]}</td><td><span class="m6-ball m6-ball-sm ${info.color.c}">${info.numStr}</span></td><td>${info.dxds}</td><td><strong>${info.zodiac}</strong></td><td style="color:${info.color.h};font-weight:bold;">${info.color.t}</td><td><span class="tag" style="background:${SEASON_STYLE_MAP[info.season].badgeBg};">${info.season}季</span></td><td><span class="tag ${info.wx.c}">${info.wx.t}</span></td><td>${renderLiuheBadge(info.liuhe, info.liuheLabel)}</td><td>${profitCellHtml}</td><td><button type="button" class="btn-danger" onclick="deleteAnalysisRec(${idx})">删</button></td></tr>`;
+            tbody.innerHTML += `<tr><td style="font-size:12px;">${r.datetime.split(' ')[0]}</td><td><span class="m6-ball m6-ball-sm ${info.color.c}">${info.numStr}</span></td><td><strong>${info.zodiac}</strong></td><td style="font-weight:bold; color:${info.dxds==='大双'?'#e11d48':info.dxds==='小双'?'#0284c7':info.dxds==='大单'?'#d97706':info.dxds==='小单'?'#16a34a':'#64748b'};">${info.dxds}</td><td style="color:${info.color.h};font-weight:bold;">${info.color.t}</td><td><span class="tag" style="background:${SEASON_STYLE_MAP[info.season].badgeBg};">${info.season}季</span></td><td><span class="tag ${info.wx.c}">${info.wx.t}</span></td><td>${renderLiuheBadge(info.liuhe, info.liuheLabel)}</td><td>${profitCellHtml}</td><td><button type="button" class="btn-danger" onclick="deleteAnalysisRec(${idx})">删</button></td></tr>`;
         });
     }
 
