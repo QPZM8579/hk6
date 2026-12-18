@@ -1167,6 +1167,7 @@
             font-weight: 600;
         }
         .dxds-big-pair {
+            padding-top: 4px;
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 8px;
@@ -1177,7 +1178,7 @@
             padding: 12px 10px;
             text-align: center;
             color: #ffffff;
-            overflow: hidden;
+            overflow: visible;
         }
         .dxds-sub-title {
             font-size: 12px;
@@ -1196,15 +1197,17 @@
         }
         .dxds-omit-pill {
             position: absolute;
-            top: 6px;
-            right: 6px;
-            background: #e11d48;
+            top: -7px;
+            right: -4px;
+            background: #ff1744;
             color: #ffffff;
             font-size: 10px;
             font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 999px;
-            line-height: 1.2;
+            padding: 1px 6px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            line-height: 1.4;
+            z-index: 2;
         }
         @media (max-width: 640px) {
             .dxds-big-grid {
@@ -1266,6 +1269,30 @@
                 grid-template-columns: repeat(2, 1fr);
             }
         }
+    
+        .coldest-stat-card {
+            box-shadow: 0 0 0 2px #e11d48, 0 6px 16px rgba(225, 29, 72, 0.25) !important;
+            position: relative;
+        }
+        .coldest-badge {
+            position: absolute;
+            top: -8px;
+            left: 8px;
+            background: linear-gradient(135deg, #be123c, #e11d48);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 999px;
+            box-shadow: 0 2px 5px rgba(190, 18, 60, 0.35);
+            z-index: 3;
+            letter-spacing: 0.5px;
+        }
+        .coldest-half-box {
+            outline: 2px solid #ffe4e6;
+            box-shadow: 0 0 0 2px #e11d48, 0 4px 12px rgba(225, 29, 72, 0.35) !important;
+        }
+    
     </style>
 </head>
 <body>
@@ -3204,105 +3231,163 @@
             for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).chongPair === streakChong) streakChongCount++; else break;
         }
 
+
+        function getColdestKeys(omitMap, totalN) {
+            if (!totalN || totalN <= 0 || !omitMap) return new Set();
+            const vals = Object.values(omitMap).filter(v => typeof v === 'number' && !Number.isNaN(v));
+            if (!vals.length) return new Set();
+            const maxVal = Math.max(...vals);
+            if (maxVal <= 0) return new Set();
+            const res = new Set();
+            Object.keys(omitMap).forEach(k => {
+                if (omitMap[k] === maxVal) res.add(k);
+            });
+            return res;
+        }
+    
         const dxdsStatEl = document.getElementById('dxdsStatArea');
         if (dxdsStatEl) {
-            dxdsStatEl.innerHTML = `
-                <div class="stat-dxds-card card-da-shuang"><span class="omit-tag">漏${dxds4Omit['大双']}期</span>大双 (12码)<span class="stat-count">${dxds4Count['大双']} 次</span><span class="stat-sub">占比 ${totalN ? ((dxds4Count['大双']/totalN)*100).toFixed(1) : '0.0'}%</span></div>
-                <div class="stat-dxds-card card-xiao-shuang"><span class="omit-tag">漏${dxds4Omit['小双']}期</span>小双 (12码)<span class="stat-count">${dxds4Count['小双']} 次</span><span class="stat-sub">占比 ${totalN ? ((dxds4Count['小双']/totalN)*100).toFixed(1) : '0.0'}%</span></div>
-                <div class="stat-dxds-card card-da-dan"><span class="omit-tag">漏${dxds4Omit['大单']}期</span>大单 (12码)<span class="stat-count">${dxds4Count['大单']} 次</span><span class="stat-sub">占比 ${totalN ? ((dxds4Count['大单']/totalN)*100).toFixed(1) : '0.0'}%</span></div>
-                <div class="stat-dxds-card card-xiao-dan"><span class="omit-tag">漏${dxds4Omit['小单']}期</span>小单 (12码)<span class="stat-count">${dxds4Count['小单']} 次</span><span class="stat-sub">占比 ${totalN ? ((dxds4Count['小单']/totalN)*100).toFixed(1) : '0.0'}%</span></div>
-            `;
+            const coldDxds = getColdestKeys(dxds4Omit, totalN);
+            const dxdsItems = [
+                { key: '大双', cls: 'card-da-shuang', label: '大双 (12码)' },
+                { key: '小双', cls: 'card-xiao-shuang', label: '小双 (12码)' },
+                { key: '大单', cls: 'card-da-dan', label: '大单 (12码)' },
+                { key: '小单', cls: 'card-xiao-dan', label: '小单 (12码)' }
+            ];
+            dxdsStatEl.innerHTML = dxdsItems.map(it => {
+                const isCold = coldDxds.has(it.key);
+                return `<div class="stat-dxds-card ${it.cls}${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${dxds4Omit[it.key]}期</span>${it.label}<span class="stat-count">${dxds4Count[it.key]} 次</span><span class="stat-sub">占比 ${totalN ? ((dxds4Count[it.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+            }).join('');
         }
-        document.getElementById('colorStatArea').innerHTML = `
-            <div class="color-card cc-red"><span class="omit-tag">漏${colorOmit['红波']}期</span>红波 (17码)<span class="cc-count">${colorCount['红波']} 次</span><span class="stat-sub">占比 ${totalN ? ((colorCount['红波']/totalN)*100).toFixed(1) : '0.0'}%</span></div>
-            <div class="color-card cc-blue"><span class="omit-tag">漏${colorOmit['蓝波']}期</span>蓝波 (16码)<span class="cc-count">${colorCount['蓝波']} 次</span><span class="stat-sub">占比 ${totalN ? ((colorCount['蓝波']/totalN)*100).toFixed(1) : '0.0'}%</span></div>
-            <div class="color-card cc-green"><span class="omit-tag">漏${colorOmit['绿波']}期</span>绿波 (16码)<span class="cc-count">${colorCount['绿波']} 次</span><span class="stat-sub">占比 ${totalN ? ((colorCount['绿波']/totalN)*100).toFixed(1) : '0.0'}%</span></div>
-        `;
+        {
+            const coldColor = getColdestKeys(colorOmit, totalN);
+            const colorItems = [
+                { key: '红波', cls: 'cc-red', label: '红波 (17码)' },
+                { key: '蓝波', cls: 'cc-blue', label: '蓝波 (16码)' },
+                { key: '绿波', cls: 'cc-green', label: '绿波 (16码)' }
+            ];
+            document.getElementById('colorStatArea').innerHTML = colorItems.map(it => {
+                const isCold = coldColor.has(it.key);
+                return `<div class="color-card ${it.cls}${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${colorOmit[it.key]}期</span>${it.label}<span class="cc-count">${colorCount[it.key]} 次</span><span class="stat-sub">占比 ${totalN ? ((colorCount[it.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+            }).join('');
+        }
         const wxMeta = [{ name: '金', cls: 'card-jin', balls: 10 }, { name: '木', cls: 'card-mu', balls: 10 }, { name: '水', cls: 'card-shui', balls: 9 }, { name: '火', cls: 'card-huo', balls: 12 }, { name: '土', cls: 'card-tu', balls: 8 }];
-        document.getElementById('statArea').innerHTML = wxMeta.map(m => `<div class="stat-card ${m.cls}"><span class="omit-tag">漏${wxOmit[m.name]}期</span>${m.name} (${m.balls}码)<span class="stat-count">${wxCount[m.name]} 次</span><span class="stat-sub">${totalN > 0 ? ((wxCount[m.name]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`).join('');
+        {
+            const coldWx = getColdestKeys(wxOmit, totalN);
+            document.getElementById('statArea').innerHTML = wxMeta.map(m => {
+                const isCold = coldWx.has(m.name);
+                return `<div class="stat-card ${m.cls}${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${wxOmit[m.name]}期</span>${m.name} (${m.balls}码)<span class="stat-count">${wxCount[m.name]} 次</span><span class="stat-sub">${totalN > 0 ? ((wxCount[m.name]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+            }).join('');
+        }
 
         const curSeasonBallsMap = getSeasonBallsForDate(document.getElementById('recDate')?.value || new Date());
-        document.getElementById('seasonStatArea').innerHTML = ['春', '夏', '秋', '冬'].map(s => {
-            const st = SEASON_STYLE_MAP[s];
-            const bCnt = (curSeasonBallsMap[s] || []).length;
-            return `<div class="stat-card ${st.cls}"><span class="omit-tag">漏${seasonOmit[s]}期</span>${st.label} (${bCnt}码)<span class="stat-count">${seasonCount[s]} 次</span><span class="stat-sub">${totalN > 0 ? ((seasonCount[s]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
-        }).join('');
+        {
+            const coldSeason = getColdestKeys(seasonOmit, totalN);
+            document.getElementById('seasonStatArea').innerHTML = ['春', '夏', '秋', '冬'].map(s => {
+                const st = SEASON_STYLE_MAP[s];
+                const bCnt = (curSeasonBallsMap[s] || []).length;
+                const isCold = coldSeason.has(s);
+                return `<div class="stat-card ${st.cls}${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${seasonOmit[s]}期</span>${st.label} (${bCnt}码)<span class="stat-count">${seasonCount[s]} 次</span><span class="stat-sub">${totalN > 0 ? ((seasonCount[s]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+            }).join('');
+        }
 
         const curLiuheBallsMap = getLiuheBallsForDate(document.getElementById('recDate')?.value || new Date());
-        document.getElementById('liuheStatArea').innerHTML = LIUHE_GROUPS.map(g => {
-            const bCnt = (curLiuheBallsMap[g.key] || []).length;
-            return `<div class="stat-card card-lh"><span class="omit-tag">漏${liuheOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${liuheCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((liuheCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
-        }).join('');
+        {
+            const coldLh = getColdestKeys(liuheOmit, totalN);
+            document.getElementById('liuheStatArea').innerHTML = LIUHE_GROUPS.map(g => {
+                const bCnt = (curLiuheBallsMap[g.key] || []).length;
+                const isCold = coldLh.has(g.key);
+                return `<div class="stat-card card-lh${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${liuheOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${liuheCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((liuheCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+            }).join('');
+        }
         const recDateValStat = document.getElementById('recDate')?.value || new Date();
         const curYyBallsMap = getYinYangPairBallsForDate(recDateValStat);
         const yyAreaEl = document.getElementById('yyPairStatArea');
         if (yyAreaEl) {
-            yyAreaEl.innerHTML = YINYANG_PAIR_GROUPS.map(g => {
-                const bCnt = (curYyBallsMap[g.key] || []).length;
-                return `<div class="stat-card card-yy"><span class="omit-tag">漏${yyPairOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${yyPairCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((yyPairCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
-            }).join('');
+            {
+                const coldYy = getColdestKeys(yyPairOmit, totalN);
+                yyAreaEl.innerHTML = YINYANG_PAIR_GROUPS.map(g => {
+                    const bCnt = (curYyBallsMap[g.key] || []).length;
+                    const isCold = coldYy.has(g.key);
+                    return `<div class="stat-card card-yy${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${yyPairOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${yyPairCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((yyPairCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+                }).join('');
+            }
         }
         const curChongBallsMap = getChongPairBallsForDate(recDateValStat);
         const chongAreaEl = document.getElementById('chongPairStatArea');
         if (chongAreaEl) {
-            chongAreaEl.innerHTML = CHONG_PAIR_GROUPS.map(g => {
-                const bCnt = (curChongBallsMap[g.key] || []).length;
-                return `<div class="stat-card card-chong"><span class="omit-tag">漏${chongPairOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${chongPairCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((chongPairCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
-            }).join('');
+            {
+                const coldChong = getColdestKeys(chongPairOmit, totalN);
+                chongAreaEl.innerHTML = CHONG_PAIR_GROUPS.map(g => {
+                    const bCnt = (curChongBallsMap[g.key] || []).length;
+                    const isCold = coldChong.has(g.key);
+                    return `<div class="stat-card card-chong${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${chongPairOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${chongPairCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((chongPairCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+                }).join('');
+            }
         }
         const curLxBallsMap = getLiuxiaoBallsForDate(document.getElementById('recDate')?.value || new Date());
         const lxStatEl = document.getElementById('liuxiaoStatArea');
         if (lxStatEl) {
-            lxStatEl.innerHTML = LIUXIAO_PAIRS.map(p => {
-                let cntA = 0, cntB = 0;
-                sampleRecords.forEach(r => {
-                    const z = getDetailInfo(r.num, r.datetime).zodiac;
-                    if (p.a.zodiacs.includes(z)) cntA++; else cntB++;
-                });
-                let omitA = analysisRecords.length, omitB = analysisRecords.length;
-                for (let i = 0; i < analysisRecords.length; i++) {
-                    const z = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
-                    if (p.a.zodiacs.includes(z)) { omitA = i; break; }
-                }
-                for (let i = 0; i < analysisRecords.length; i++) {
-                    const z = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
-                    if (p.b.zodiacs.includes(z)) { omitB = i; break; }
-                }
-                let streakKey = '-', streakCnt = 0;
-                if (analysisRecords.length > 0) {
-                    const z0 = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime).zodiac;
-                    streakKey = p.a.zodiacs.includes(z0) ? p.a.key : p.b.key;
-                    for (let i = 0; i < analysisRecords.length; i++) {
-                        const zi = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
-                        const ki = p.a.zodiacs.includes(zi) ? p.a.key : p.b.key;
-                        if (ki === streakKey) streakCnt++; else break;
-                    }
-                }
-                const pctA = totalN > 0 ? ((cntA / totalN) * 100).toFixed(1) : '0.0';
-                const pctB = totalN > 0 ? ((cntB / totalN) * 100).toFixed(1) : '0.0';
-                const lenA = (curLxBallsMap[p.a.key] || []).length;
-                const lenB = (curLxBallsMap[p.b.key] || []).length;
-                return `<div class="liuxiao-pair-card">
-                    <div class="liuxiao-pair-title">
-                        <span>${p.label}</span>
-                        <span style="font-size:11px; color:#0f4c81;">连开：${streakKey}${streakCnt}期</span>
-                    </div>
-                    <div class="liuxiao-split-bar">
-                        <div class="liuxiao-half ${p.a.cls}">
-                            <span class="omit-tag">漏${omitA}期</span>
-                            ${p.a.name}(${lenA}码)
-                            <span class="lx-cnt">${cntA} 次</span>
-                            <span class="lx-sub">${pctA}%</span>
-                        </div>
-                        <div class="liuxiao-half ${p.b.cls}">
-                            <span class="omit-tag">漏${omitB}期</span>
-                            ${p.b.name}(${lenB}码)
-                            <span class="lx-cnt">${cntB} 次</span>
-                            <span class="lx-sub">${pctB}%</span>
-                        </div>
-                    </div>
-                </div>`;
-            }).join('');
+            lxStatEl.innerHTML = (() => {
+                    const lxEntries = LIUXIAO_PAIRS.map(p => {
+                        let cntA = 0, cntB = 0;
+                        sampleRecords.forEach(r => {
+                            const z = getDetailInfo(r.num, r.datetime).zodiac;
+                            if (p.a.zodiacs.includes(z)) cntA++; else cntB++;
+                        });
+                        let omitA = analysisRecords.length, omitB = analysisRecords.length;
+                        for (let i = 0; i < analysisRecords.length; i++) {
+                            const z = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
+                            if (p.a.zodiacs.includes(z)) { omitA = i; break; }
+                        }
+                        for (let i = 0; i < analysisRecords.length; i++) {
+                            const z = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
+                            if (p.b.zodiacs.includes(z)) { omitB = i; break; }
+                        }
+                        let streakKey = '-', streakCnt = 0;
+                        if (analysisRecords.length > 0) {
+                            const z0 = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime).zodiac;
+                            streakKey = p.a.zodiacs.includes(z0) ? p.a.key : p.b.key;
+                            for (let i = 0; i < analysisRecords.length; i++) {
+                                const zi = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
+                                const ki = p.a.zodiacs.includes(zi) ? p.a.key : p.b.key;
+                                if (ki === streakKey) streakCnt++; else break;
+                            }
+                        }
+                        const pctA = totalN > 0 ? ((cntA / totalN) * 100).toFixed(1) : '0.0';
+                        const pctB = totalN > 0 ? ((cntB / totalN) * 100).toFixed(1) : '0.0';
+                        const lenA = (curLxBallsMap[p.a.key] || []).length;
+                        const lenB = (curLxBallsMap[p.b.key] || []).length;
+                        return { p, cntA, cntB, omitA, omitB, streakKey, streakCnt, pctA, pctB, lenA, lenB };
+                    });
+                    const maxLxOmit = totalN > 0 ? Math.max(0, ...lxEntries.flatMap(e => [e.omitA, e.omitB])) : 0;
+                    return lxEntries.map(({ p, cntA, cntB, omitA, omitB, streakKey, streakCnt, pctA, pctB, lenA, lenB }) => {
+                        const coldA = maxLxOmit > 0 && omitA === maxLxOmit;
+                        const coldB = maxLxOmit > 0 && omitB === maxLxOmit;
+                        return `<div class="liuxiao-pair-card${(coldA || coldB) ? ' coldest-stat-card' : ''}">
+                            <div class="liuxiao-pair-title">
+                                <span>${p.label}</span>
+                                <span style="font-size:11px; color:#0f4c81;">连开：${streakKey}${streakCnt}期</span>
+                            </div>
+                            <div class="liuxiao-split-bar">
+                                <div class="liuxiao-half ${p.a.cls}${coldA ? ' coldest-half-box' : ''}">
+                                    <span class="omit-tag">漏${omitA}期</span>
+                                    ${coldA ? '<span class="coldest-badge">最冷</span>' : ''}
+                                    ${p.a.name}(${lenA}码)
+                                    <span class="lx-cnt">${cntA} 次</span>
+                                    <span class="lx-sub">${pctA}%</span>
+                                </div>
+                                <div class="liuxiao-half ${p.b.cls}${coldB ? ' coldest-half-box' : ''}">
+                                    <span class="omit-tag">漏${omitB}期</span>
+                                    ${coldB ? '<span class="coldest-badge">最冷</span>' : ''}
+                                    ${p.b.name}(${lenB}码)
+                                    <span class="lx-cnt">${cntB} 次</span>
+                                    <span class="lx-sub">${pctB}%</span>
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+                })();
         }
         (() => {
             const n = totalN || sampleRecords.length || 0;
