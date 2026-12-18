@@ -1284,6 +1284,39 @@
         </div>
 
         <div class="card">
+            <h3>📅 香港每天历史纪录表</h3>
+            <div class="table-toolbar">
+                <div>
+                    <button type="button" class="btn-action btn-import-orange" onclick="document.getElementById('importAnalysisFile').click()">📂 一键导入香港历史</button>
+                    <input type="file" id="importAnalysisFile" accept=".json,.csv" style="display:none;" onchange="importAnalysisHistory(event)">
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-action btn-export-blue" onclick="exportAnalysisCSV()">📥 导出香港历史 (CSV)</button>
+                    <button type="button" class="btn-danger" onclick="clearAllAnalysis()">清空开奖纪录</button>
+                </div>
+            </div>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th width="13%" data-col="0">开奖日期</th>
+                            <th width="8%" data-col="1">特码</th>
+                            <th width="8%" data-col="2">生肖</th>
+                            <th width="10%" data-col="3">大小单双</th>
+                            <th width="10%" data-col="4">波色</th>
+                            <th width="8%" data-col="5">四季</th>
+                            <th width="7%" data-col="6">五行</th>
+                            <th width="9%" data-col="7">六合</th>
+                            <th width="19%" data-col="8" id="simProfitColHeader">模拟相生盈亏</th>
+                            <th width="8%" data-col="9">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="analysisBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
             <h3>💡 下期智能规律推导（大双/小双/大单/小单 · 三波 · 四季 · 五行 · 六合）</h3>
             <div id="trendArea"></div>
         </div>
@@ -1314,39 +1347,6 @@
             <div style="font-size:13px; font-weight:bold; color:#0f4c81; margin-top:12px;">7️⃣ ⚖️ 六肖对六肖冷热、连开与遗漏统计（随农历自动更新）</div>
             <div id="liuxiaoStatArea" class="liuxiao-pair-grid"></div>
             <div class="liuxiao-pair-grid" id="bsArea" style="grid-template-columns: repeat(2, 1fr); margin-top: 12px;"></div>
-        </div>
-
-        <div class="card">
-            <h3>📅 香港每天历史纪录表</h3>
-            <div class="table-toolbar">
-                <div>
-                    <button type="button" class="btn-action btn-import-orange" onclick="document.getElementById('importAnalysisFile').click()">📂 一键导入香港历史</button>
-                    <input type="file" id="importAnalysisFile" accept=".json,.csv" style="display:none;" onchange="importAnalysisHistory(event)">
-                </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="btn-action btn-export-blue" onclick="exportAnalysisCSV()">📥 导出香港历史 (CSV)</button>
-                    <button type="button" class="btn-danger" onclick="clearAllAnalysis()">清空开奖纪录</button>
-                </div>
-            </div>
-            <div style="overflow-x:auto;">
-                <table>
-                    <thead>
-                        <tr>
-                            <th width="13%">开奖日期</th>
-                            <th width="8%">特码</th>
-                            <th width="8%">生肖</th>
-                            <th width="10%">大小单双</th>
-                            <th width="10%">波色</th>
-                            <th width="8%">四季</th>
-                            <th width="7%">五行</th>
-                            <th width="9%">六合</th>
-                            <th width="19%" id="simProfitColHeader">模拟相生盈亏</th>
-                            <th width="8%">操作</th>
-                        </tr>
-                    </thead>
-                    <tbody id="analysisBody"></tbody>
-                </table>
-            </div>
         </div>
 
         <div class="card">
@@ -1818,6 +1818,23 @@
         wx_cold: "模拟追冷五行盈亏",
         liuhe_pair: "模拟六合双肖盈亏",
         liuhe_streak: "模拟六合连组盈亏"
+    };
+
+    const STRATEGY_LINK_META = {
+        dxds_dashuang: { attrCol: 3, bg: 'rgba(2, 132, 199, 0.08)', headBg: '#e0f2fe', border: '#0284c7' },
+        dxds_xiaoshuang: { attrCol: 3, bg: 'rgba(2, 132, 199, 0.08)', headBg: '#e0f2fe', border: '#0284c7' },
+        dxds_dadan:      { attrCol: 3, bg: 'rgba(2, 132, 199, 0.08)', headBg: '#e0f2fe', border: '#0284c7' },
+        dxds_xiaodan:    { attrCol: 3, bg: 'rgba(2, 132, 199, 0.08)', headBg: '#e0f2fe', border: '#0284c7' },
+        dxds_streak:     { attrCol: 3, bg: 'rgba(2, 132, 199, 0.08)', headBg: '#e0f2fe', border: '#0284c7' },
+        color_streak:    { attrCol: 4, bg: 'rgba(22, 163, 74, 0.08)', headBg: '#dcfce7', border: '#16a34a' },
+        season_streak:   { attrCol: 5, bg: 'rgba(217, 119, 6, 0.08)', headBg: '#fef3c7', border: '#d97706' },
+        season_cycle:    { attrCol: 5, bg: 'rgba(217, 119, 6, 0.08)', headBg: '#fef3c7', border: '#d97706' },
+        wx_streak:       { attrCol: 6, bg: 'rgba(79, 70, 229, 0.08)', headBg: '#e0e7ff', border: '#4f46e5' },
+        wx_ke:           { attrCol: 6, bg: 'rgba(79, 70, 229, 0.08)', headBg: '#e0e7ff', border: '#4f46e5' },
+        wx_sheng:        { attrCol: 6, bg: 'rgba(79, 70, 229, 0.08)', headBg: '#e0e7ff', border: '#4f46e5' },
+        wx_cold:         { attrCol: 6, bg: 'rgba(79, 70, 229, 0.08)', headBg: '#e0e7ff', border: '#4f46e5' },
+        liuhe_pair:      { attrCol: 7, bg: 'rgba(190, 24, 93, 0.08)', headBg: '#fce7f3', border: '#be185d' },
+        liuhe_streak:    { attrCol: 7, bg: 'rgba(190, 24, 93, 0.08)', headBg: '#fce7f3', border: '#be185d' }
     };
 
     const LUNAR_NEW_YEAR_DATES = {
@@ -3615,6 +3632,25 @@
             `;
         }
 
+        const activeStratKey = document.getElementById('simStrategySelect')?.value || sim.strategy || 'wx_sheng';
+        const linkMeta = STRATEGY_LINK_META[activeStratKey] || { attrCol: 6, bg: 'rgba(79, 70, 229, 0.08)', headBg: '#e0e7ff', border: '#4f46e5' };
+        const analysisTable = document.getElementById('analysisBody')?.closest('table');
+        if (analysisTable) {
+            analysisTable.querySelectorAll('thead th[data-col]').forEach(th => {
+                const colIdx = Number(th.getAttribute('data-col'));
+                if (colIdx === linkMeta.attrCol || colIdx === 8) {
+                    th.style.background = linkMeta.headBg;
+                    th.style.borderTop = `3px solid ${linkMeta.border}`;
+                    th.style.color = '#0f172a';
+                } else {
+                    th.style.background = '';
+                    th.style.borderTop = '';
+                    th.style.color = '';
+                }
+            });
+        }
+        const tdTint = (colIdx) => (colIdx === linkMeta.attrCol || colIdx === 8) ? `background:${linkMeta.bg};` : '';
+
         let tbody = document.getElementById('analysisBody');
         tbody.innerHTML = '';
         analysisRecords.forEach((r, idx) => {
@@ -3633,7 +3669,7 @@
                         : `<span style="color:#dc2626; font-weight:bold;">${pVal}</span>`;
                 }
             }
-            tbody.innerHTML += `<tr><td style="font-size:12px;">${r.datetime.split(' ')[0]}</td><td><span class="m6-ball m6-ball-sm ${info.color.c}">${info.numStr}</span></td><td><strong>${info.zodiac}</strong></td><td style="font-weight:bold; color:${info.dxds==='大双'?'#e11d48':info.dxds==='小双'?'#0284c7':info.dxds==='大单'?'#d97706':info.dxds==='小单'?'#16a34a':'#64748b'};">${info.dxds}</td><td style="color:${info.color.h};font-weight:bold;">${info.color.t}</td><td><span class="tag" style="background:${SEASON_STYLE_MAP[info.season].badgeBg};">${info.season}季</span></td><td><span class="tag ${info.wx.c}">${info.wx.t}</span></td><td>${renderLiuheBadge(info.liuhe, info.liuheLabel)}</td><td>${profitCellHtml}</td><td><button type="button" class="btn-danger" onclick="deleteAnalysisRec(${idx})">删</button></td></tr>`;
+            tbody.innerHTML += `<tr><td style="font-size:12px;${tdTint(0)}">${r.datetime.split(' ')[0]}</td><td style="${tdTint(1)}"><span class="m6-ball m6-ball-sm ${info.color.c}">${info.numStr}</span></td><td style="${tdTint(2)}"><strong>${info.zodiac}</strong></td><td style="font-weight:bold; color:${info.dxds==='大双'?'#e11d48':info.dxds==='小双'?'#0284c7':info.dxds==='大单'?'#d97706':info.dxds==='小单'?'#16a34a':'#64748b'};${tdTint(3)}">${info.dxds}</td><td style="color:${info.color.h};font-weight:bold;${tdTint(4)}">${info.color.t}</td><td style="${tdTint(5)}"><span class="tag" style="background:${SEASON_STYLE_MAP[info.season].badgeBg};">${info.season}季</span></td><td style="${tdTint(6)}"><span class="tag ${info.wx.c}">${info.wx.t}</span></td><td style="${tdTint(7)}">${renderLiuheBadge(info.liuhe, info.liuheLabel)}</td><td style="${tdTint(8)}">${profitCellHtml}</td><td style="${tdTint(9)}"><button type="button" class="btn-danger" onclick="deleteAnalysisRec(${idx})">删</button></td></tr>`;
         });
     }
 
