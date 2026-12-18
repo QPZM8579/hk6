@@ -574,6 +574,23 @@
             border-radius: 10px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
+        .cold-tag {
+            position: absolute;
+            top: -6px;
+            left: -2px;
+            background: #0288d1;
+            color: #fff;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 1px 5px;
+            border-radius: 10px;
+            box-shadow: 0 1px 4px rgba(2,136,209,0.55);
+            z-index: 3;
+            white-space: nowrap;
+        }
+        .is-coldest {
+            box-shadow: 0 0 0 2px #29b6f6, 0 4px 12px rgba(2,136,209,0.35) !important;
+        }
 
         .tag { display: inline-block; padding: 3px 8px; border-radius: 4px; color: white; font-weight: bold; font-size: 12px; }
         .jin { background: #d4ac0d; color: #fff; }
@@ -583,7 +600,7 @@
         .tu { background: #d35400; }
 
         .balls-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; min-height: 36px; }
-        .bs-container { display: block; margin-top: 10px; }
+        .bs-container { display: flex; gap: 10px; margin-top: 10px; }
         .bs-card { flex: 1; background: white; padding: 10px; border-radius: 8px; border: 1px solid #b8d5c0; text-align: center; font-weight: bold; }
         .trend-box { background: #fff; border: 2px dashed #2e7d32; padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 14px; line-height: 1.7; }
         .shrink-row {
@@ -1138,161 +1155,6 @@
                 min-height: 34px !important;
             }
         }
-    
-        .dxds-big-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-            margin-top: 10px;
-        }
-        .dxds-big-card {
-            background: #ffffff;
-            border: 1px solid #cfd9d2;
-            border-radius: 12px;
-            padding: 12px 14px;
-            box-shadow: 0 2px 6px rgba(44, 53, 49, 0.04);
-        }
-        .dxds-big-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            font-size: 13px;
-            font-weight: bold;
-            color: #1f2924;
-        }
-        .dxds-big-tag {
-            font-size: 11px;
-            color: #475569;
-            font-weight: 600;
-        }
-        .dxds-big-pair {
-            padding-top: 4px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-        .dxds-sub-box {
-            position: relative;
-            border-radius: 10px;
-            padding: 12px 10px;
-            text-align: center;
-            color: #ffffff;
-            overflow: visible;
-        }
-        .dxds-sub-title {
-            font-size: 12px;
-            font-weight: 600;
-            opacity: 0.96;
-        }
-        .dxds-sub-val {
-            font-size: 20px;
-            font-weight: 800;
-            margin: 4px 0 2px;
-            line-height: 1.15;
-        }
-        .dxds-sub-pct {
-            font-size: 11px;
-            opacity: 0.92;
-        }
-        .dxds-omit-pill {
-            position: absolute;
-            top: -7px;
-            right: -4px;
-            background: #ff1744;
-            color: #ffffff;
-            font-size: 10px;
-            font-weight: 700;
-            padding: 1px 6px;
-            border-radius: 10px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-            line-height: 1.4;
-            z-index: 2;
-        }
-        @media (max-width: 640px) {
-            .dxds-big-grid {
-                grid-template-columns: 1fr;
-                gap: 8px;
-            }
-            .dxds-sub-val {
-                font-size: 18px;
-            }
-        }
-    
-        .dxds-cold-card { display: none; }
-        .dxds-cold-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            margin-top: 8px;
-        }
-        .dxds-cold-item {
-            position: relative;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 10px 10px 8px;
-        }
-        .dxds-cold-item.is-coldest {
-            border: 2px solid #e11d48;
-            background: #fff1f2;
-        }
-        .dxds-cold-badge {
-            position: absolute;
-            top: 6px;
-            right: 6px;
-            background: #e11d48;
-            color: #ffffff;
-            font-size: 10px;
-            font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 999px;
-            line-height: 1.2;
-        }
-        .dxds-cold-name {
-            font-size: 12px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-        .dxds-cold-omit {
-            font-size: 18px;
-            font-weight: 800;
-            color: #be123c;
-            margin: 3px 0 2px;
-        }
-        .dxds-cold-meta {
-            font-size: 11px;
-            color: #475569;
-        }
-        @media (max-width: 768px) {
-            .dxds-cold-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-    
-        .coldest-stat-card {
-            box-shadow: 0 0 0 2px #e11d48, 0 6px 16px rgba(225, 29, 72, 0.25) !important;
-            position: relative;
-        }
-        .coldest-badge {
-            position: absolute;
-            top: -8px;
-            left: 8px;
-            background: linear-gradient(135deg, #be123c, #e11d48);
-            color: #ffffff;
-            font-size: 10px;
-            font-weight: 800;
-            padding: 1px 6px;
-            border-radius: 999px;
-            box-shadow: 0 2px 5px rgba(190, 18, 60, 0.35);
-            z-index: 3;
-            letter-spacing: 0.5px;
-        }
-        .coldest-half-box {
-            outline: 2px solid #ffe4e6;
-            box-shadow: 0 0 0 2px #e11d48, 0 4px 12px rgba(225, 29, 72, 0.35) !important;
-        }
-    
     </style>
 </head>
 <body>
@@ -1345,7 +1207,6 @@
                             <option value="wx_sheng">3-3. 追纳音五行相生 (8~12码)</option>
                             <option value="wx_cold">3-4. 追最大遗漏五行 (长线狙击)</option>
                             <option value="liuhe_streak">4. 追六合连组 (双肖连开·8~9码)</option>
-                            <option value="quad_cross">5. 四维交叉缩水共识 (热势+冷门交集)</option>
                         </select>
                     </div>
                     <div class="martingale-field">
@@ -1437,7 +1298,7 @@
                 <button type="button" class="win-btn" onclick="setStatWindow(10, this)">近 10 期</button>
             </div>
             <div style="font-size:13px; font-weight:bold; color:#b91c1c; margin-top:6px;">0️⃣ 🌓 大双 · 小双 · 大单 · 小单冷热与遗漏统计（49为和局）</div>
-            <div id="dxdsStatArea" class="stat-container"></div>
+            <div id="dxdsStatArea" class="liuxiao-pair-grid"></div>
             <div style="font-size:13px; font-weight:bold; color:#2e6f56; margin-top:12px;">1️⃣ 🔴🔵🟢 三波冷热与连波状态</div>
             <div id="colorStatArea" class="stat-container"></div>
             <div style="font-size:13px; font-weight:bold; color:#2e6f56; margin-top:12px;">2️⃣ 🌸☀️🍂❄️ 四季肖冷热、连季与遗漏统计（随农历自动更新）</div>
@@ -1452,7 +1313,7 @@
             <div id="chongPairStatArea" class="stat-container"></div>
             <div style="font-size:13px; font-weight:bold; color:#0f4c81; margin-top:12px;">7️⃣ ⚖️ 六肖对六肖冷热、连开与遗漏统计（随农历自动更新）</div>
             <div id="liuxiaoStatArea" class="liuxiao-pair-grid"></div>
-            <div class="bs-container" id="bsArea"></div>
+            <div class="liuxiao-pair-grid" id="bsArea" style="grid-template-columns: repeat(2, 1fr); margin-top: 12px;"></div>
         </div>
 
         <div class="card">
@@ -2067,15 +1928,7 @@
         function renderLiuheBadge(liuheKey, liuheLabel) {
             const bg = LIUHE_COLOR_MAP[liuheKey] || '#7e22ce';
             const text = liuheLabel || LIUHE_KEY_TO_LABEL[liuheKey] || liuheKey;
-            return `<span class="tag" style="background:${bg}
-
-        const DXDS_BALL_SETS = {
-            '大双': ['26','28','30','32','34','36','38','40','42','44','46','48'],
-            '小双': ['02','04','06','08','10','12','14','16','18','20','22','24'],
-            '大单': ['25','27','29','31','33','35','37','39','41','43','45','47'],
-            '小单': ['01','03','05','07','09','11','13','15','17','19','21','23']
-        };
-        function getDxdsBalls(dxds) { return DXDS_BALL_SETS[dxds] || []; };">${text}</span>`;
+            return `<span class="tag" style="background:${bg};">${text}</span>`;
         }
 
 
@@ -2498,28 +2351,6 @@
             const lhBalls = getLiuheBallsForDate(currDateStr);
             ballCount = (lhBalls[targetLh] || []).length || 8;
             isHit = currInfo.liuhe === targetLh;
-        } else if (strategy === 'quad_cross') {
-            const prevColor = prevInfo.color.t;
-            const prevWx = prevInfo.wx.t;
-            const shengWx = wxShengMap[prevWx];
-            const prevSeason = prevInfo.season;
-            const nextSeason = SEASON_CYCLE_MAP[prevSeason];
-            const prevLh = prevInfo.liuhe;
-            const sMap = getSeasonBallsForDate(currDateStr);
-            const lhMap = getLiuheBallsForDate(currDateStr);
-            const colorBalls = (waveGroups[prevColor] || []).map(n => n.toString().padStart(2,'0'));
-            const shengBalls = (nayinWuxingBalls[wxNameToKey[shengWx]] || []).map(n => n.toString().padStart(2,'0'));
-            const nextSeasonBalls = sMap[nextSeason] || [];
-            const sameLhBalls = lhMap[prevLh] || [];
-            const pool = new Set([
-                ...shengBalls.filter(b => colorBalls.includes(b)),
-                ...shengBalls.filter(b => sameLhBalls.includes(b)),
-                ...nextSeasonBalls.filter(b => sameLhBalls.includes(b)),
-                ...sameLhBalls.filter(b => colorBalls.includes(b))
-            ]);
-            const arr = Array.from(pool);
-            ballCount = arr.length > 0 ? arr.length : 8;
-            isHit = arr.includes(currInfo.numStr);
         }
         return { shouldBet, isHit, ballCount, nextLockedColdWx };
     }
@@ -2892,7 +2723,7 @@
             shengWx, keWx, sameWx, shengBalls, keBalls, sameBalls,
             hotColor, hotColorBalls, sameSeason, nextSeason, sameSeasonBalls, nextSeasonBalls,
             sameLh, sameLhBalls, streakColorCount, streakWxCount, streakSeasonCount, streakLhCount,
-            dimWeights, recentTop8Streak, coldWxBalls = [], coldLhBalls = [], coldWxOmit = 0, coldLhOmit = 0
+            dimWeights, recentTop8Streak
         } = ctx;
 
         const w = dimWeights || { color: 1.0, season: 1.0, wx: 1.0, liuhe: 1.0 };
@@ -2908,7 +2739,6 @@
         const inter5 = sameLhBalls.filter(b => hotColorBalls.includes(b));
         const inter6 = sameSeasonBalls.filter(b => hotColorBalls.includes(b));
         const inter7 = sameBalls.filter(b => hotColorBalls.includes(b));
-        const coldInter = (coldWxOmit >= 10 && coldLhOmit >= 8) ? coldWxBalls.filter(b => coldLhBalls.includes(b)) : [];
 
         const scores = {};
         const reasons = {};
@@ -2940,7 +2770,6 @@
         if (streakWxCount >= 2) addScore(sameBalls, 1.2 * w.wx * streakDamp, `连行${sameWx}`);
         if (streakSeasonCount >= 2) addScore(sameSeasonBalls, 1.0 * w.season * streakDamp, `连季${sameSeason}`);
         if (streakLhCount >= 2) addScore(sameLhBalls, 1.1 * w.liuhe * streakDamp, `连合${LIUHE_KEY_TO_LABEL[sameLh]}`);
-        if (coldInter.length > 0) addScore(coldInter, 1.8 * ((w.wx + w.liuhe) / 2), `冷门共振(${coldWxOmit}漏∩${coldLhOmit}漏)`);
 
         const ranked = Object.keys(scores).sort((a, b) => {
             if (Math.abs(scores[b] - scores[a]) > 1e-6) return scores[b] - scores[a];
@@ -3062,29 +2891,11 @@
             const sameLh = info.liuhe;
             const sameLhBalls = lhMap[sameLh] || [];
 
-            const stepWxOmit = {};
-            const stepLhOmit = {};
-            Object.keys(nayinWuxingBalls).forEach(k => { stepWxOmit[k] = idx + 1; });
-            LIUHE_GROUPS.forEach(g => { stepLhOmit[g.key] = idx + 1; });
-            for (let j = idx; j >= 0; j--) {
-                const jInfo = getDetailInfo(chrono[j].num, chrono[j].datetime);
-                const jWxKey = wxNameToKey[jInfo.wx.t];
-                if (jWxKey && stepWxOmit[jWxKey] === idx + 1) stepWxOmit[jWxKey] = idx - j;
-                if (stepLhOmit[jInfo.liuhe] === idx + 1) stepLhOmit[jInfo.liuhe] = idx - j;
-            }
-            let maxWxKey = 'jin', maxWxVal = -1;
-            Object.keys(stepWxOmit).forEach(k => { if (stepWxOmit[k] > maxWxVal) { maxWxVal = stepWxOmit[k]; maxWxKey = k; } });
-            let maxLhKey = '鼠牛', maxLhVal = -1;
-            Object.keys(stepLhOmit).forEach(k => { if (stepLhOmit[k] > maxLhVal) { maxLhVal = stepLhOmit[k]; maxLhKey = k; } });
             const pred = computeHot8Prediction(info, {
                 shengWx, keWx, sameWx, shengBalls, keBalls, sameBalls,
                 hotColor, hotColorBalls, sameSeason, nextSeason, sameSeasonBalls, nextSeasonBalls,
                 sameLh, sameLhBalls, streakColorCount: sColor, streakWxCount: sWx, streakSeasonCount: sSeason, streakLhCount: sLh,
-                dimWeights, recentTop8Streak: top8HitStreak,
-                coldWxBalls: (nayinWuxingBalls[maxWxKey] || []).map(n => n.toString().padStart(2,'0')),
-                coldLhBalls: (lhMap[maxLhKey] || []),
-                coldWxOmit: maxWxVal,
-                coldLhOmit: maxLhVal
+                dimWeights, recentTop8Streak: top8HitStreak
             });
 
             const hasNext = (idx + 1 < chrono.length);
@@ -3203,7 +3014,6 @@
         for (let k in wxOmit) for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).wx.t === k) { wxOmit[k] = i; break; }
         let dxds4Omit = { '大双': analysisRecords.length, '小双': analysisRecords.length, '大单': analysisRecords.length, '小单': analysisRecords.length };
         for (let k in dxds4Omit) for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).dxds === k) { dxds4Omit[k] = i; break; }
-        window.__latestDxds4Stats = { totalN, counts: dxds4Count, omits: dxds4Omit, latestDxds: (analysisRecords && analysisRecords[0]) ? getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime).dxds : '无' };
         let colorOmit = { '红波': analysisRecords.length, '蓝波': analysisRecords.length, '绿波': analysisRecords.length };
         for (let k in colorOmit) for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).color.t === k) { colorOmit[k] = i; break; }
         let seasonOmit = { '春': analysisRecords.length, '夏': analysisRecords.length, '秋': analysisRecords.length, '冬': analysisRecords.length };
@@ -3231,250 +3041,289 @@
             for (let i = 0; i < analysisRecords.length; i++) if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).chongPair === streakChong) streakChongCount++; else break;
         }
 
-
-        function getColdestKeys(omitMap, totalN) {
-            if (!totalN || totalN <= 0 || !omitMap) return new Set();
-            const vals = Object.values(omitMap).filter(v => typeof v === 'number' && !Number.isNaN(v));
-            if (!vals.length) return new Set();
-            const maxVal = Math.max(...vals);
-            if (maxVal <= 0) return new Set();
-            const res = new Set();
-            Object.keys(omitMap).forEach(k => {
-                if (omitMap[k] === maxVal) res.add(k);
+        const pickColdestSet = (items) => {
+            if (!items || items.length === 0) return new Set();
+            let minCnt = Infinity;
+            let maxOmit = -1;
+            items.forEach(it => {
+                if (it.cnt < minCnt || (it.cnt === minCnt && it.omit > maxOmit)) {
+                    minCnt = it.cnt;
+                    maxOmit = it.omit;
+                }
             });
-            return res;
-        }
-    
+            return new Set(items.filter(it => it.cnt === minCnt && it.omit === maxOmit).map(it => it.key));
+        };
         const dxdsStatEl = document.getElementById('dxdsStatArea');
         if (dxdsStatEl) {
-            const coldDxds = getColdestKeys(dxds4Omit, totalN);
-            const dxdsItems = [
-                { key: '大双', cls: 'card-da-shuang', label: '大双 (12码)' },
-                { key: '小双', cls: 'card-xiao-shuang', label: '小双 (12码)' },
-                { key: '大单', cls: 'card-da-dan', label: '大单 (12码)' },
-                { key: '小单', cls: 'card-xiao-dan', label: '小单 (12码)' }
+            const getDxdsStreak = (keys) => {
+                if (analysisRecords.length === 0) return { key: '-', cnt: 0 };
+                const d0 = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime).dxds;
+                if (!keys.includes(d0)) return { key: '49和局', cnt: 0 };
+                let cnt = 0;
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    const di = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).dxds;
+                    if (di === d0) cnt++; else break;
+                }
+                return { key: d0, cnt };
+            };
+            const dxdsPairs = [
+                {
+                    label: '大双 vs 小双',
+                    a: { key: '大双', name: '大双', cls: 'card-da-shuang' },
+                    b: { key: '小双', name: '小双', cls: 'card-xiao-shuang' }
+                },
+                {
+                    label: '大单 vs 小单',
+                    a: { key: '大单', name: '大单', cls: 'card-da-dan' },
+                    b: { key: '小单', name: '小单', cls: 'card-xiao-dan' }
+                }
             ];
-            dxdsStatEl.innerHTML = dxdsItems.map(it => {
-                const isCold = coldDxds.has(it.key);
-                return `<div class="stat-dxds-card ${it.cls}${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${dxds4Omit[it.key]}期</span>${it.label}<span class="stat-count">${dxds4Count[it.key]} 次</span><span class="stat-sub">占比 ${totalN ? ((dxds4Count[it.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+            const dxdsColdSet = pickColdestSet(['大双','小双','大单','小单'].map(k => ({ key: k, cnt: dxds4Count[k] || 0, omit: dxds4Omit[k] || 0 })));
+            dxdsStatEl.innerHTML = dxdsPairs.map(p => {
+                const cntA = dxds4Count[p.a.key] || 0;
+                const cntB = dxds4Count[p.b.key] || 0;
+                const omitA = dxds4Omit[p.a.key];
+                const omitB = dxds4Omit[p.b.key];
+                const pctA = totalN > 0 ? ((cntA / totalN) * 100).toFixed(1) : '0.0';
+                const pctB = totalN > 0 ? ((cntB / totalN) * 100).toFixed(1) : '0.0';
+                const st = getDxdsStreak([p.a.key, p.b.key]);
+                const streakLabel = st.cnt > 0 ? `连开：${st.key}${st.cnt}期` : `连开：-`;
+                const coldA = dxdsColdSet.has(p.a.key);
+                const coldB = dxdsColdSet.has(p.b.key);
+                return `<div class="liuxiao-pair-card">
+                    <div class="liuxiao-pair-title">
+                        <span>${p.label}</span>
+                        <span style="font-size:11px; color:#0f4c81;">${streakLabel}</span>
+                    </div>
+                    <div class="liuxiao-split-bar">
+                        <div class="liuxiao-half ${p.a.cls}${coldA ? ' is-coldest' : ''}">
+                            ${coldA ? '<span class="cold-tag">❄️最冷</span>' : ''}
+                            <span class="omit-tag">漏${omitA}期</span>
+                            ${p.a.name}(12码)
+                            <span class="lx-cnt">${cntA} 次</span>
+                            <span class="lx-sub">${pctA}%</span>
+                        </div>
+                        <div class="liuxiao-half ${p.b.cls}${coldB ? ' is-coldest' : ''}">
+                            ${coldB ? '<span class="cold-tag">❄️最冷</span>' : ''}
+                            <span class="omit-tag">漏${omitB}期</span>
+                            ${p.b.name}(12码)
+                            <span class="lx-cnt">${cntB} 次</span>
+                            <span class="lx-sub">${pctB}%</span>
+                        </div>
+                    </div>
+                </div>`;
             }).join('');
         }
-        {
-            const coldColor = getColdestKeys(colorOmit, totalN);
-            const colorItems = [
-                { key: '红波', cls: 'cc-red', label: '红波 (17码)' },
-                { key: '蓝波', cls: 'cc-blue', label: '蓝波 (16码)' },
-                { key: '绿波', cls: 'cc-green', label: '绿波 (16码)' }
-            ];
-            document.getElementById('colorStatArea').innerHTML = colorItems.map(it => {
-                const isCold = coldColor.has(it.key);
-                return `<div class="color-card ${it.cls}${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${colorOmit[it.key]}期</span>${it.label}<span class="cc-count">${colorCount[it.key]} 次</span><span class="stat-sub">占比 ${totalN ? ((colorCount[it.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
-            }).join('');
-        }
+        const colorColdSet = pickColdestSet(['红波','蓝波','绿波'].map(k => ({ key: k, cnt: colorCount[k] || 0, omit: colorOmit[k] || 0 })));
+        document.getElementById('colorStatArea').innerHTML = [
+            { key: '红波', cls: 'cc-red', balls: 17 },
+            { key: '蓝波', cls: 'cc-blue', balls: 16 },
+            { key: '绿波', cls: 'cc-green', balls: 16 }
+        ].map(c => {
+            const isC = colorColdSet.has(c.key);
+            return `<div class="color-card ${c.cls}${isC ? ' is-coldest' : ''}">${isC ? '<span class="cold-tag">❄️最冷</span>' : ''}<span class="omit-tag">漏${colorOmit[c.key]}期</span>${c.key} (${c.balls}码)<span class="cc-count">${colorCount[c.key]} 次</span><span class="stat-sub">占比 ${totalN ? ((colorCount[c.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+        }).join('');
         const wxMeta = [{ name: '金', cls: 'card-jin', balls: 10 }, { name: '木', cls: 'card-mu', balls: 10 }, { name: '水', cls: 'card-shui', balls: 9 }, { name: '火', cls: 'card-huo', balls: 12 }, { name: '土', cls: 'card-tu', balls: 8 }];
-        {
-            const coldWx = getColdestKeys(wxOmit, totalN);
-            document.getElementById('statArea').innerHTML = wxMeta.map(m => {
-                const isCold = coldWx.has(m.name);
-                return `<div class="stat-card ${m.cls}${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${wxOmit[m.name]}期</span>${m.name} (${m.balls}码)<span class="stat-count">${wxCount[m.name]} 次</span><span class="stat-sub">${totalN > 0 ? ((wxCount[m.name]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
-            }).join('');
-        }
+        const wxColdSet = pickColdestSet(wxMeta.map(m => ({ key: m.name, cnt: wxCount[m.name] || 0, omit: wxOmit[m.name] || 0 })));
+        document.getElementById('statArea').innerHTML = wxMeta.map(m => {
+            const isC = wxColdSet.has(m.name);
+            return `<div class="stat-card ${m.cls}${isC ? ' is-coldest' : ''}">${isC ? '<span class="cold-tag">❄️最冷</span>' : ''}<span class="omit-tag">漏${wxOmit[m.name]}期</span>${m.name} (${m.balls}码)<span class="stat-count">${wxCount[m.name]} 次</span><span class="stat-sub">${totalN > 0 ? ((wxCount[m.name]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+        }).join('');
 
         const curSeasonBallsMap = getSeasonBallsForDate(document.getElementById('recDate')?.value || new Date());
-        {
-            const coldSeason = getColdestKeys(seasonOmit, totalN);
-            document.getElementById('seasonStatArea').innerHTML = ['春', '夏', '秋', '冬'].map(s => {
-                const st = SEASON_STYLE_MAP[s];
-                const bCnt = (curSeasonBallsMap[s] || []).length;
-                const isCold = coldSeason.has(s);
-                return `<div class="stat-card ${st.cls}${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${seasonOmit[s]}期</span>${st.label} (${bCnt}码)<span class="stat-count">${seasonCount[s]} 次</span><span class="stat-sub">${totalN > 0 ? ((seasonCount[s]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
-            }).join('');
-        }
+        const seasonColdSet = pickColdestSet(['春', '夏', '秋', '冬'].map(s => ({ key: s, cnt: seasonCount[s] || 0, omit: seasonOmit[s] || 0 })));
+        document.getElementById('seasonStatArea').innerHTML = ['春', '夏', '秋', '冬'].map(s => {
+            const st = SEASON_STYLE_MAP[s];
+            const bCnt = (curSeasonBallsMap[s] || []).length;
+            const isC = seasonColdSet.has(s);
+            return `<div class="stat-card ${st.cls}${isC ? ' is-coldest' : ''} ">${isC ? '<span class="cold-tag">❄️最冷</span>' : ''}<span class="omit-tag">漏${seasonOmit[s]}期</span>${st.label} (${bCnt}码)<span class="stat-count">${seasonCount[s]} 次</span><span class="stat-sub">${totalN > 0 ? ((seasonCount[s]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+        }).join('');
 
         const curLiuheBallsMap = getLiuheBallsForDate(document.getElementById('recDate')?.value || new Date());
-        {
-            const coldLh = getColdestKeys(liuheOmit, totalN);
-            document.getElementById('liuheStatArea').innerHTML = LIUHE_GROUPS.map(g => {
-                const bCnt = (curLiuheBallsMap[g.key] || []).length;
-                const isCold = coldLh.has(g.key);
-                return `<div class="stat-card card-lh${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${liuheOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${liuheCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((liuheCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
-            }).join('');
-        }
+        const liuheColdSet = pickColdestSet(LIUHE_GROUPS.map(g => ({ key: g.key, cnt: liuheCount[g.key] || 0, omit: liuheOmit[g.key] || 0 })));
+        document.getElementById('liuheStatArea').innerHTML = LIUHE_GROUPS.map(g => {
+            const bCnt = (curLiuheBallsMap[g.key] || []).length;
+            const isC = liuheColdSet.has(g.key);
+            return `<div class="stat-card card-lh${isC ? ' is-coldest' : ''}">${isC ? '<span class="cold-tag">❄️最冷</span>' : ''}<span class="omit-tag">漏${liuheOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${liuheCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((liuheCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+        }).join('');
         const recDateValStat = document.getElementById('recDate')?.value || new Date();
         const curYyBallsMap = getYinYangPairBallsForDate(recDateValStat);
         const yyAreaEl = document.getElementById('yyPairStatArea');
         if (yyAreaEl) {
-            {
-                const coldYy = getColdestKeys(yyPairOmit, totalN);
-                yyAreaEl.innerHTML = YINYANG_PAIR_GROUPS.map(g => {
-                    const bCnt = (curYyBallsMap[g.key] || []).length;
-                    const isCold = coldYy.has(g.key);
-                    return `<div class="stat-card card-yy${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${yyPairOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${yyPairCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((yyPairCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
-                }).join('');
-            }
+            const yyColdSet = pickColdestSet(YINYANG_PAIR_GROUPS.map(g => ({ key: g.key, cnt: yyPairCount[g.key] || 0, omit: yyPairOmit[g.key] || 0 })));
+            yyAreaEl.innerHTML = YINYANG_PAIR_GROUPS.map(g => {
+                const bCnt = (curYyBallsMap[g.key] || []).length;
+                const isC = yyColdSet.has(g.key);
+                return `<div class="stat-card card-yy${isC ? ' is-coldest' : ''}">${isC ? '<span class="cold-tag">❄️最冷</span>' : ''}<span class="omit-tag">漏${yyPairOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${yyPairCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((yyPairCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+            }).join('');
         }
         const curChongBallsMap = getChongPairBallsForDate(recDateValStat);
         const chongAreaEl = document.getElementById('chongPairStatArea');
         if (chongAreaEl) {
-            {
-                const coldChong = getColdestKeys(chongPairOmit, totalN);
-                chongAreaEl.innerHTML = CHONG_PAIR_GROUPS.map(g => {
-                    const bCnt = (curChongBallsMap[g.key] || []).length;
-                    const isCold = coldChong.has(g.key);
-                    return `<div class="stat-card card-chong${isCold ? ' coldest-stat-card' : ''}">${isCold ? '<span class="coldest-badge">最冷</span>' : ''}<span class="omit-tag">漏${chongPairOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${chongPairCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((chongPairCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
-                }).join('');
-            }
+            const chongColdSet = pickColdestSet(CHONG_PAIR_GROUPS.map(g => ({ key: g.key, cnt: chongPairCount[g.key] || 0, omit: chongPairOmit[g.key] || 0 })));
+            chongAreaEl.innerHTML = CHONG_PAIR_GROUPS.map(g => {
+                const bCnt = (curChongBallsMap[g.key] || []).length;
+                const isC = chongColdSet.has(g.key);
+                return `<div class="stat-card card-chong${isC ? ' is-coldest' : ''}">${isC ? '<span class="cold-tag">❄️最冷</span>' : ''}<span class="omit-tag">漏${chongPairOmit[g.key]}期</span>${g.label} (${bCnt}码)<span class="stat-count">${chongPairCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((chongPairCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%</span></div>`;
+            }).join('');
         }
         const curLxBallsMap = getLiuxiaoBallsForDate(document.getElementById('recDate')?.value || new Date());
         const lxStatEl = document.getElementById('liuxiaoStatArea');
         if (lxStatEl) {
-            lxStatEl.innerHTML = (() => {
-                    const lxEntries = LIUXIAO_PAIRS.map(p => {
-                        let cntA = 0, cntB = 0;
-                        sampleRecords.forEach(r => {
-                            const z = getDetailInfo(r.num, r.datetime).zodiac;
-                            if (p.a.zodiacs.includes(z)) cntA++; else cntB++;
-                        });
-                        let omitA = analysisRecords.length, omitB = analysisRecords.length;
-                        for (let i = 0; i < analysisRecords.length; i++) {
-                            const z = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
-                            if (p.a.zodiacs.includes(z)) { omitA = i; break; }
-                        }
-                        for (let i = 0; i < analysisRecords.length; i++) {
-                            const z = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
-                            if (p.b.zodiacs.includes(z)) { omitB = i; break; }
-                        }
-                        let streakKey = '-', streakCnt = 0;
-                        if (analysisRecords.length > 0) {
-                            const z0 = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime).zodiac;
-                            streakKey = p.a.zodiacs.includes(z0) ? p.a.key : p.b.key;
-                            for (let i = 0; i < analysisRecords.length; i++) {
-                                const zi = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
-                                const ki = p.a.zodiacs.includes(zi) ? p.a.key : p.b.key;
-                                if (ki === streakKey) streakCnt++; else break;
-                            }
-                        }
-                        const pctA = totalN > 0 ? ((cntA / totalN) * 100).toFixed(1) : '0.0';
-                        const pctB = totalN > 0 ? ((cntB / totalN) * 100).toFixed(1) : '0.0';
-                        const lenA = (curLxBallsMap[p.a.key] || []).length;
-                        const lenB = (curLxBallsMap[p.b.key] || []).length;
-                        return { p, cntA, cntB, omitA, omitB, streakKey, streakCnt, pctA, pctB, lenA, lenB };
-                    });
-                    const maxLxOmit = totalN > 0 ? Math.max(0, ...lxEntries.flatMap(e => [e.omitA, e.omitB])) : 0;
-                    return lxEntries.map(({ p, cntA, cntB, omitA, omitB, streakKey, streakCnt, pctA, pctB, lenA, lenB }) => {
-                        const coldA = maxLxOmit > 0 && omitA === maxLxOmit;
-                        const coldB = maxLxOmit > 0 && omitB === maxLxOmit;
-                        return `<div class="liuxiao-pair-card${(coldA || coldB) ? ' coldest-stat-card' : ''}">
-                            <div class="liuxiao-pair-title">
-                                <span>${p.label}</span>
-                                <span style="font-size:11px; color:#0f4c81;">连开：${streakKey}${streakCnt}期</span>
-                            </div>
-                            <div class="liuxiao-split-bar">
-                                <div class="liuxiao-half ${p.a.cls}${coldA ? ' coldest-half-box' : ''}">
-                                    <span class="omit-tag">漏${omitA}期</span>
-                                    ${coldA ? '<span class="coldest-badge">最冷</span>' : ''}
-                                    ${p.a.name}(${lenA}码)
-                                    <span class="lx-cnt">${cntA} 次</span>
-                                    <span class="lx-sub">${pctA}%</span>
-                                </div>
-                                <div class="liuxiao-half ${p.b.cls}${coldB ? ' coldest-half-box' : ''}">
-                                    <span class="omit-tag">漏${omitB}期</span>
-                                    ${coldB ? '<span class="coldest-badge">最冷</span>' : ''}
-                                    ${p.b.name}(${lenB}码)
-                                    <span class="lx-cnt">${cntB} 次</span>
-                                    <span class="lx-sub">${pctB}%</span>
-                                </div>
-                            </div>
-                        </div>`;
-                    }).join('');
-                })();
-        }
-        (() => {
-            const n = totalN || sampleRecords.length || 0;
-            const pct = (v) => n > 0 ? ((v / n) * 100).toFixed(1) + '%' : '0.0%';
-
-            const bigTotal = bigCount || 0;
-            const smallTotal = smallCount || 0;
-            const oddTotal = oddCount || 0;
-            const evenTotal = evenCount || 0;
-
-            const dsBig = (typeof dxds4Count !== 'undefined' && dxds4Count['大双']) || 0;
-            const dsSmall = (typeof dxds4Count !== 'undefined' && dxds4Count['小双']) || 0;
-            const ddBig = (typeof dxds4Count !== 'undefined' && dxds4Count['大单']) || 0;
-            const ddSmall = (typeof dxds4Count !== 'undefined' && dxds4Count['小单']) || 0;
-
-            const omMap = {
-                '大双': (typeof dxds4Omit !== 'undefined' && dxds4Omit['大双'] !== undefined) ? dxds4Omit['大双'] : n,
-                '小双': (typeof dxds4Omit !== 'undefined' && dxds4Omit['小双'] !== undefined) ? dxds4Omit['小双'] : n,
-                '大单': (typeof dxds4Omit !== 'undefined' && dxds4Omit['大单'] !== undefined) ? dxds4Omit['大单'] : n,
-                '小单': (typeof dxds4Omit !== 'undefined' && dxds4Omit['小单'] !== undefined) ? dxds4Omit['小单'] : n
-            };
-            const cntMap = { '大双': dsBig, '小双': dsSmall, '大单': ddBig, '小单': ddSmall };
-            const descMap = { '大双': '26-48双·12码', '小双': '02-24双·12码', '大单': '25-47单·12码', '小单': '01-23单·12码' };
-
-            const keys = ['大双', '小双', '大单', '小单'];
-            let bestKey = keys[0], maxOmit = -1;
-            keys.forEach(k => { if (omMap[k] > maxOmit) { maxOmit = omMap[k]; bestKey = k; } });
-
-            let curDxds = '';
-            let curStreakCnt = 0;
-            if (analysisRecords && analysisRecords.length > 0) {
-                curDxds = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime).dxds || '';
-                if (keys.includes(curDxds)) {
+            lxStatEl.innerHTML = LIUXIAO_PAIRS.map(p => {
+                let cntA = 0, cntB = 0;
+                sampleRecords.forEach(r => {
+                    const z = getDetailInfo(r.num, r.datetime).zodiac;
+                    if (p.a.zodiacs.includes(z)) cntA++; else cntB++;
+                });
+                let omitA = analysisRecords.length, omitB = analysisRecords.length;
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    const z = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
+                    if (p.a.zodiacs.includes(z)) { omitA = i; break; }
+                }
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    const z = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
+                    if (p.b.zodiacs.includes(z)) { omitB = i; break; }
+                }
+                let streakKey = '-', streakCnt = 0;
+                if (analysisRecords.length > 0) {
+                    const z0 = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime).zodiac;
+                    streakKey = p.a.zodiacs.includes(z0) ? p.a.key : p.b.key;
                     for (let i = 0; i < analysisRecords.length; i++) {
-                        if (getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).dxds === curDxds) curStreakCnt++;
-                        else break;
+                        const zi = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
+                        const ki = p.a.zodiacs.includes(zi) ? p.a.key : p.b.key;
+                        if (ki === streakKey) streakCnt++; else break;
                     }
                 }
-            }
-            const curStreak = (curDxds && curStreakCnt > 0) ? ('连开：' + curDxds + curStreakCnt + '期') : ('最新：' + (curDxds || '--'));
-
-            const subBox = (title, cnt, omitVal, bgGrad, isColdest) =>
-                '<div class="dxds-sub-box" style="background:' + bgGrad + ';' + (isColdest ? ' box-shadow:0 0 0 2px #f43f5e inset;' : '') + '">' +
-                    '<span class="dxds-omit-pill">漏' + omitVal + '期' + (isColdest ? ' · 最冷' : '') + '</span>' +
-                    '<div class="dxds-sub-title">' + title + '</div>' +
-                    '<div class="dxds-sub-val">' + cnt + ' 次</div>' +
-                    '<div class="dxds-sub-pct">' + pct(cnt) + '</div>' +
-                '</div>';
-
-            const coldItemsHtml = keys.map(k => {
-                const om = omMap[k];
-                const cnt = cntMap[k];
-                const isColdest = (n > 0 && om === maxOmit);
-                return '<div class="dxds-cold-item ' + (isColdest ? 'is-coldest' : '') + '">' +
-                    (isColdest ? '<span class="dxds-cold-badge">最冷</span>' : '') +
-                    '<div class="dxds-cold-name">' + k + '</div>' +
-                    '<div class="dxds-cold-omit">漏 ' + om + ' 期</div>' +
-                    '<div class="dxds-cold-meta">开出 ' + cnt + ' 次 · ' + pct(cnt) + ' · ' + descMap[k] + '</div>' +
-                '</div>';
+                const pctA = totalN > 0 ? ((cntA / totalN) * 100).toFixed(1) : '0.0';
+                const pctB = totalN > 0 ? ((cntB / totalN) * 100).toFixed(1) : '0.0';
+                const lenA = (curLxBallsMap[p.a.key] || []).length;
+                const lenB = (curLxBallsMap[p.b.key] || []).length;
+                const lxColdSet = pickColdestSet([{ key: p.a.key, cnt: cntA, omit: omitA }, { key: p.b.key, cnt: cntB, omit: omitB }]);
+                const coldA = lxColdSet.has(p.a.key);
+                const coldB = lxColdSet.has(p.b.key);
+                return `<div class="liuxiao-pair-card">
+                    <div class="liuxiao-pair-title">
+                        <span>${p.label}</span>
+                        <span style="font-size:11px; color:#0f4c81;">连开：${streakKey}${streakCnt}期</span>
+                    </div>
+                    <div class="liuxiao-split-bar">
+                        <div class="liuxiao-half ${p.a.cls}${coldA ? ' is-coldest' : ''}">
+                            ${coldA ? '<span class="cold-tag">❄️最冷</span>' : ''}
+                            <span class="omit-tag">漏${omitA}期</span>
+                            ${p.a.name}(${lenA}码)
+                            <span class="lx-cnt">${cntA} 次</span>
+                            <span class="lx-sub">${pctA}%</span>
+                        </div>
+                        <div class="liuxiao-half ${p.b.cls}${coldB ? ' is-coldest' : ''}">
+                            ${coldB ? '<span class="cold-tag">❄️最冷</span>' : ''}
+                            <span class="omit-tag">漏${omitB}期</span>
+                            ${p.b.name}(${lenB}码)
+                            <span class="lx-cnt">${cntB} 次</span>
+                            <span class="lx-sub">${pctB}%</span>
+                        </div>
+                    </div>
+                </div>`;
             }).join('');
+        }
+        const calcBsInfo = (isBig) => {
+            let omit = analysisRecords.length;
+            for (let i = 0; i < analysisRecords.length; i++) {
+                const n = Number(analysisRecords[i].num);
+                if (n === 49) continue;
+                if ((isBig && n >= 25) || (!isBig && n <= 24)) { omit = i; break; }
+            }
+            return omit;
+        };
+        const calcOeInfo = (isOdd) => {
+            let omit = analysisRecords.length;
+            for (let i = 0; i < analysisRecords.length; i++) {
+                const n = Number(analysisRecords[i].num);
+                if (n === 49) continue;
+                if ((isOdd && n % 2 === 1) || (!isOdd && n % 2 === 0)) { omit = i; break; }
+            }
+            return omit;
+        };
+        const getBsStreak = () => {
+            if (analysisRecords.length === 0) return { label: '-', cnt: 0 };
+            const n0 = Number(analysisRecords[0].num);
+            if (n0 === 49) return { label: '49和局', cnt: 0 };
+            const isBig0 = n0 >= 25;
+            let cnt = 0;
+            for (let i = 0; i < analysisRecords.length; i++) {
+                const ni = Number(analysisRecords[i].num);
+                if (ni === 49) break;
+                if ((ni >= 25) === isBig0) cnt++; else break;
+            }
+            return { label: isBig0 ? '大' : '小', cnt };
+        };
+        const getOeStreak = () => {
+            if (analysisRecords.length === 0) return { label: '-', cnt: 0 };
+            const n0 = Number(analysisRecords[0].num);
+            if (n0 === 49) return { label: '49和局', cnt: 0 };
+            const isOdd0 = n0 % 2 === 1;
+            let cnt = 0;
+            for (let i = 0; i < analysisRecords.length; i++) {
+                const ni = Number(analysisRecords[i].num);
+                if (ni === 49) break;
+                if ((ni % 2 === 1) === isOdd0) cnt++; else break;
+            }
+            return { label: isOdd0 ? '单' : '双', cnt };
+        };
+        const bigOmit = calcBsInfo(true), smallOmit = calcBsInfo(false);
+        const oddOmit = calcOeInfo(true), evenOmit = calcOeInfo(false);
+        const bsSt = getBsStreak(), oeSt = getOeStreak();
+        const bsTotal = bigCount + smallCount;
+        const oeTotal = oddCount + evenCount;
+        const bigPct = bsTotal > 0 ? ((bigCount / bsTotal) * 100).toFixed(1) : '0.0';
+        const smallPct = bsTotal > 0 ? ((smallCount / bsTotal) * 100).toFixed(1) : '0.0';
+        const oddPct = oeTotal > 0 ? ((oddCount / oeTotal) * 100).toFixed(1) : '0.0';
+        const evenPct = oeTotal > 0 ? ((evenCount / oeTotal) * 100).toFixed(1) : '0.0';
+        const bsStreakText = bsSt.cnt > 0 ? `连开：${bsSt.label}${bsSt.cnt}期` : `连开：${bsSt.label}`;
+        const oeStreakText = oeSt.cnt > 0 ? `连开：${oeSt.label}${oeSt.cnt}期` : `连开：${oeSt.label}`;
 
-            document.getElementById('bsArea').innerHTML =
-                '<div class="dxds-big-grid" style="width:100%;">' +
-                    '<div class="dxds-big-card">' +
-                        '<div class="dxds-big-head">' +
-                            '<span>📊 大小双态（大 ' + bigTotal + ' vs 小 ' + smallTotal + '）</span>' +
-                            '<span class="dxds-big-tag">' + curStreak + '</span>' +
-                        '</div>' +
-                        '<div class="dxds-big-pair">' +
-                            subBox('大双 (26-48双)', dsBig, omMap['大双'], 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)', omMap['大双'] >= omMap['小双']) +
-                            subBox('小双 (02-24双)', dsSmall, omMap['小双'], 'linear-gradient(135deg, #0d9488 0%, #0f766e 100%)', omMap['小双'] > omMap['大双']) +
-                        '</div>' +
-                    '</div>' +
-                    '<div class="dxds-big-card">' +
-                        '<div class="dxds-big-head">' +
-                            '<span>🎲 单双双态（单 ' + oddTotal + ' vs 双 ' + evenTotal + '）</span>' +
-                            '<span class="dxds-big-tag">最冷：' + bestKey + '（漏' + maxOmit + '期）</span>' +
-                        '</div>' +
-                        '<div class="dxds-big-pair">' +
-                            subBox('大单 (25-47单)', ddBig, omMap['大单'], 'linear-gradient(135deg, #d97706 0%, #b45309 100%)', omMap['大单'] >= omMap['小单']) +
-                            subBox('小单 (01-23单)', ddSmall, omMap['小单'], 'linear-gradient(135deg, #db2777 0%, #be185d 100%)', omMap['小单'] > omMap['大单']) +
-                        '</div>' +
-                    '</div>' +
-                        
-                    '</div>' +
-                '</div>';
-        })();
+        document.getElementById('bsArea').innerHTML = `
+            <div class="liuxiao-pair-card">
+                <div class="liuxiao-pair-title">
+                    <span>大 vs 小</span>
+                    <span style="font-size:11px; color:#0f4c81;">${bsStreakText}</span>
+                </div>
+                <div class="liuxiao-split-bar">
+                    <div class="liuxiao-half" style="background: linear-gradient(135deg, #e53935, #c62828);">
+                        <span class="omit-tag">漏${bigOmit}期</span>
+                        大(24码)
+                        <span class="lx-cnt">${bigCount} 次</span>
+                        <span class="lx-sub">${bigPct}%</span>
+                    </div>
+                    <div class="liuxiao-half" style="background: linear-gradient(135deg, #1e88e5, #1565c0);">
+                        <span class="omit-tag">漏${smallOmit}期</span>
+                        小(24码)
+                        <span class="lx-cnt">${smallCount} 次</span>
+                        <span class="lx-sub">${smallPct}%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="liuxiao-pair-card">
+                <div class="liuxiao-pair-title">
+                    <span>单 vs 双</span>
+                    <span style="font-size:11px; color:#0f4c81;">${oeStreakText}</span>
+                </div>
+                <div class="liuxiao-split-bar">
+                    <div class="liuxiao-half" style="background: linear-gradient(135deg, #43a047, #2e7d32);">
+                        <span class="omit-tag">漏${oddOmit}期</span>
+                        单(24码)
+                        <span class="lx-cnt">${oddCount} 次</span>
+                        <span class="lx-sub">${oddPct}%</span>
+                    </div>
+                    <div class="liuxiao-half" style="background: linear-gradient(135deg, #8e24aa, #6a1b9a);">
+                        <span class="omit-tag">漏${evenOmit}期</span>
+                        双(24码)
+                        <span class="lx-cnt">${evenCount} 次</span>
+                        <span class="lx-sub">${evenPct}%</span>
+                    </div>
+                </div>
+            </div>
+        `;
 
         let trendEl = document.getElementById('trendArea');
         if (analysisRecords.length === 0) {
@@ -3522,14 +3371,26 @@
             trendEl.innerHTML = `
                 <div class="trend-box">
                     <div>📌 <strong>${REGION_TAG}最新一期回顾</strong>：第 <strong style="color:#d32f2f;">${latestInfo.numStr}</strong> 号（生肖 <strong>${latestInfo.zodiac}</strong> · <span style="color:${latestInfo.color.h};font-weight:bold;">${latestInfo.color.t}</span> · <span style="color:${SEASON_STYLE_MAP[latestInfo.season].badgeBg};font-weight:bold;">${latestInfo.season}季</span> · 五行 <strong>${latestInfo.wx.t}</strong> · <span style="color:#7e22ce;font-weight:bold;">${latestInfo.liuheLabel}</span> · ${latestInfo.dxds}）。当前 <strong>${streakColor}</strong> 连开 <strong>${streakColorCount}</strong> 期，<strong>${streakSeason}季</strong> 连开 <strong>${streakSeasonCount}</strong> 期，五行 <strong>${streakWx}</strong> 连开 <strong>${streakWxCount}</strong> 期，六合 <strong>${LIUHE_KEY_TO_LABEL[streakLh]}</strong> 连开 <strong>${streakLhCount}</strong> 期。</div>
-                    <div class="shrink-row" style="background:transparent; border:none; padding:0;">
-                        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; margin-bottom:10px; box-shadow:0 1px 2px rgba(15,23,42,0.03);">
-                        <div style="background:transparent; border:none; padding:6px 0; margin-bottom:10px;"><div style="background:#f4f8f5; border:1px solid #a7c9b4; border-radius:12px; padding:12px 14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(15,23,42,0.05);">🎲 大小单双形态推导与追连期注入（基于上期【${latestInfo.dxds}】）：</div><div style="margin:4px 0; font-size:12px;">• <strong>大双（26,28,30,32,34,36,38,40,42,44,46,48 · 12码）</strong>：<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_ds" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #0284c7; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#ffffff; color:#0369a1;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('26,28,30,32,34,36,38,40,42,44,46,48', '大双(12码)', 'grpAmt_dx_ds')">⚡ 一键注入记账</button></span></div><div style="margin:4px 0; font-size:12px;">• <strong>小双（02,04,06,08,10,12,14,16,18,20,22,24 · 12码）</strong>：<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_xs" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #0284c7; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#ffffff; color:#0369a1;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('02,04,06,08,10,12,14,16,18,20,22,24', '小双(12码)', 'grpAmt_dx_xs')">⚡ 一键注入记账</button></span></div><div style="margin:4px 0; font-size:12px;">• <strong>大单（25,27,29,31,33,35,37,39,41,43,45,47 · 12码）</strong>：<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_dd" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #0284c7; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#ffffff; color:#0369a1;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('25,27,29,31,33,35,37,39,41,43,45,47', '大单(12码)', 'grpAmt_dx_dd')">⚡ 一键注入记账</button></span></div><div style="margin:4px 0; font-size:12px;">• <strong>小单（01,03,05,07,09,11,13,15,17,19,21,23 · 12码）</strong>：<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_xd" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #0284c7; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#ffffff; color:#0369a1;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('01,03,05,07,09,11,13,15,17,19,21,23', '小单(12码)', 'grpAmt_dx_xd')">⚡ 一键注入记账</button></span></div><div style="margin:4px 0; font-size:12px;">• <strong>追连期（追连${latestInfo.dxds}·12码）</strong>：<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_streak" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #d97706; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#fffbeb; color:#b45309;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('26,28,30,32,34,36,38,40,42,44,46,48', '追连${latestInfo.dxds}(12码)', 'grpAmt_dx_streak')">⚡ 一键注入记账</button></span></div><div style="margin-top:6px; padding-top:5px; padding-bottom:6px; margin-bottom:6px; border-top:1px dashed #cbd5e1; font-size:12px;">• <strong>最冷遗漏大小单双</strong>：${(function(){var st=window.__latestDxds4Stats||{};var o=st.omits||{};var c=st.counts||{};var defs=[{k:"大双",b:[26,28,30,32,34,36,38,40,42,44,46,48]},{k:"小双",b:[2,4,6,8,10,12,14,16,18,20,22,24]},{k:"大单",b:[25,27,29,31,33,35,37,39,41,43,45,47]},{k:"小单",b:[1,3,5,7,9,11,13,15,17,19,21,23]}];var best=defs[0],maxO=-1;for(var i=0;i<defs.length;i++){var v=(o[defs[i].k]!==undefined)?o[defs[i].k]:-1;if(v>maxO){maxO=v;best=defs[i];}}var cnt=c[best.k]||0;var omitTxt=(maxO>=0)?("已漏"+maxO+"期"):"待统计";var red=[1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46];var blue=[3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48];var chips="";for(var j=0;j<best.b.length;j++){var n=best.b[j];var s=(n<10?"0":"")+n;var bg=(red.indexOf(n)!==-1)?"#dc2626":((blue.indexOf(n)!==-1)?"#2563eb":"#16a34a");chips+="<span style=\"display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:999px;background:"+bg+";color:#fff;font-size:11px;font-weight:700;text-align:center;margin:0 2px;\">"+s+"</span>";}return "【<strong>"+best.k+"</strong> · "+omitTxt+" · 开出"+cnt+"次 · 12码】："+chips;})()}</div>
-                    <div style="background:#f4f8f5; border:1px solid #a7c9b4; border-radius:12px; padding:12px 14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(15,23,42,0.05);"><div><strong>1️⃣ 🔴🔵🟢 红蓝绿三波推导（基于上期【${latestInfo.color.t}】）：</strong></div>
+                    <div class="shrink-row">
+                        <div style="background:#eff6ff; border-left:4px solid #0284c7; padding:10px 12px; border-radius:6px; margin-bottom:10px;">
+                        <div style="font-weight:bold; color:#0369a1; margin-bottom:4px;">0️⃣ 🎲 大小单双形态推导与追连期注入（基于上期【${latestInfo.dxds}】）：</div>
+                        <div style="margin:4px 0; font-size:12px;">• <strong>大双（26,28,30,32,34,36,38,40,42,44,46,48 · 12码）</strong>：<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_ds" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #0284c7; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#ffffff; color:#0369a1;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('26,28,30,32,34,36,38,40,42,44,46,48', '大双(12码)', 'grpAmt_dx_ds')">⚡ 一键注入记账</button></span></div>
+                        <div style="margin:4px 0; font-size:12px;">• <strong>小双（02,04,06,08,10,12,14,16,18,20,22,24 · 12码）</strong>：<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_xs" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #0284c7; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#ffffff; color:#0369a1;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('02,04,06,08,10,12,14,16,18,20,22,24', '小双(12码)', 'grpAmt_dx_xs')">⚡ 一键注入记账</button></span></div>
+                        <div style="margin:4px 0; font-size:12px;">• <strong>大单（25,27,29,31,33,35,37,39,41,43,45,47 · 12码）</strong>：<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_dd" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #0284c7; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#ffffff; color:#0369a1;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('25,27,29,31,33,35,37,39,41,43,45,47', '大单(12码)', 'grpAmt_dx_dd')">⚡ 一键注入记账</button></span></div>
+                        <div style="margin:4px 0; font-size:12px;">• <strong>小单（01,03,05,07,09,11,13,15,17,19,21,23 · 12码）</strong>：<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_xd" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #0284c7; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#ffffff; color:#0369a1;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('01,03,05,07,09,11,13,15,17,19,21,23', '小单(12码)', 'grpAmt_dx_xd')">⚡ 一键注入记账</button></span></div>
+                        <div style="margin:4px 0; font-size:12px;">• <strong>追连期（${latestInfo.dxds === '49和局' ? '49和局·观望' : '追连' + latestInfo.dxds + '·12码'}）</strong>：${
+                            latestInfo.dxds === '大双' ? `<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_streak" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #d97706; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#fffbeb; color:#92400e;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('26,28,30,32,34,36,38,40,42,44,46,48', '追连大双(12码)', 'grpAmt_dx_streak')">⚡ 一键注入记账</button></span>` :
+                            latestInfo.dxds === '小双' ? `<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_streak" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #d97706; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#fffbeb; color:#92400e;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('02,04,06,08,10,12,14,16,18,20,22,24', '追连小双(12码)', 'grpAmt_dx_streak')">⚡ 一键注入记账</button></span>` :
+                            latestInfo.dxds === '大单' ? `<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_streak" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #d97706; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#fffbeb; color:#92400e;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('25,27,29,31,33,35,37,39,41,43,45,47', '追连大单(12码)', 'grpAmt_dx_streak')">⚡ 一键注入记账</button></span>` :
+                            latestInfo.dxds === '小单' ? `<span style="display:inline-flex; align-items:center; gap:6px; margin-left:4px; flex-wrap:wrap;"><label style="margin:0; font-size:12px; color:#0f172a;">单注金额($)<input type="number" id="grpAmt_dx_streak" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #d97706; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#fffbeb; color:#92400e;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('01,03,05,07,09,11,13,15,17,19,21,23', '追连小单(12码)', 'grpAmt_dx_streak')">⚡ 一键注入记账</button></span>` :
+                            `<span style="color:#64748b;">49和局不建议追连</span>`
+                        }</div>
+                    </div>
+                    <div><strong>1️⃣ 🔴🔵🟢 红蓝绿三波推导（基于上期【${latestInfo.color.t}】）：</strong></div>
                         <div style="margin-top:4px;">• <strong>追波色连波（追连【${streakColor}】· 已连${streakColorCount}期 · ${streakColorBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(streakColorBalls)}</span> <span style="display:inline-flex; align-items:center; gap:5px; margin-left:6px; vertical-align:middle;"><label style="display:inline-flex; align-items:center; gap:3px; margin:0; font-size:12px; font-weight:normal; color:#78350f;">单注金额($)<input type="number" id="grpAmt_color" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #d97706; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#fffbeb; color:#92400e;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('${streakColorBalls.join(',')}', '${streakColor}(${streakColorBalls.length}码)', 'grpAmt_color')">⚡ 一键注入记账</button></span></div>
                         <div style="margin-top:4px;">• <strong>近期热波（【${hotColor}】· 出现${maxColorCnt}次 · ${hotColorBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(hotColorBalls)}</span></div>
                         <div style="margin-top:4px;">• <strong>最冷遗漏波色（【${coldColor}】· 已漏${maxColorOmit}期 · ${coldColorBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(coldColorBalls)}</span></div>
-                    </div></div>
+                    </div>
                     <div class="shrink-row">
                         <div><strong>2️⃣ 🌸☀️🍂❄️ 四季肖推导（基于上期【${sameSeason}季(${SEASON_ZODIACS[sameSeason].join('')})】）：</strong></div>
                         <div style="margin-top:4px;">• <strong>追四季连季（${SEASON_STYLE_MAP[sameSeason].label} · ${sameSeasonBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(sameSeasonBalls)}</span> <span style="display:inline-flex; align-items:center; gap:5px; margin-left:6px; vertical-align:middle;"><label style="display:inline-flex; align-items:center; gap:3px; margin:0; font-size:12px; font-weight:normal; color:#78350f;">单注金额($)<input type="number" id="grpAmt_season" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #d97706; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#fffbeb; color:#92400e;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('${sameSeasonBalls.join(',')}', '四季连季·${sameSeason}季', 'grpAmt_season')">⚡ 一键注入记账</button></span></div>
@@ -3589,7 +3450,6 @@
                         <div style="margin-top:4px;">• <strong>【顺季：${nextSeason}季】∩【六合：${LIUHE_KEY_TO_LABEL[sameLh]}】</strong>：<span class="shrink-balls">${renderBallChips(nextSeasonBalls.filter(b => sameLhBalls.includes(b)))}</span></div>
                         <div style="margin-top:4px;">• <strong>【六合：${LIUHE_KEY_TO_LABEL[sameLh]}】∩【近期热波：${hotColor}】</strong>：<span class="shrink-balls">${renderBallChips(sameLhBalls.filter(b => hotColorBalls.includes(b)))}</span></div>
                         <div style="margin-top:4px;">• <strong>【最冷五行：${maxOmitWx}(漏${maxOmitVal}期)】∩【最冷六合：${LIUHE_KEY_TO_LABEL[maxOmitLh]}(漏${maxOmitLhVal}期)】</strong>：<span class="shrink-balls">${renderBallChips(coldWxBalls.filter(b => coldLhBalls.includes(b)))}</span></div>
-                        
                     </div>
                     ${(() => {
                         const obs = buildHot8ObservationHistory();
