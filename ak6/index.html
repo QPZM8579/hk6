@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六合彩全维度对照表速查手册（澳门 / 香港通用）</title>
+    <style>
+        :root {
+            --bg: #eef3f0;
+            --card: #ffffff;
+            --border: #d5e0d9;
+            --text: #1e293b;
+            --muted: #64748b;
+            --primary: #1b5e20;
+            --primary-2: #0f766e;
+            --accent: #b45309;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        .wrap { max-width: 1120px; margin: 0 auto; }
+        .hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1b5e20 55%, #0f766e 100%);
+            color: #fff;
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+            margin-bottom: 14px;
+        }
+        .hero-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .hero h1 { margin: 0; font-size: 20px; letter-spacing: 0.3px; }
+        .hero-sub { font-size: 12.5px; color: #dcfce7; margin-top: 4px; }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+        .ctrl-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.12);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12.5px;
+        }
+        .ctrl-group input[type="date"],
+        .ctrl-group input[type="text"],
+        .ctrl-group select {
+            background: #fff;
+            color: #0f172a;
+            border: none;
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            background: #fef08a;
+            color: #14532d;
+            transition: transform 0.1s ease, opacity 0.15s ease;
+        }
+        .btn:hover { opacity: 0.92; }
+        .btn:active { transform: scale(0.98); }
+        .btn-ghost {
+            background: rgba(255,255,255,0.18);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.35);
+        }
+        .btn-ghost.active {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: #ffffff;
+        }
+
+        .quick-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+            position: sticky;
+            top: 8px;
+            z-index: 20;
+            background: rgba(238, 243, 240, 0.92);
+            backdrop-filter: blur(8px);
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        .quick-nav a {
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e293b;
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+        .quick-nav a:hover {
+            background: #1b5e20;
+            color: #fff;
+            border-color: #1b5e20;
+        }
+
+        .lookup-card {
+            background: #fffbeb;
+            border: 1.5px solid #f59e0b;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+        .lookup-result {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+            scroll-margin-top: 64px;
+        }
+        .card h2 {
+            margin: 0 0 10px;
+            padding-bottom: 8px;
+            font-size: 15.5px;
+            color: var(--primary);
+            border-bottom: 2px solid #e6eee9;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+        .card-note { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+        .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; }
+        th, td { border: 1px solid #dce5df; padding: 7px 6px; text-align: center; vertical-align: middle; }
+        th { background: #eaf1ed; color: #1b5e20; font-weight: 700; white-space: nowrap; }
+
+        .m6-ball {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 27px;
+            height: 27px;
+            border-radius: 50%;
+            color: #fff;
+            font-weight: 800;
+            font-size: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+            text-shadow: 0 1px 1px rgba(0,0,0,0.3);
+        }
+        .m6-ball-sm { width: 22px; height: 22px; font-size: 10.5px; }
+        .ball-red { background: radial-gradient(circle at 30% 30%, #ff5b52, #c81e14); }
+        .ball-green { background: radial-gradient(circle at 30% 30%, #4ade80, #15803d); }
+        .ball-blue { background: radial-gradient(circle at 30% 30%, #60a5fa, #1d4ed8); }
+        .highlight-ball { outline: 3px solid #f59e0b; outline-offset: 1px; transform: scale(1.12); }
+
+        .balls-container { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+        .zodiac-grid-table th { background: #f9f6e8; color: #5c4b18; border-color: #d6c896; }
+        .zodiac-grid-table td { border-color: #e2d8b5; vertical-align: top; padding: 6px 3px; }
+        .zodiac-col-balls { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .zodiac-tai-sui { background: #fef08a !important; color: #991b1b !important; }
+
+        .tag { display: inline-block; padding: 2px 8px; border-radius: 5px; color: #fff; font-weight: 700; font-size: 11.5px; }
+        .jin { background: #ca8a04; }
+        .mu { background: #16a34a; }
+        .shui { background: #2563eb; }
+        .huo { background: #dc2626; }
+        .tu { background: #c2410c; }
+
+        .rel-arrow { font-weight: 800; margin: 0 4px; }
+        .rel-sheng { color: #15803d; }
+        .rel-ke { color: #b91c1c; }
+
+        .three-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 12px;
+        }
+        .sub-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            background: #fafcfb;
+        }
+        .sub-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .pair-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 10px;
+        }
+        .pair-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px;
+            background: #f8fafc;
+        }
+        .pair-head { font-weight: 800; font-size: 12.5px; margin-bottom: 6px; color: #0f172a; }
+        .pair-row { margin-top: 6px; }
+        .pair-row-label { font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 3px; }
+
+        @media (max-width: 640px) {
+            body { padding: 8px; }
+            .hero h1 { font-size: 17px; }
+            .m6-ball-sm { width: 19px; height: 19px; font-size: 9.5px; }
+        }
+        @media print {
+            .quick-nav, .controls .btn, .lookup-card { display: none; }
+            body { background: #fff; padding: 0; }
+            .card { box-shadow: none; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="hero">
+        <div class="hero-top">
+            <div>
+                <h1>六合彩全维度对照表速查手册（澳门 / 香港通用）</h1>
+                <div class="hero-sub">独立离线对照表 · 随公历/农历自动切换生肖与岁次 · 完整收录波色、大小单双、生肖、四季、纳音五行、生克、六合、六肖、琴棋书画、合数/门数/段数</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-ghost active" id="modeAllBtn" onclick="setRegionMode('通用', this)">澳门/香港通用</button>
+                <button type="button" class="btn btn-ghost" onclick="setRegionMode('澳门', this)">澳门模式</button>
+                <button type="button" class="btn btn-ghost" onclick="setRegionMode('香港', this)">香港模式</button>
+            </div>
+        </div>
+        <div class="controls">
+            <div class="ctrl-group">
+                <span>基准日期：</span>
+                <input type="date" id="refDate" onchange="renderAll()">
+                <button type="button" class="btn" onclick="stepDate(-1)">-1天</button>
+                <button type="button" class="btn" onclick="stepDate(1)">+1天</button>
+                <button type="button" class="btn" onclick="setToday()">今天</button>
+            </div>
+            <div class="ctrl-group">
+                <span>快速年份：</span>
+                <select id="quickYear" onchange="applyQuickYear()">
+                    <option value="">自定义日期</option>
+                    <option value="2025-06-01">2025 乙巳蛇年</option>
+                    <option value="2026-06-01">2026 丙午马年</option>
+                    <option value="2027-06-01">2027 丁未羊年</option>
+                    <option value="2028-06-01">2028 戊申猴年</option>
+                </select>
+            </div>
+            <button type="button" class="btn" onclick="window.print()">🖨️ 打印/存PDF</button>
+        </div>
+    </div>
+
+    <div class="quick-nav">
+        <a href="#sec-wave">波色与大小单双</a>
+        <a href="#sec-zodiac">十二生肖</a>
+        <a href="#sec-season">四季肖</a>
+        <a href="#sec-wuxing">纳音五行</a>
+        <a href="#sec-shengke">五行生克</a>
+        <a href="#sec-liuhe">六合双肖</a>
+        <a href="#sec-liuxiao">六肖对六肖</a>
+        <a href="#sec-qqsh">琴棋书画</a>
+        <a href="#sec-numdim">合数/门数/段数</a>
+    </div>
+
+    <div class="lookup-card">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <strong style="color:#92400e;">🔎 号码全维度反查：</strong>
+            <input type="text" id="queryInput" placeholder="输入1-49号码（如 08 或 26,38）" style="width:220px; padding:6px 10px; border:1px solid #d97706; border-radius:7px; font-weight:700;" oninput="renderLookup()">
+            <button type="button" class="btn" onclick="clearLookup()">清空高亮</button>
+            <span id="regionBannerText" style="margin-left:auto; font-size:12px; font-weight:700; color:#92400e;">当前模式：澳门/香港通用</span>
+        </div>
+        <div class="lookup-result" id="lookupResult">输入号码后可同时查看其波色、大小单双、生肖、四季、五行、六合、六肖、琴棋书画及合/门/段属性，并在下方对照表中高亮定位。</div>
+    </div>
+
+    <div class="card" id="sec-wave">
+        <h2><span>🎨 三波与大小单双对照表</span><span class="card-note">共49码 · 49归入大单</span></h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th width="18%">类别</th><th width="12%">码数</th><th>包含号码</th></tr></thead>
+                <tbody id="waveBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" id="sec-zodiac">
+        <h2 id="zodiacTitle"><span>🐲 十二生肖号码对照表</span><span class="card-note" id="zodiacMeta"></span></h2>
+        <div class="table-wrap">
+            <table class="zodiac-grid-table" id="zodiacTable"></table>
+        </div>
+    </div>
+
+    <div class="card" id="sec-season">
+        <h2><span>🌸☀️🍂❄️ 四季肖号码对照表</span><span class="card-note">春(兔虎龙) · 夏(马蛇羊) · 秋(鸡猴狗) · 冬(鼠猪牛)</span></h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th width="14%">四季</th><th width="20%">对应三肖</th><th width="10%">码数</th><th>包含号码</th></tr></thead>
+                <tbody id="seasonBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" id="sec-wuxing">
+        <h2><span>☯️ 纳音五行号码对照表</span><span class="card-note">金10 · 木10 · 水9 · 火12 · 土8</span></h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th width="14%">五行</th><th width="10%">码数</th><th>包含号码</th></tr></thead>
+                <tbody id="wuxingBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" id="sec-shengke">
+        <h2><span>🔄 五行相生与相克对照表</span><span class="card-note">理论占比按 49 码计算</span></h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>上期五行</th>
+                        <th>相生（顺生）</th>
+                        <th>相生概率</th>
+                        <th>相克（克制）</th>
+                        <th>相克概率</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><span class="tag jin">金</span></td><td><span class="tag jin">金</span><span class="rel-arrow rel-sheng">生➔</span><span class="tag shui">水(9码)</span></td><td><strong>18.37%</strong></td><td><span class="tag jin">金</span><span class="rel-arrow rel-ke">克➔</span><span class="tag mu">木(10码)</span></td><td><strong>20.41%</strong></td></tr>
+                    <tr><td><span class="tag mu">木</span></td><td><span class="tag mu">木</span><span class="rel-arrow rel-sheng">生➔</span><span class="tag huo">火(12码)</span></td><td><strong style="color:#b91c1c;">24.49%</strong></td><td><span class="tag mu">木</span><span class="rel-arrow rel-ke">克➔</span><span class="tag tu">土(8码)</span></td><td><strong>16.33%</strong></td></tr>
+                    <tr><td><span class="tag shui">水</span></td><td><span class="tag shui">水</span><span class="rel-arrow rel-sheng">生➔</span><span class="tag mu">木(10码)</span></td><td><strong>20.41%</strong></td><td><span class="tag shui">水</span><span class="rel-arrow rel-ke">克➔</span><span class="tag huo">火(12码)</span></td><td><strong style="color:#b91c1c;">24.49%</strong></td></tr>
+                    <tr><td><span class="tag huo">火</span></td><td><span class="tag huo">火</span><span class="rel-arrow rel-sheng">生➔</span><span class="tag tu">土(8码)</span></td><td><strong>16.33%</strong></td><td><span class="tag huo">火</span><span class="rel-arrow rel-ke">克➔</span><span class="tag jin">金(10码)</span></td><td><strong>20.41%</strong></td></tr>
+                    <tr><td><span class="tag tu">土</span></td><td><span class="tag tu">土</span><span class="rel-arrow rel-sheng">生➔</span><span class="tag jin">金(10码)</span></td><td><strong>20.41%</strong></td><td><span class="tag tu">土</span><span class="rel-arrow rel-ke">克➔</span><span class="tag shui">水(9码)</span></td><td><strong>18.37%</strong></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" id="sec-liuhe">
+        <h2><span>🤝 生肖六合双肖对照表</span><span class="card-note">子丑 · 寅亥 · 卯戌 · 辰酉 · 巳申 · 午未</span></h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th width="16%">六合组合</th><th width="18%">地支合化</th><th width="10%">码数</th><th>包含号码</th></tr></thead>
+                <tbody id="liuheBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" id="sec-liuxiao">
+        <h2><span>⚖️ 六肖对六肖属性对照表</span><span class="card-note">10组对立维度 · 随农历自动更新</span></h2>
+        <div class="pair-grid" id="liuxiaoGrid"></div>
+    </div>
+
+    <div class="card" id="sec-qqsh">
+        <h2><span>🎻♟️📜🎨 琴棋书画属性对照表</span><span class="card-note">琴(鸡兔蛇) · 棋(鼠牛狗) · 书(马龙虎) · 画(羊猴猪)</span></h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th width="14%">属性</th><th width="20%">对应三肖</th><th width="10%">码数</th><th>包含号码</th></tr></thead>
+                <tbody id="qqshBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" id="sec-numdim">
+        <h2><span>🔢 合数 / 门数 / 段数对照表</span><span class="card-note">纯数字规则 · 澳门香港一致</span></h2>
+        <div class="three-grid">
+            <div class="sub-card">
+                <div class="sub-title"><span>合数（01合～13合）</span><span>共49码</span></div>
+                <div class="table-wrap"><table><thead><tr><th>合数</th><th>码数</th><th>号码</th></tr></thead><tbody id="heshuBody"></tbody></table></div>
+            </div>
+            <div class="sub-card">
+                <div class="sub-title"><span>门数（1门～5门）</span><span>十位分区</span></div>
+                <div class="table-wrap"><table><thead><tr><th>门数</th><th>码数</th><th>号码</th></tr></thead><tbody id="menshuBody"></tbody></table></div>
+            </div>
+            <div class="sub-card">
+                <div class="sub-title"><span>段数（1段～7段）</span><span>均分7码</span></div>
+                <div class="table-wrap"><table><thead><tr><th>段数</th><th>码数</th><th>号码</th></tr></thead><tbody id="duanshuBody"></tbody></table></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const RED_BALLS = ["01","02","07","08","12","13","18","19","23","24","29","30","34","35","40","45","46"];
+    const GREEN_BALLS = ["05","06","11","16","17","21","22","27","28","32","33","38","39","43","44","49"];
+    const BLUE_BALLS = ["03","04","09","10","14","15","20","25","26","31","36","37","41","42","47","48"];
+    const ALL_BALLS = Array.from({length: 49}, (_, i) => String(i + 1).padStart(2, '0'));
+
+    const NAYIN_WUXING = {
+        jin: { name: '金', cls: 'jin', balls: ["04","05","12","13","26","27","34","35","42","43"] },
+        mu:  { name: '木', cls: 'mu',  balls: ["08","09","16","17","24","25","38","39","46","47"] },
+        shui:{ name: '水', cls: 'shui',balls: ["01","14","15","22","23","30","31","44","45"] },
+        huo: { name: '火', cls: 'huo', balls: ["02","03","10","11","18","19","32","33","40","41","48","49"] },
+        tu:  { name: '土', cls: 'tu',  balls: ["06","07","20","21","28","29","36","37"] }
+    };
+
+    const LUNAR_NEW_YEAR_DATES = {
+        2020: "2020-01-25", 2021: "2021-02-12", 2022: "2022-02-01", 2023: "2023-01-22",
+        2024: "2024-02-10", 2025: "2025-01-29", 2026: "2026-02-17", 2027: "2027-02-06",
+        2028: "2028-01-26", 2029: "2029-02-13", 2030: "2030-02-03", 2031: "2031-01-23",
+        2032: "2032-02-11", 2033: "2033-01-31", 2034: "2034-02-19", 2035: "2035-02-08"
+    };
+    const ZODIAC_CYCLE = ["鼠","牛","虎","兔","龙","蛇","马","羊","猴","鸡","狗","猪"];
+    const HEAVENLY_STEMS = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+    const EARTHLY_BRANCHES = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+
+    const SEASON_ZODIACS = { '春': ['兔','虎','龙'], '夏': ['马','蛇','羊'], '秋': ['鸡','猴','狗'], '冬': ['鼠','猪','牛'] };
+    const SEASON_COLORS = { '春': '#16a34a', '夏': '#dc2626', '秋': '#d97706', '冬': '#2563eb' };
+
+    const LIUHE_GROUPS = [
+        { key: '鼠牛', label: '鼠合牛', desc: '子丑合土', zodiacs: ['鼠','牛'], color: '#7e22ce' },
+        { key: '虎猪', label: '虎合猪', desc: '寅亥合木', zodiacs: ['虎','猪'], color: '#0f766e' },
+        { key: '兔狗', label: '兔合狗', desc: '卯戌合火', zodiacs: ['兔','狗'], color: '#c2410c' },
+        { key: '龙鸡', label: '龙合鸡', desc: '辰酉合金', zodiacs: ['龙','鸡'], color: '#b45309' },
+        { key: '蛇猴', label: '蛇合猴', desc: '巳申合水', zodiacs: ['蛇','猴'], color: '#be185d' },
+        { key: '马羊', label: '马合羊', desc: '午未合火', zodiacs: ['马','羊'], color: '#1d4ed8' }
+    ];
+
+    const YY_GROUPS = [
+        { key: '虎鼠', label: '虎·鼠', desc: '双阳', zodiacs: ['虎','鼠'] },
+        { key: '牛猪', label: '牛·猪', desc: '双阴', zodiacs: ['牛','猪'] },
+        { key: '狗猴', label: '狗·猴', desc: '双阳', zodiacs: ['狗','猴'] },
+        { key: '鸡羊', label: '鸡·羊', desc: '双阴', zodiacs: ['鸡','羊'] },
+        { key: '马龙', label: '马·龙', desc: '双阳', zodiacs: ['马','龙'] },
+        { key: '蛇兔', label: '蛇·兔', desc: '双阴', zodiacs: ['蛇','兔'] }
+    ];
+
+    const CHONG_GROUPS = [
+        { key: '鼠马', label: '鼠·马', desc: '凶对/子午冲', zodiacs: ['鼠','马'] },
+        { key: '牛羊', label: '牛·羊', desc: '吉对/丑未冲', zodiacs: ['牛','羊'] },
+        { key: '虎猴', label: '虎·猴', desc: '凶对/寅申冲', zodiacs: ['虎','猴'] },
+        { key: '兔鸡', label: '兔·鸡', desc: '吉对/卯酉冲', zodiacs: ['兔','鸡'] },
+        { key: '龙狗', label: '龙·狗', desc: '吉对/辰戌冲', zodiacs: ['龙','狗'] },
+        { key: '蛇猪', label: '蛇·猪', desc: '凶对/巳亥冲', zodiacs: ['蛇','猪'] }
+    ];
+
+    const LIUXIAO_PAIRS = [
+        { label: '家禽 vs 野兽', a: { name: '家禽', zodiacs: ['牛','马','羊','鸡','狗','猪'] }, b: { name: '野兽', zodiacs: ['鼠','虎','兔','龙','蛇','猴'] } },
+        { label: '天肖 vs 地肖', a: { name: '天肖', zodiacs: ['兔','马','猴','猪','牛','龙'] }, b: { name: '地肖', zodiacs: ['鼠','虎','蛇','羊','鸡','狗'] } },
+        { label: '阴肖 vs 阳肖', a: { name: '阴肖', zodiacs: ['鼠','龙','蛇','马','狗','猪'] }, b: { name: '阳肖', zodiacs: ['牛','虎','兔','羊','猴','鸡'] } },
+        { label: '白肖 vs 黑肖', a: { name: '白肖', zodiacs: ['鼠','牛','虎','鸡','狗','猪'] }, b: { name: '黑肖', zodiacs: ['兔','龙','蛇','马','羊','猴'] } },
+        { label: '吉肖 vs 凶肖', a: { name: '吉肖', zodiacs: ['兔','龙','蛇','马','羊','鸡'] }, b: { name: '凶肖', zodiacs: ['鼠','牛','虎','猴','狗','猪'] } },
+        { label: '有边 vs 无边', a: { name: '有边', zodiacs: ['虎','兔','马','羊','鸡','猪'] }, b: { name: '无边', zodiacs: ['鼠','牛','龙','蛇','猴','狗'] } },
+        { label: '前肖 vs 后肖', a: { name: '前肖', zodiacs: ['鼠','牛','虎','兔','龙','蛇'] }, b: { name: '后肖', zodiacs: ['马','羊','猴','鸡','狗','猪'] } },
+        { label: '单笔 vs 双笔', a: { name: '单笔', zodiacs: ['鼠','龙','马','蛇','鸡','猪'] }, b: { name: '双笔', zodiacs: ['虎','猴','狗','兔','羊','牛'] } },
+        { label: '日肖 vs 夜肖', a: { name: '日肖', zodiacs: ['兔','龙','蛇','马','羊','猴'] }, b: { name: '夜肖', zodiacs: ['鼠','牛','虎','鸡','狗','猪'] } },
+        { label: '男肖 vs 女肖', a: { name: '男肖', zodiacs: ['鼠','牛','虎','龙','马','猴','狗'] }, b: { name: '女肖', zodiacs: ['兔','蛇','羊','鸡','猪'] } }
+    ];
+
+    const QQSH_GROUPS = [
+        { name: '琴肖', color: '#7c3aed', zodiacs: ['鸡','兔','蛇'] },
+        { name: '棋肖', color: '#2563eb', zodiacs: ['鼠','牛','狗'] },
+        { name: '书肖', color: '#059669', zodiacs: ['马','龙','虎'] },
+        { name: '画肖', color: '#d97706', zodiacs: ['羊','猴','猪'] }
+    ];
+
+    let regionMode = '通用';
+    let highlightedSet = new Set();
+
+    function getTodayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function setRegionMode(mode, btn) {
+        regionMode = mode;
+        document.querySelectorAll('.hero-top .btn-ghost').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        document.getElementById('regionBannerText').innerText = mode === '通用'
+            ? '当前模式：澳门/香港通用'
+            : `当前模式：${mode}对照视图`;
+        renderLookup();
+    }
+
+    function stepDate(delta) {
+        const el = document.getElementById('refDate');
+        const parts = (el.value || getTodayStr()).split('-').map(Number);
+        const d = new Date(parts[0], parts[1]-1, parts[2] + delta, 12, 0, 0);
+        el.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        document.getElementById('quickYear').value = '';
+        renderAll();
+    }
+
+    function setToday() {
+        document.getElementById('refDate').value = getTodayStr();
+        document.getElementById('quickYear').value = '';
+        renderAll();
+    }
+
+    function applyQuickYear() {
+        const v = document.getElementById('quickYear').value;
+        if (v) {
+            document.getElementById('refDate').value = v;
+            renderAll();
+        }
+    }
+
+    function getLunarInfo(dateStr) {
+        const parts = (dateStr || getTodayStr()).split('-').map(Number);
+        const d = new Date(parts[0], parts[1]-1, parts[2], 12, 0, 0);
+        let lunarYear = d.getFullYear();
+        if (LUNAR_NEW_YEAR_DATES[lunarYear]) {
+            const [y, m, day] = LUNAR_NEW_YEAR_DATES[lunarYear].split('-').map(Number);
+            if (d < new Date(y, m-1, day, 0, 0, 0)) lunarYear -= 1;
+        }
+        const zIdx = ((lunarYear - 2020) % 12 + 12) % 12;
+        const ganZhi = HEAVENLY_STEMS[((lunarYear - 4) % 10 + 10) % 10] + EARTHLY_BRANCHES[((lunarYear - 4) % 12 + 12) % 12];
+        const taiSui = ZODIAC_CYCLE[zIdx];
+        const orderedZodiacs = Array.from({length: 12}, (_, i) => ZODIAC_CYCLE[(zIdx - i + 12) % 12]);
+        return { lunarYear, ganZhi, taiSui, orderedZodiacs, cny: LUNAR_NEW_YEAR_DATES[lunarYear] || `${lunarYear}-02-01` };
+    }
+
+    function getBallColorClass(numStr) {
+        if (RED_BALLS.includes(numStr)) return 'ball-red';
+        if (GREEN_BALLS.includes(numStr)) return 'ball-green';
+        return 'ball-blue';
+    }
+
+    function getBallColorName(numStr) {
+        if (RED_BALLS.includes(numStr)) return '红波';
+        if (GREEN_BALLS.includes(numStr)) return '绿波';
+        return '蓝波';
+    }
+
+    function ballsHtml(arr, small = true) {
+        return `<div class="balls-container">${arr.map(b => {
+            const hi = highlightedSet.has(b) ? ' highlight-ball' : '';
+            return `<span class="m6-ball ${small ? 'm6-ball-sm' : ''} ${getBallColorClass(b)}${hi}">${b}</span>`;
+        }).join('')}</div>`;
+    }
+
+    function ballsForZodiacs(orderedZodiacs, targetZodiacs) {
+        const set = new Set(targetZodiacs);
+        const out = [];
+        for (let n = 1; n <= 49; n++) {
+            const z = orderedZodiacs[(n - 1) % 12];
+            if (set.has(z)) out.push(String(n).padStart(2, '0'));
+        }
+        return out;
+    }
+
+    function renderWaveTable() {
+        const groups = [
+            ['红波', RED_BALLS], ['绿波', GREEN_BALLS], ['蓝波', BLUE_BALLS],
+            ['大双 (26-48)', ALL_BALLS.filter(b => +b >= 25 && +b < 49 && +b % 2 === 0)],
+            ['小双 (02-24)', ALL_BALLS.filter(b => +b <= 24 && +b % 2 === 0)],
+            ['大单 (25-49含49)', ALL_BALLS.filter(b => +b >= 25 && +b % 2 === 1)],
+            ['小单 (01-23)', ALL_BALLS.filter(b => +b <= 24 && +b % 2 === 1)]
+        ];
+        document.getElementById('waveBody').innerHTML = groups.map(([name, arr]) =>
+            `<tr><td><strong>${name}</strong></td><td>${arr.length}个</td><td>${ballsHtml(arr)}</td></tr>`
+        ).join('');
+    }
+
+    function renderZodiacTable(lunar) {
+        document.getElementById('zodiacMeta').innerText = `${lunar.lunarYear} ${lunar.ganZhi}${lunar.taiSui}年 · 正月初一 ${lunar.cny} · 太岁【${lunar.taiSui}】居1号位`;
+        let h1 = '<tr>', h2 = '<tr>', b = '<tr>';
+        for (let col = 0; col < 12; col++) {
+            const z = lunar.orderedZodiacs[col];
+            const cls = col === 0 ? 'zodiac-tai-sui' : '';
+            h1 += `<th class="${cls}">${col + 1}</th>`;
+            h2 += `<th class="${cls}" style="font-size:14px;">${z}</th>`;
+            const colBalls = [];
+            for (let n = col + 1; n <= 49; n += 12) {
+                const s = String(n).padStart(2, '0');
+                const hi = highlightedSet.has(s) ? ' highlight-ball' : '';
+                colBalls.push(`<span class="m6-ball m6-ball-sm ${getBallColorClass(s)}${hi}">${s}</span>`);
+            }
+            b += `<td><div class="zodiac-col-balls">${colBalls.join('')}</div></td>`;
+        }
+        document.getElementById('zodiacTable').innerHTML = `<thead>${h1}</tr>${h2}</tr></thead><tbody>${b}</tr></tbody>`;
+    }
+
+    function renderSeasonTable(lunar) {
+        document.getElementById('seasonBody').innerHTML = ['春','夏','秋','冬'].map(s => {
+            const zs = SEASON_ZODIACS[s];
+            const arr = ballsForZodiacs(lunar.orderedZodiacs, zs);
+            return `<tr>
+                <td><span class="tag" style="background:${SEASON_COLORS[s]}">${s}季</span></td>
+                <td><strong>${zs.join('、')}</strong></td>
+                <td>${arr.length}个</td>
+                <td>${ballsHtml(arr)}</td>
+            </tr>`;
+        }).join('');
+    }
+
+    function renderWuxingTable() {
+        document.getElementById('wuxingBody').innerHTML = Object.values(NAYIN_WUXING).map(w =>
+            `<tr><td><span class="tag ${w.cls}">${w.name}</span></td><td>${w.balls.length}个</td><td>${ballsHtml(w.balls)}</td></tr>`
+        ).join('');
+    }
+
+    function renderLiuheTable(lunar) {
+        document.getElementById('liuheBody').innerHTML = LIUHE_GROUPS.map(g => {
+            const arr = ballsForZodiacs(lunar.orderedZodiacs, g.zodiacs);
+            return `<tr>
+                <td><span class="tag" style="background:${g.color}">${g.label}</span></td>
+                <td><strong>${g.desc}</strong></td>
+                <td>${arr.length}个</td>
+                <td>${ballsHtml(arr)}</td>
+            </tr>`;
+        }).join('');
+    }
+
+    function renderLiuxiaoGrid(lunar) {
+        document.getElementById('liuxiaoGrid').innerHTML = LIUXIAO_PAIRS.map(p => {
+            const aBalls = ballsForZodiacs(lunar.orderedZodiacs, p.a.zodiacs);
+            const bBalls = ballsForZodiacs(lunar.orderedZodiacs, p.b.zodiacs);
+            return `<div class="pair-box">
+                <div class="pair-head">${p.label}</div>
+                <div class="pair-row">
+                    <div class="pair-row-label">${p.a.name}（${p.a.zodiacs.join('、')} · ${aBalls.length}码）</div>
+                    ${ballsHtml(aBalls)}
+                </div>
+                <div class="pair-row">
+                    <div class="pair-row-label">${p.b.name}（${p.b.zodiacs.join('、')} · ${bBalls.length}码）</div>
+                    ${ballsHtml(bBalls)}
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function renderQqshTable(lunar) {
+        document.getElementById('qqshBody').innerHTML = QQSH_GROUPS.map(g => {
+            const arr = ballsForZodiacs(lunar.orderedZodiacs, g.zodiacs);
+            return `<tr>
+                <td><span class="tag" style="background:${g.color}">${g.name}</span></td>
+                <td><strong>${g.zodiacs.join('、')}</strong></td>
+                <td>${arr.length}个</td>
+                <td>${ballsHtml(arr)}</td>
+            </tr>`;
+        }).join('');
+    }
+
+    function renderNumDimensions() {
+        const heMap = {}, menMap = {}, duanMap = {};
+        for (let i = 1; i <= 13; i++) heMap[String(i).padStart(2,'0') + '合'] = [];
+        ['1门','2门','3门','4门','5门'].forEach(k => menMap[k] = []);
+        ['1段','2段','3段','4段','5段','6段','7段'].forEach(k => duanMap[k] = []);
+
+        ALL_BALLS.forEach(b => {
+            const n = parseInt(b, 10);
+            const heKey = String(Math.floor(n / 10) + (n % 10)).padStart(2, '0') + '合';
+            heMap[heKey].push(b);
+
+            const menKey = n <= 9 ? '1门' : (n <= 19 ? '2门' : (n <= 29 ? '3门' : (n <= 39 ? '4门' : '5门')));
+            menMap[menKey].push(b);
+
+            const duanKey = Math.min(7, Math.floor((n - 1) / 7) + 1) + '段';
+            duanMap[duanKey].push(b);
+        });
+
+        const fill = (id, obj) => {
+            document.getElementById(id).innerHTML = Object.entries(obj).map(([k, arr]) =>
+                `<tr><td><strong>${k}</strong></td><td>${arr.length}</td><td style="text-align:left;">${arr.join(' ')}</td></tr>`
+            ).join('');
+        };
+        fill('heshuBody', heMap);
+        fill('menshuBody', menMap);
+        fill('duanshuBody', duanMap);
+    }
+
+    function getBallAttrs(b, lunar) {
+        const n = parseInt(b, 10);
+        const zodiac = lunar.orderedZodiacs[(n - 1) % 12];
+        const color = getBallColorName(b);
+        const dxds = n === 49 ? '大单(49)' : ((n >= 25 ? '大' : '小') + (n % 2 ? '单' : '双'));
+        const season = Object.keys(SEASON_ZODIACS).find(s => SEASON_ZODIACS[s].includes(zodiac)) || '-';
+        const wx = Object.values(NAYIN_WUXING).find(w => w.balls.includes(b))?.name || '-';
+        const lh = LIUHE_GROUPS.find(g => g.zodiacs.includes(zodiac))?.label || '-';
+        const yy = YY_GROUPS.find(g => g.zodiacs.includes(zodiac))?.label || '-';
+        const chong = CHONG_GROUPS.find(g => g.zodiacs.includes(zodiac))?.label || '-';
+        const qqsh = QQSH_GROUPS.find(g => g.zodiacs.includes(zodiac))?.name || '-';
+        const lx = LIUXIAO_PAIRS.map(p => p.a.zodiacs.includes(zodiac) ? p.a.name : p.b.name).join('/');
+        const he = String(Math.floor(n / 10) + (n % 10)).padStart(2, '0') + '合';
+        const men = n <= 9 ? '1门' : (n <= 19 ? '2门' : (n <= 29 ? '3门' : (n <= 39 ? '4门' : '5门')));
+        const duan = Math.min(7, Math.floor((n - 1) / 7) + 1) + '段';
+        return { b, zodiac, color, dxds, season, wx, lh, yy, chong, qqsh, lx, he, men, duan };
+    }
+
+    function renderLookup() {
+        const raw = (document.getElementById('queryInput').value || '').trim();
+        const tokens = raw ? raw.split(/[\s,，、]+/).map(t => {
+            const num = parseInt(t, 10);
+            return (!isNaN(num) && num >= 1 && num <= 49) ? String(num).padStart(2, '0') : null;
+        }).filter(Boolean) : [];
+        highlightedSet = new Set(tokens);
+
+        const resEl = document.getElementById('lookupResult');
+        const lunar = getLunarInfo(document.getElementById('refDate').value);
+        if (!tokens.length) {
+            resEl.innerHTML = '输入号码后可同时查看其波色、大小单双、生肖、四季、五行、六合、六肖、琴棋书画及合/门/段属性，并在下方对照表中高亮定位。';
+            renderAll(true);
+            return;
+        }
+        resEl.innerHTML = tokens.map(b => {
+            const a = getBallAttrs(b, lunar);
+            return `<div style="width:100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px; background:#fff; padding:7px 10px; border-radius:8px; border:1px solid #fcd34d;">
+                <span class="m6-ball m6-ball-sm ${getBallColorClass(b)}">${b}</span>
+                <span class="pill">${a.color}</span>
+                <span class="pill">${a.dxds}</span>
+                <span class="pill">生肖：${a.zodiac}</span>
+                <span class="pill">四季：${a.season}季</span>
+                <span class="pill">五行：${a.wx}</span>
+                <span class="pill">六合：${a.lh}</span>
+                <span class="pill">阴阳：${a.yy}</span>
+                <span class="pill">六冲：${a.chong}</span>
+                <span class="pill">琴棋书画：${a.qqsh}</span>
+                <span class="pill">${a.he} · ${a.men} · ${a.duan}</span>
+                <span class="pill" style="max-width:100%; white-space:normal;">六肖：${a.lx}</span>
+            </div>`;
+        }).join('');
+        renderAll(true);
+    }
+
+    function clearLookup() {
+        document.getElementById('queryInput').value = '';
+        highlightedSet.clear();
+        renderLookup();
+    }
+
+    function renderAll(skipLookup = false) {
+        const lunar = getLunarInfo(document.getElementById('refDate').value);
+        renderWaveTable();
+        renderZodiacTable(lunar);
+        renderSeasonTable(lunar);
+        renderWuxingTable();
+        renderLiuheTable(lunar);
+        renderLiuxiaoGrid(lunar);
+        renderQqshTable(lunar);
+        renderNumDimensions();
+        if (!skipLookup) renderLookup();
+    }
+
+    document.getElementById('refDate').value = getTodayStr();
+    renderAll();
+</script>
+</body>
+</html>
