@@ -1126,6 +1126,21 @@
         .lx-xiong { background: linear-gradient(135deg, #dc2626, #991b1b); }
         .lx-cnt { display: block; font-size: 16px; font-weight: 900; margin-top: 2px; }
         .lx-sub { display: block; font-size: 10px; opacity: 0.92; font-weight: normal; }
+        .lx-yb { background: linear-gradient(135deg, #0d9488, #0f766e); }
+        .lx-wb { background: linear-gradient(135deg, #64748b, #475569); }
+        .lx-qx { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .lx-hx { background: linear-gradient(135deg, #ea580c, #c2410c); }
+        .lx-db { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+        .lx-sb { background: linear-gradient(135deg, #db2777, #be185d); }
+        .lx-rx { background: linear-gradient(135deg, #d97706, #b45309); }
+        .lx-yx { background: linear-gradient(135deg, #1e293b, #0f172a); }
+        .lx-nan { background: linear-gradient(135deg, #0284c7, #0369a1); }
+        .lx-nv { background: linear-gradient(135deg, #e11d48, #be123c); }
+        .card-qqsh-qin { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .card-qqsh-qi { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .card-qqsh-shu { background: linear-gradient(135deg, #10b981, #047857); }
+        .card-qqsh-hua { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    
     
 
         @media (max-width: 640px) {
@@ -1155,6 +1170,69 @@
                 min-height: 34px !important;
             }
         }
+    
+        .num-dim-header-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+            margin: 14px 0 10px; padding: 10px 14px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0f766e 100%);
+            border-radius: 12px; color: #f8fafc; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+        }
+        .num-dim-header-title { font-size: 13.5px; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; }
+        .num-dim-header-sub { font-size: 11px; color: #cbd5e1; }
+        .num-dim-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 14px; margin-top: 8px; align-items: start;
+        }
+        .num-dim-card {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+            padding: 12px 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .num-dim-card:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); }
+        .num-dim-title {
+            font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 10px;
+            padding-bottom: 8px; border-bottom: 1px dashed #e2e8f0;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .cold-summary-chip {
+            background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+            font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+        }
+        .compact-stat-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11.5px; }
+        .compact-stat-table th {
+            background: #f8fafc; color: #475569; font-weight: 700;
+            padding: 6px 6px; text-align: center; border-bottom: 1.5px solid #cbd5e1;
+        }
+        .compact-stat-table td {
+            padding: 6px 6px; text-align: center; border-bottom: 1px solid #f1f5f9;
+            color: #1e293b; vertical-align: middle;
+        }
+        .compact-stat-table tbody tr:nth-child(even) td { background: #fcfcfd; }
+        .compact-stat-table tbody tr:hover td { background: #f1f5f9; }
+        .compact-stat-table tr.is-cold-row td {
+            background: linear-gradient(90deg, #eff6ff 0%, #dbeafe 100%);
+            color: #1e40af; font-weight: 700;
+        }
+        .cold-pill {
+            display: inline-block; background: #2563eb; color: #fff;
+            font-size: 10px; line-height: 1.2; padding: 1px 5px; border-radius: 999px; margin-left: 5px;
+        }
+        .pct-bar-wrap {
+            position: relative; width: 100%; min-width: 68px; height: 18px;
+            background: #f1f5f9; border-radius: 999px; overflow: hidden; display: inline-flex; align-items: center;
+        }
+        .pct-bar-fill {
+            position: absolute; left: 0; top: 0; bottom: 0;
+            background: linear-gradient(90deg, #38bdf8 0%, #0ea5e9 100%);
+            opacity: 0.28; border-radius: 999px;
+        }
+        .pct-bar-text { position: relative; z-index: 1; width: 100%; text-align: center; font-size: 11px; font-weight: 600; }
+        .omit-badge {
+            display: inline-block; padding: 1px 6px; border-radius: 6px;
+            font-size: 11px; font-weight: 600; background: #f1f5f9; color: #334155;
+        }
+        .omit-badge.high-omit { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    
     </style>
 </head>
 <body>
@@ -1354,6 +1432,13 @@
             <div id="chongPairStatArea" class="stat-container"></div>
             <div style="font-size:13px; font-weight:bold; color:#0f4c81; margin-top:12px;">7️⃣ ⚖️ 六肖对六肖冷热、连开与遗漏统计（随农历自动更新）</div>
             <div id="liuxiaoStatArea" class="liuxiao-pair-grid"></div>
+            <div style="font-size:13px; font-weight:bold; color:#6d28d9; margin-top:12px;">8️⃣ 🎻♟️📜🎨 琴棋书画冷热、连开与遗漏统计（随农历自动更新）</div>
+            <div id="qqshStatArea" class="stat-container"></div>
+            <div class="num-dim-header-bar">
+                <div class="num-dim-header-title"><span>9️⃣ 🔢 门数 / 段数 / 合数 结构冷热看板</span></div>
+                <div class="num-dim-header-sub">纯数字规则 · 随期数自动更新 · 进度条为占比可视化 · 红框为高遗漏</div>
+            </div>
+            <div id="numDimSummaryArea" class="num-dim-grid"></div>
             </div>
 
         <div class="card">
@@ -1440,6 +1525,56 @@
                     </thead>
                     <tbody id="liuxiaoRefTableBody"></tbody>
                 </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 id="qqshTableTitle">🎻♟️📜🎨 琴棋书画属性号码对照表（随农历自动更新）</h3>
+            <div class="table-responsive-wrap">
+                <table class="ref-table-mobile">
+                    <thead>
+                        <tr>
+                            <th width="16%">属性</th>
+                            <th width="22%">对应三肖</th>
+                            <th width="12%">码数</th>
+                            <th>包含号码与波色</th>
+                        </tr>
+                    </thead>
+                    <tbody id="qqshRefTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🔢 合数 / 门数 / 段数 对照表（紧凑三栏排版）</h3>
+            <div class="num-dim-grid">
+                <div class="num-dim-card">
+                    <div class="num-dim-title"><span>合数对照表（01合～13合）</span><span>共49码</span></div>
+                    <div class="table-responsive-wrap">
+                        <table class="compact-stat-table">
+                            <thead><tr><th>合数</th><th>码数</th><th>包含号码</th></tr></thead>
+                            <tbody id="heshuRefTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="num-dim-card">
+                    <div class="num-dim-title"><span>门数对照表（1门～5门）</span><span>十位分区</span></div>
+                    <div class="table-responsive-wrap">
+                        <table class="compact-stat-table">
+                            <thead><tr><th>门数</th><th>码数</th><th>包含号码</th></tr></thead>
+                            <tbody id="menshuRefTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="num-dim-card">
+                    <div class="num-dim-title"><span>段数对照表（1段～7段）</span><span>均分7码</span></div>
+                    <div class="table-responsive-wrap">
+                        <table class="compact-stat-table">
+                            <thead><tr><th>段数</th><th>码数</th><th>包含号码</th></tr></thead>
+                            <tbody id="duanshuRefTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -2026,8 +2161,105 @@
             id: 'ji_xiong', label: '吉肖 vs 凶肖',
             a: { key: '吉肖', name: '吉肖', cls: 'lx-ji', zodiacs: ['兔', '龙', '蛇', '马', '羊', '鸡'] },
             b: { key: '凶肖', name: '凶肖', cls: 'lx-xiong', zodiacs: ['鼠', '牛', '虎', '猴', '狗', '猪'] }
+        },
+        {
+            id: 'yb_wb', label: '有边 vs 无边',
+            a: { key: '有边', name: '有边', cls: 'lx-yb', zodiacs: ['虎', '兔', '马', '羊', '鸡', '猪'] },
+            b: { key: '无边', name: '无边', cls: 'lx-wb', zodiacs: ['鼠', '牛', '龙', '蛇', '猴', '狗'] }
+        },
+        {
+            id: 'qx_hx', label: '前肖 vs 后肖',
+            a: { key: '前肖', name: '前肖', cls: 'lx-qx', zodiacs: ['鼠', '牛', '虎', '兔', '龙', '蛇'] },
+            b: { key: '后肖', name: '后肖', cls: 'lx-hx', zodiacs: ['马', '羊', '猴', '鸡', '狗', '猪'] }
+        },
+        {
+            id: 'db_sb', label: '单笔 vs 双笔',
+            a: { key: '单笔', name: '单笔', cls: 'lx-db', zodiacs: ['鼠', '龙', '马', '蛇', '鸡', '猪'] },
+            b: { key: '双笔', name: '双笔', cls: 'lx-sb', zodiacs: ['虎', '猴', '狗', '兔', '羊', '牛'] }
+        },
+        {
+            id: 'rx_yx', label: '日肖 vs 夜肖',
+            a: { key: '日肖', name: '日肖', cls: 'lx-rx', zodiacs: ['兔', '龙', '蛇', '马', '羊', '猴'] },
+            b: { key: '夜肖', name: '夜肖', cls: 'lx-yx', zodiacs: ['鼠', '牛', '虎', '鸡', '狗', '猪'] }
+        },
+        {
+            id: 'nan_nv', label: '男肖 vs 女肖',
+            a: { key: '男肖', name: '男肖', cls: 'lx-nan', zodiacs: ['鼠', '牛', '虎', '龙', '马', '猴', '狗'] },
+            b: { key: '女肖', name: '女肖', cls: 'lx-nv', zodiacs: ['兔', '蛇', '羊', '鸡', '猪'] }
         }
     ];
+
+    
+    function getHeshuKey(numStr) {
+        const n = parseInt(numStr, 10);
+        const sum = Math.floor(n / 10) + (n % 10);
+        return sum.toString().padStart(2, '0') + '合';
+    }
+    function getMenshuKey(numStr) {
+        const n = parseInt(numStr, 10);
+        if (n <= 9) return '1门';
+        if (n <= 19) return '2门';
+        if (n <= 29) return '3门';
+        if (n <= 39) return '4门';
+        return '5门';
+    }
+    function getDuanshuKey(numStr) {
+        const n = parseInt(numStr, 10);
+        const idx = Math.min(7, Math.floor((n - 1) / 7) + 1);
+        return idx + '段';
+    }
+    const HESHU_KEYS = Array.from({length: 13}, (_, i) => (i + 1).toString().padStart(2, '0') + '合');
+    const MENSHU_KEYS = ['1门', '2门', '3门', '4门', '5门'];
+    const DUANSHU_KEYS = ['1段', '2段', '3段', '4段', '5段', '6段', '7段'];
+    function buildNumGroupsMap(fn) {
+        const m = {};
+        for (let n = 1; n <= 49; n++) {
+            const s = n.toString().padStart(2, '0');
+            const k = fn(s);
+            if (!m[k]) m[k] = [];
+            m[k].push(s);
+        }
+        return m;
+    }
+    const HESHU_MAP = buildNumGroupsMap(getHeshuKey);
+    const MENSHU_MAP = buildNumGroupsMap(getMenshuKey);
+    const DUANSHU_MAP = buildNumGroupsMap(getDuanshuKey);
+    function renderNumDimensionsTablesOnly() {
+        const fillCompactTable = (tbodyId, keys, mapObj) => {
+            const el = document.getElementById(tbodyId);
+            if (!el) return;
+            el.innerHTML = keys.map(k => {
+                const arr = mapObj[k] || [];
+                return `<tr><td><strong>${k}</strong></td><td>${arr.length}</td><td style="text-align:left;">${arr.join(' ')}</td></tr>`;
+            }).join('');
+        };
+        fillCompactTable('heshuRefTableBody', HESHU_KEYS, HESHU_MAP);
+        fillCompactTable('menshuRefTableBody', MENSHU_KEYS, MENSHU_MAP);
+        fillCompactTable('duanshuRefTableBody', DUANSHU_KEYS, DUANSHU_MAP);
+    }
+    
+    const QQSH_GROUPS = [
+        { key: '琴', label: '琴肖', cls: 'card-qqsh-qin', badgeBg: '#7c3aed', zodiacs: ['鸡', '兔', '蛇'] },
+        { key: '棋', label: '棋肖', cls: 'card-qqsh-qi', badgeBg: '#2563eb', zodiacs: ['鼠', '牛', '狗'] },
+        { key: '书', label: '书肖', cls: 'card-qqsh-shu', badgeBg: '#059669', zodiacs: ['马', '龙', '虎'] },
+        { key: '画', label: '画肖', cls: 'card-qqsh-hua', badgeBg: '#d97706', zodiacs: ['羊', '猴', '猪'] }
+    ];
+    const ZODIAC_TO_QQSH = {
+        '鸡': '琴', '兔': '琴', '蛇': '琴',
+        '鼠': '棋', '牛': '棋', '狗': '棋',
+        '马': '书', '龙': '书', '虎': '书',
+        '羊': '画', '猴': '画', '猪': '画'
+    };
+    function getQqshBallsForDate(dateInput) {
+        const lunarInfo = getLunarYearInfo(dateInput);
+        const res = { '琴': [], '棋': [], '书': [], '画': [] };
+        for (let n = 1; n <= 49; n++) {
+            const z = lunarInfo.orderedZodiacs[(n - 1) % 12];
+            const k = ZODIAC_TO_QQSH[z];
+            if (k) res[k].push(n.toString().padStart(2, '0'));
+        }
+        return res;
+    }
 
     function getLiuxiaoBallsForDate(dateInput) {
         const lunarInfo = getLunarYearInfo(dateInput);
@@ -2229,6 +2461,23 @@
                 </tr>`;
             });
             lxBody.innerHTML = rowsHtml;
+        }
+        const qqshBallsMap = getQqshBallsForDate((recDateEl && recDateEl.value) ? recDateEl.value : new Date());
+        const qqshTitleEl = document.getElementById('qqshTableTitle');
+        if (qqshTitleEl) {
+            qqshTitleEl.innerText = `🎻♟️📜🎨 琴棋书画属性号码对照表 (${lunarInfo.lunarYear} ${lunarInfo.ganZhi}${lunarInfo.taiSui}年 · 随农历自动更新)`;
+        }
+        const qqshBody = document.getElementById('qqshRefTableBody');
+        if (qqshBody) {
+            qqshBody.innerHTML = QQSH_GROUPS.map(g => {
+                const balls = qqshBallsMap[g.key] || [];
+                return `<tr>
+                    <td><span class="tag" style="background:${g.badgeBg};">${g.label}</span></td>
+                    <td><strong>${g.zodiacs.join('、')}</strong></td>
+                    <td>${balls.length}个</td>
+                    <td><div class="balls-container">${balls.map(num => `<div class="m6-ball ${getBallColor(num).c}">${num}</div>`).join('')}</div></td>
+                </tr>`;
+            }).join('');
         }
     }
 
@@ -3653,6 +3902,38 @@
                 </div>`;
             }).join('');
         }
+        const curQqshBallsMap = getQqshBallsForDate(document.getElementById('recDate')?.value || new Date());
+        const qqshStatEl = document.getElementById('qqshStatArea');
+        if (qqshStatEl) {
+            const qqshCount = { '琴': 0, '棋': 0, '书': 0, '画': 0 };
+            sampleRecords.forEach(r => {
+                const z = getDetailInfo(r.num, r.datetime).zodiac;
+                const k = ZODIAC_TO_QQSH[z];
+                if (k) qqshCount[k]++;
+            });
+            const qqshOmit = { '琴': analysisRecords.length, '棋': analysisRecords.length, '书': analysisRecords.length, '画': analysisRecords.length };
+            for (let k in qqshOmit) {
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    const z = getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac;
+                    if (ZODIAC_TO_QQSH[z] === k) { qqshOmit[k] = i; break; }
+                }
+            }
+            let streakQqsh = '-', streakQqshCnt = 0;
+            if (analysisRecords.length > 0) {
+                streakQqsh = ZODIAC_TO_QQSH[getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime).zodiac] || '-';
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    const ki = ZODIAC_TO_QQSH[getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac];
+                    if (ki === streakQqsh) streakQqshCnt++; else break;
+                }
+            }
+            const qqshColdSet = pickColdestSet(QQSH_GROUPS.map(g => ({ key: g.key, cnt: qqshCount[g.key] || 0, omit: qqshOmit[g.key] || 0 })));
+            qqshStatEl.innerHTML = QQSH_GROUPS.map(g => {
+                const bCnt = (curQqshBallsMap[g.key] || []).length;
+                const isC = qqshColdSet.has(g.key);
+                const streakNote = (g.key === streakQqsh && streakQqshCnt > 0) ? ` · 连${streakQqshCnt}` : '';
+                return `<div class="stat-card ${g.cls}${isC ? ' is-coldest' : ''}">${isC ? '<span class="cold-tag">❄️最冷</span>' : ''}<span class="omit-tag">漏${qqshOmit[g.key]}期</span>${g.label}(${g.zodiacs.join('')}) (${bCnt}码)<span class="stat-count">${qqshCount[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((qqshCount[g.key]/totalN)*100).toFixed(1) : '0.0'}%${streakNote}</span></div>`;
+            }).join('');
+        }
         const calcBsInfo = (isBig) => {
             let omit = analysisRecords.length;
             for (let i = 0; i < analysisRecords.length; i++) {
@@ -3817,17 +4098,7 @@
                         <div style="margin-top:4px;">• <strong>追六合连组（${LIUHE_KEY_TO_LABEL[sameLh]} · 已连${streakLhCount}期 · ${sameLhBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(sameLhBalls)}</span> <span style="display:inline-flex; align-items:center; gap:5px; margin-left:6px; vertical-align:middle;"><label style="display:inline-flex; align-items:center; gap:3px; margin:0; font-size:12px; font-weight:normal; color:#78350f;">单注金额($)<input type="number" id="grpAmt_liuhe" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #d97706; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#fffbeb; color:#92400e;"></label><button type="button" class="btn-inject-hot8" style="padding:3px 9px;" onclick="injectGroupToLedger('${sameLhBalls.join(',')}', '六合连组·${LIUHE_KEY_TO_LABEL[sameLh]}', 'grpAmt_liuhe')">⚡ 一键注入记账</button></span></div>
                         <div style="margin-top:4px;">• <strong>最冷遗漏六合双肖（${LIUHE_KEY_TO_LABEL[maxOmitLh]} · 已漏${maxOmitLhVal}期 · ${coldLhBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(coldLhBalls)}</span></div>
                     </div>
-                    <div class="shrink-row">
-                        <div><strong>5️⃣ ☯️ 阴阳双肖推导（基于上期生肖【${latestInfo.zodiac}】）：</strong></div>
-                        <div style="margin-top:4px;">• <strong>追阴阳连组（${YYPAIR_KEY_TO_LABEL[sameYy]} · 已连${streakYyCount}期 · ${sameYyBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(sameYyBalls)}</span> <span style="display:inline-flex; align-items:center; gap:5px; margin-left:6px; vertical-align:middle;"><label style="display:inline-flex; align-items:center; gap:3px; margin:0; font-size:12px; font-weight:normal; color:#0f766e;">单注金额($)<input type="number" id="grpAmt_yy" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #0f766e; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#f0fdfa; color:#0f766e;"></label><button type="button" class="btn-inject-hot8" style="background:#0f766e; padding:3px 9px;" onclick="injectGroupToLedger('${sameYyBalls.join(',')}', '阴阳双肖·${YYPAIR_KEY_TO_LABEL[sameYy]}', 'grpAmt_yy')">⚡ 一键注入记账</button></span></div>
-                        <div style="margin-top:4px;">• <strong>最冷遗漏阴阳双肖（${YYPAIR_KEY_TO_LABEL[maxOmitYy]} · 已漏${maxOmitYyVal}期 · ${coldYyBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(coldYyBalls)}</span></div>
-                    </div>
-                    <div class="shrink-row">
-                        <div><strong>6️⃣ ⚔️ 六冲吉凶双肖推导（基于上期生肖【${latestInfo.zodiac}】）：</strong></div>
-                        <div style="margin-top:4px;">• <strong>追六冲连组（${CHONGPAIR_KEY_TO_LABEL[sameChong]} · 已连${streakChongCount}期 · ${sameChongBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(sameChongBalls)}</span> <span style="display:inline-flex; align-items:center; gap:5px; margin-left:6px; vertical-align:middle;"><label style="display:inline-flex; align-items:center; gap:3px; margin:0; font-size:12px; font-weight:normal; color:#be123c;">单注金额($)<input type="number" id="grpAmt_chong" value="${window.__currentSmartSuggestedBet || 50}" min="1" step="1" style="width:58px; padding:2px 5px; border:1px solid #be123c; border-radius:4px; font-size:12px; font-weight:bold; text-align:center; background:#fff1f2; color:#be123c;"></label><button type="button" class="btn-inject-hot8" style="background:#be123c; padding:3px 9px;" onclick="injectGroupToLedger('${sameChongBalls.join(',')}', '六冲双肖·${CHONGPAIR_KEY_TO_LABEL[sameChong]}', 'grpAmt_chong')">⚡ 一键注入记账</button></span></div>
-                        <div style="margin-top:4px;">• <strong>最冷遗漏六冲双肖（${CHONGPAIR_KEY_TO_LABEL[maxOmitChong]} · 已漏${maxOmitChongVal}期 · ${coldChongBalls.length}码）</strong>：<span class="shrink-balls">${renderBallChips(coldChongBalls)}</span></div>
-                    </div>
-                    <div class="shrink-row">
+                                                            <div class="shrink-row">
                         <div><strong>7️⃣ ⚖️ 六肖对六肖推导（基于上期生肖【${latestInfo.zodiac}】）：</strong></div>
                         ${LIUXIAO_PAIRS.map(p => {
                             const isA = p.a.zodiacs.includes(latestInfo.zodiac);
@@ -4659,6 +4930,146 @@
         }
     }
     
+</script>
+
+<script>
+(function() {
+    function parseTotalSamplesFromDOM() {
+        // Try to parse total N from stat cards (e.g. 琴/棋/书/画 次数之和 or totalStatArea)
+        const qqshCards = document.querySelectorAll('#qqshStatArea .stat-card .stat-count');
+        let sum = 0, found = false;
+        qqshCards.forEach(el => {
+            const m = (el.textContent || '').match(/(\d+)/);
+            if (m) { sum += parseInt(m[1], 10); found = true; }
+        });
+        if (found) return sum;
+        const totalEl = document.getElementById('totalCount') || document.getElementById('sampleCount');
+        if (totalEl) {
+            const m = (totalEl.textContent || '').match(/(\d+)/);
+            if (m) return parseInt(m[1], 10);
+        }
+        return 0;
+    }
+
+    function extractRecordsFromTableDOM() {
+        const rows = document.querySelectorAll('#recordTableBody tr, table tbody tr');
+        const out = [];
+        rows.forEach(tr => {
+            const cells = tr.querySelectorAll('td');
+            if (!cells.length) return;
+            // Find a 2-digit ball number in cells or ball elements
+            let numStr = null;
+            const ballEl = tr.querySelector('.m6-ball');
+            if (ballEl) {
+                const m = (ballEl.textContent || '').trim().match(/^0?([1-9]|[1-4][0-9])$/);
+                if (m) numStr = m[1].padStart(2, '0');
+            }
+            if (!numStr) {
+                for (let i = 0; i < cells.length; i++) {
+                    const txt = (cells[i].textContent || '').trim();
+                    const m = txt.match(/\b(0?[1-9]|[1-4][0-9])\b/);
+                    if (m) { numStr = m[1].padStart(2, '0'); break; }
+                }
+            }
+            if (numStr) out.push({ num: numStr });
+        });
+        return out;
+    }
+
+    function refreshNumDimensionsSummary() {
+        const numDimEl = document.getElementById('numDimSummaryArea');
+        if (!numDimEl || typeof HESHU_KEYS === 'undefined') return;
+
+        // 1. Prefer records from DOM table (matches what's actually rendered)
+        let recs = extractRecordsFromTableDOM();
+        // 2. Fallback to any global/window records if present
+        if (!recs.length) {
+            if (typeof window.records !== 'undefined' && Array.isArray(window.records) && window.records.length) {
+                recs = window.records;
+            }
+        }
+        const domTotalN = parseTotalSamplesFromDOM();
+        const totalN = recs.length || domTotalN;
+
+        const buildDimCard = (title, keys, fn, mapObj) => {
+            const cntMap = {};
+            keys.forEach(k => cntMap[k] = 0);
+            recs.forEach(r => {
+                const numStr = (r && r.num != null) ? String(r.num).padStart(2, '0') : '';
+                const k = fn(numStr);
+                if (cntMap[k] !== undefined) cntMap[k]++;
+            });
+            const omitMap = {};
+            keys.forEach(k => {
+                omitMap[k] = recs.length;
+                for (let i = 0; i < recs.length; i++) {
+                    const numStr = (recs[i] && recs[i].num != null) ? String(recs[i].num).padStart(2, '0') : '';
+                    if (fn(numStr) === k) { omitMap[k] = i; break; }
+                }
+            });
+            const minCnt = keys.length ? Math.min(...keys.map(k => cntMap[k])) : 0;
+            const colds = (totalN > 0) ? keys.filter(k => cntMap[k] === minCnt) : [];
+            const coldSet = new Set(colds);
+            const maxPct = totalN > 0 ? Math.max(...keys.map(k => (cntMap[k] / totalN) * 100)) : 1;
+            const rows = keys.map(k => {
+                const pctNum = totalN > 0 ? (cntMap[k] / totalN) * 100 : 0;
+                const pct = pctNum.toFixed(1);
+                const barW = maxPct > 0 ? Math.min(100, (pctNum / maxPct) * 100).toFixed(1) : '0';
+                const isCold = coldSet.has(k);
+                const omitVal = omitMap[k];
+                const highOmit = omitVal >= 20;
+                return `<tr class="${isCold ? 'is-cold-row' : ''}">
+                    <td style="text-align:left; padding-left:8px;">${k}${isCold ? '<span class="cold-pill">冷</span>' : ''}</td>
+                    <td>${(mapObj[k] || []).length}</td>
+                    <td><strong>${cntMap[k]}</strong></td>
+                    <td><div class="pct-bar-wrap"><div class="pct-bar-fill" style="width:${barW}%;"></div><span class="pct-bar-text">${pct}%</span></div></td>
+                    <td><span class="omit-badge ${highOmit ? 'high-omit' : ''}">${omitVal}</span></td>
+                </tr>`;
+            }).join('');
+            return `<div class="num-dim-card">
+                <div class="num-dim-title"><span>${title}</span><span class="cold-summary-chip">最冷：${colds.join('、') || '-'}</span></div>
+                <table class="compact-stat-table">
+                    <thead><tr><th style="text-align:left; padding-left:8px;">档位</th><th>码数</th><th>次数</th><th>占比</th><th>遗漏</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>`;
+        };
+        numDimEl.innerHTML =
+            buildDimCard('门数 (1～5门)', MENSHU_KEYS, getMenshuKey, MENSHU_MAP) +
+            buildDimCard('段数 (1～7段)', DUANSHU_KEYS, getDuanshuKey, DUANSHU_MAP) +
+            buildDimCard('合数 (01～13合)', HESHU_KEYS, getHeshuKey, HESHU_MAP);
+    }
+
+    function initV25Extensions() {
+        if (typeof renderNumDimensionsTablesOnly === 'function') {
+            renderNumDimensionsTablesOnly();
+        }
+        refreshNumDimensionsSummary();
+        // Observe both #qqshStatArea and table bodies so any add/delete/import updates immediately
+        const targets = [
+            document.getElementById('qqshStatArea'),
+            document.getElementById('recordTableBody'),
+            document.querySelector('table tbody')
+        ].filter(Boolean);
+        if (typeof MutationObserver !== 'undefined') {
+            const obs = new MutationObserver(() => {
+                refreshNumDimensionsSummary();
+                if (typeof renderNumDimensionsTablesOnly === 'function') {
+                    renderNumDimensionsTablesOnly();
+                }
+            });
+            targets.forEach(t => obs.observe(t, { childList: true, subtree: true, characterData: true }));
+        }
+        // Also retry briefly after initial async/localStorage load
+        [150, 400, 1000].forEach(ms => setTimeout(refreshNumDimensionsSummary, ms));
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(initV25Extensions, 80));
+    } else {
+        setTimeout(initV25Extensions, 80);
+    }
+})();
 </script>
 </body>
 </html>
