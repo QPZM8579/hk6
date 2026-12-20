@@ -244,6 +244,34 @@
         .bets-collapsed { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all; font-size: 12px; color: #4a5550; }
         .bets-expanded { display: block; word-break: break-all; font-size: 12px; color: #2c3531; line-height: 1.5; }
         .toggle-bets-btn { background-color: #dce7e0 !important; color: #2e6f56 !important; border: 1px solid #b8c7be !important; padding: 2px 6px; font-size: 11px; border-radius: 4px; margin-top: 3px; cursor: pointer; }
+        .bets-summary-line {
+            font-size: 11px;
+            color: #0f766e;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+        .bets-collapsed {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            font-size: 12px;
+            color: #4a5550;
+            line-height: 1.45;
+        }
+        .bets-expanded {
+            display: block;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            font-size: 12px;
+            color: #2c3531;
+            line-height: 1.5;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
         .opt-red { background-color: #fae6e6 !important; border: 1px solid #e2b4b4 !important; }
         .opt-green { background-color: #e6f4ec !important; border: 1px solid #b4d8c3 !important; }
         .opt-blue { background-color: #e6effa !important; border: 1px solid #b4cce8 !important; }
@@ -384,6 +412,8 @@
             .dxds-four-row, .checkbox-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 5px !important; }
             input[type="number"], input[type="date"], input[type="text"], select { font-size: 16px !important; min-height: 38px; }
             .summary-box { flex-direction: column; gap: 8px; }
+            .bets-cell { max-width: 128px !important; min-width: 108px; padding: 6px !important; }
+            th, td { padding: 6px 4px !important; font-size: 12px !important; }
             .martingale-row { flex-direction: column; align-items: stretch; }
         }
     </style>
@@ -735,6 +765,7 @@
     let simSnapshots = [];
     let currentStatWindow = 0;
     let activeGroupBallMaps = {};
+    let expandedBetsIds = new Set();
 
     function getKeys() { return REGION_CONFIG[REGION_TAG]; }
 
@@ -1415,13 +1446,26 @@
         a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'}));
         a.download = `${REGION_TAG}_六合彩账本_${getTodayDateStr()}.csv`; a.click();
     }
+
+    function toggleBetsExpand(id) {
+        if (expandedBetsIds.has(id)) expandedBetsIds.delete(id);
+        else expandedBetsIds.add(id);
+        renderTable();
+    }
     function renderTable() {
         const tbody = document.getElementById('historyTableBody');
         let cSum = 0, pSum = 0, nSum = 0;
         tbody.innerHTML = historyRecords.map(r => {
             const pend = r.status === 'pending';
             cSum += r.cost || 0; if (!pend) { pSum += r.payout || 0; nSum += r.net || 0; }
-            return `<tr><td>${r.date}</td><td class="bets-cell"><div class="bets-expanded">${r.betsText}</div></td><td>${pend?'<span class="pending-badge">待开</span>':`<span class="m6-ball m6-ball-sm ${getBallColor(r.winBall).c}">${r.winBall}</span>`}</td><td>$${r.cost.toFixed(0)}</td><td>${pend?'-':'$'+r.payout.toFixed(0)}</td><td class="${pend?'':(r.net>=0?'green':'red')}">${pend?'待结':(r.net>=0?'+':'')+'$'+r.net.toFixed(0)}</td><td>${pend?`<button type="button" class="btn-settle" onclick="settlePendingRecord(${r.id})">结算</button>`:''}<button type="button" class="btn-danger" onclick="deleteRecord(${r.id})">删</button></td></tr>`;
+            const betsMap = parseBetsToMap(r.betsText || '');
+            const betsCount = betsMap.size;
+            const isLong = (r.betsText || '').length > 36 || betsCount > 4;
+            const isExp = expandedBetsIds.has(r.id);
+            const clsName = isLong ? (isExp ? 'bets-expanded' : 'bets-collapsed') : 'bets-expanded';
+            const toggleBtn = isLong ? `<button type="button" class="toggle-bets-btn" onclick="toggleBetsExpand(${r.id})">${isExp ? '收起' : '展开('+betsCount+'码)'}</button>` : '';
+            const sumLine = betsCount ? `<div class="bets-summary-line">共${betsCount}码</div>` : '';
+            return `<tr><td>${r.date}</td><td class="bets-cell">${sumLine}<div class="${clsName}">${r.betsText || ''}</div>${toggleBtn}</td><td>${pend?'<span class="pending-badge">待开</span>':`<span class="m6-ball m6-ball-sm ${getBallColor(r.winBall).c}">${r.winBall}</span>`}</td><td>$${r.cost.toFixed(0)}</td><td>${pend?'-':'$'+r.payout.toFixed(0)}</td><td class="${pend?'':(r.net>=0?'green':'red')}">${pend?'待结':(r.net>=0?'+':'')+'$'+r.net.toFixed(0)}</td><td>${pend?`<button type="button" class="btn-settle" onclick="settlePendingRecord(${r.id})">结算</button>`:''}<button type="button" class="btn-danger" onclick="deleteRecord(${r.id})">删</button></td></tr>`;
         }).join('');
         document.getElementById('totalCostAll').innerText = '$' + cSum.toFixed(0);
         document.getElementById('totalPayoutAll').innerText = '$' + pSum.toFixed(0);
