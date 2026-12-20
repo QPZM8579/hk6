@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>港澳六合彩 M6 v6.9 - 双盘完整规律版（云端两步备份）</title>
+    <title>港澳六合彩 M6 v7.1 - 双盘完整规律版（云端两步备份）</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -241,6 +241,17 @@
         .omit-tag { position: absolute; top: -6px; right: -2px; background: #ff1744; color: white; font-size: 10px; padding: 1px 5px; border-radius: 10px; }
         .cold-tag { position: absolute; top: -6px; left: -2px; background: #0288d1; color: #fff; font-size: 10px; font-weight: bold; padding: 1px 5px; border-radius: 10px; z-index: 3; white-space: nowrap; }
         .is-coldest { box-shadow: 0 0 0 2px #29b6f6, 0 4px 12px rgba(2,136,209,0.35) !important; }
+        /* 模拟策略联动双列轻微高亮 */
+        .col-hl-dxds { background-color: #fff1f2 !important; }
+        th.col-hl-dxds { background-color: #ffe4e6 !important; color: #9f1239 !important; }
+        .col-hl-color { background-color: #eff6ff !important; }
+        th.col-hl-color { background-color: #dbeafe !important; color: #1e40af !important; }
+        .col-hl-season { background-color: #f0fdf4 !important; }
+        th.col-hl-season { background-color: #dcfce7 !important; color: #166534 !important; }
+        .col-hl-wx { background-color: #fffbeb !important; }
+        th.col-hl-wx { background-color: #fef3c7 !important; color: #92400e !important; }
+        .col-hl-liuhe { background-color: #faf5ff !important; }
+        th.col-hl-liuhe { background-color: #f3e8ff !important; color: #6b21a8 !important; }
         .dxds-tag {
             display: inline-block; padding: 3px 9px; border-radius: 5px;
             color: #ffffff; font-weight: 700; font-size: 12px; line-height: 1.2;
@@ -385,6 +396,12 @@
                         </select>
                     </div>
                     <div class="martingale-field">
+                        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:12.5px;font-weight:bold;color:#1e40af;">
+                            <input type="checkbox" id="moveTargetColRight" onchange="renderAll();" style="width:15px;height:15px;cursor:pointer;">
+                            目标列置右（紧挨模拟盈亏）
+                        </label>
+                    </div>
+                    <div class="martingale-field">
                         <span>资金阶梯：</span>
                         <select id="ladderSelect" onchange="renderAll();">
                             <option value="gentle6">1-1-2-2-3-4 (缓坡保本·6步熔断)</option>
@@ -473,8 +490,8 @@
             <div style="overflow-x:auto;">
                 <table>
                     <thead>
-                        <tr>
-                            <th>开奖日期</th><th>特码</th><th>生肖</th><th>大小单双</th><th>波色</th><th>四季</th><th>五行</th><th>六合</th><th id="simProfitColHeader">模拟盈亏</th><th>操作</th>
+                        <tr id="analysisTheadRow">
+                            <th>开奖日期</th><th>特码</th><th>生肖</th><th id="thCol_dxds">大小单双</th><th id="thCol_color">波色</th><th id="thCol_season">四季</th><th id="thCol_wx">五行</th><th id="thCol_liuhe">六合</th><th id="simProfitColHeader">模拟盈亏</th><th>操作</th>
                         </tr>
                     </thead>
                     <tbody id="analysisBody"></tbody>
@@ -795,7 +812,7 @@
         document.getElementById('btnBackupJson').innerText = `💾 备份${REGION_TAG}数据`;
         document.getElementById('btnRestoreJson').innerText = `📂 恢复${REGION_TAG}数据`;
         document.getElementById('btnExportExcel').innerText = `📊 导出${REGION_TAG}表格`;
-        document.title = `港澳六合彩 M6 v6.9 - 当前：${REGION_TAG}盘`;
+        document.title = `港澳六合彩 M6 v7.1 - 当前：${REGION_TAG}盘`;
     }
 
     function switchRegion(regionName) {
@@ -1522,11 +1539,53 @@
             </div>`;
         }
 
+        const activeStrat = document.getElementById('simStrategySelect')?.value || 'dxds_streak';
+        const stratHlMap = {
+            dxds_streak:   { thId: 'thCol_dxds',   cls: 'col-hl-dxds' },
+            color_streak:  { thId: 'thCol_color',  cls: 'col-hl-color' },
+            season_streak: { thId: 'thCol_season', cls: 'col-hl-season' },
+            wx_streak:     { thId: 'thCol_wx',     cls: 'col-hl-wx' },
+            liuhe_streak:  { thId: 'thCol_liuhe',  cls: 'col-hl-liuhe' }
+        };
+        const activeHl = stratHlMap[activeStrat] || stratHlMap.color_streak;
+        const moveRight = !!document.getElementById('moveTargetColRight')?.checked;
+        const baseOrder = ['dxds_streak', 'color_streak', 'season_streak', 'wx_streak', 'liuhe_streak'];
+        const colOrder = moveRight
+            ? [...baseOrder.filter(k => k !== activeStrat), activeStrat]
+            : baseOrder;
+
+        const theadRow = document.getElementById('analysisTheadRow');
+        const colMeta = {
+            dxds_streak:   { thId: 'thCol_dxds',   label: '大小单双' },
+            color_streak:  { thId: 'thCol_color',  label: '波色' },
+            season_streak: { thId: 'thCol_season', label: '四季' },
+            wx_streak:     { thId: 'thCol_wx',     label: '五行' },
+            liuhe_streak:  { thId: 'thCol_liuhe',  label: '六合' }
+        };
+        if (theadRow) {
+            const profitLabel = document.getElementById('simProfitColHeader')?.innerText || '模拟盈亏';
+            const attrThs = colOrder.map(k => {
+                const m = colMeta[k];
+                const cls = k === activeStrat ? ` class="${activeHl.cls}"` : '';
+                return `<th id="${m.thId}"${cls}>${m.label}</th>`;
+            }).join('');
+            theadRow.innerHTML = `<th>开奖日期</th><th>特码</th><th>生肖</th>${attrThs}<th id="simProfitColHeader" class="${activeHl.cls}">${profitLabel}</th><th>操作</th>`;
+        }
+
+        const tdCls = (key) => activeStrat === key ? ` class="${activeHl.cls}"` : '';
         const tbody = document.getElementById('analysisBody');
         tbody.innerHTML = analysisRecords.map((r, i) => {
             const inf = getDetailInfo(r.num, r.datetime);
             const p = i === analysisRecords.length - 1 ? '<span style="color:#94a3b8;">首期</span>' : (sim.perRecordStatus[i]==='paused' ? '<span style="color:#1d4ed8;">⏸跳过</span>' : (sim.perRecordProfit[i]>0?`<span class="green">+${sim.perRecordProfit[i]}</span>`:`<span class="red">${sim.perRecordProfit[i]}</span>`));
-            return `<tr><td>${r.datetime}</td><td><span class="m6-ball m6-ball-sm ${inf.color.c}">${inf.numStr}</span></td><td><strong>${inf.zodiac}</strong></td><td>${renderDxdsBadge(inf.dxds)}</td><td style="color:${inf.color.h};font-weight:bold;">${inf.color.t}</td><td><span class="tag" style="background:${SEASON_STYLE_MAP[inf.season].badgeBg};">${inf.season}季</span></td><td><span class="tag ${inf.wx.c}">${inf.wx.t}</span></td><td>${renderLiuheBadge(inf.liuhe, inf.liuheLabel)}</td><td>${p}</td><td><button type="button" class="btn-danger" onclick="deleteAnalysisRec(${i})">删</button></td></tr>`;
+            const cellMap = {
+                dxds_streak:   `<td${tdCls('dxds_streak')}>${renderDxdsBadge(inf.dxds)}</td>`,
+                color_streak:  `<td${tdCls('color_streak')} style="color:${inf.color.h};font-weight:bold;">${inf.color.t}</td>`,
+                season_streak: `<td${tdCls('season_streak')}><span class="tag" style="background:${SEASON_STYLE_MAP[inf.season].badgeBg};">${inf.season}季</span></td>`,
+                wx_streak:     `<td${tdCls('wx_streak')}><span class="tag ${inf.wx.c}">${inf.wx.t}</span></td>`,
+                liuhe_streak:  `<td${tdCls('liuhe_streak')}>${renderLiuheBadge(inf.liuhe, inf.liuheLabel)}</td>`
+            };
+            const attrTds = colOrder.map(k => cellMap[k]).join('');
+            return `<tr><td>${r.datetime}</td><td><span class="m6-ball m6-ball-sm ${inf.color.c}">${inf.numStr}</span></td><td><strong>${inf.zodiac}</strong></td>${attrTds}<td class="${activeHl.cls}">${p}</td><td><button type="button" class="btn-danger" onclick="deleteAnalysisRec(${i})">删</button></td></tr>`;
         }).join('');
     }
 
@@ -1637,7 +1696,7 @@
         }
     }
     function exportBackupJSON() {
-        const payload = { version:'v6.9-unified', region:REGION_TAG, exportedAt:new Date().toISOString(), historyRecords, analysisRecords, simSnapshots, smartConfig };
+        const payload = { version:'v7.1-unified', region:REGION_TAG, exportedAt:new Date().toISOString(), historyRecords, analysisRecords, simSnapshots, smartConfig };
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)], {type:'application/json'}));
         a.download = `${REGION_TAG}_六合彩全量备份_v6_4_${getTodayDateStr()}.json`;
