@@ -1140,6 +1140,25 @@
         .card-qqsh-qi { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
         .card-qqsh-shu { background: linear-gradient(135deg, #10b981, #047857); }
         .card-qqsh-hua { background: linear-gradient(135deg, #f59e0b, #b45309); }
+        .num-dim-section { margin-top: 10px; }
+        .num-dim-section-title { font-size: 13px; font-weight: bold; margin: 12px 0 6px; display: flex; align-items: center; justify-content: space-between; }
+        .card-men-0 { background: linear-gradient(135deg, #0284c7, #0369a1); }
+        .card-men-1 { background: linear-gradient(135deg, #0d9488, #0f766e); }
+        .card-men-2 { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .card-men-3 { background: linear-gradient(135deg, #d97706, #b45309); }
+        .card-men-4 { background: linear-gradient(135deg, #dc2626, #991b1b); }
+        .card-duan-0 { background: linear-gradient(135deg, #6366f1, #4338ca); }
+        .card-duan-1 { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .card-duan-2 { background: linear-gradient(135deg, #ec4899, #be185d); }
+        .card-duan-3 { background: linear-gradient(135deg, #10b981, #047857); }
+        .card-duan-4 { background: linear-gradient(135deg, #f59e0b, #b45309); }
+        .card-duan-5 { background: linear-gradient(135deg, #06b6d4, #0e7490); }
+        .card-duan-6 { background: linear-gradient(135deg, #f43f5e, #be123c); }
+        .card-he-a { background: linear-gradient(135deg, #0f766e, #115e59); }
+        .card-he-b { background: linear-gradient(135deg, #1d4ed8, #1e40af); }
+        .card-he-c { background: linear-gradient(135deg, #7e22ce, #581c87); }
+        .card-he-d { background: linear-gradient(135deg, #b45309, #92400e); }
+        .card-he-e { background: linear-gradient(135deg, #be123c, #881337); }
     
     
 
@@ -1436,9 +1455,9 @@
             <div id="qqshStatArea" class="stat-container"></div>
             <div class="num-dim-header-bar">
                 <div class="num-dim-header-title"><span>9️⃣ 🔢 门数 / 段数 / 合数 结构冷热看板</span></div>
-                <div class="num-dim-header-sub">纯数字规则 · 随期数自动更新 · 进度条为占比可视化 · 红框为高遗漏</div>
+                <div class="num-dim-header-sub">纯数字规则 · 随期数自动更新 · 彩色方块卡片 · 自动标记最冷与遗漏</div>
             </div>
-            <div id="numDimSummaryArea" class="num-dim-grid"></div>
+            <div id="numDimSummaryArea"></div>
             </div>
 
         <div class="card">
@@ -4991,7 +5010,7 @@
         const domTotalN = parseTotalSamplesFromDOM();
         const totalN = recs.length || domTotalN;
 
-        const buildDimCard = (title, keys, fn, mapObj) => {
+        const buildDimCard = (title, titleColor, keys, fn, mapObj, colorClasses) => {
             const cntMap = {};
             keys.forEach(k => cntMap[k] = 0);
             recs.forEach(r => {
@@ -5007,37 +5026,38 @@
                     if (fn(numStr) === k) { omitMap[k] = i; break; }
                 }
             });
+            let streakKey = '-', streakCnt = 0;
+            if (recs.length > 0) {
+                const firstNum = (recs[0] && recs[0].num != null) ? String(recs[0].num).padStart(2, '0') : '';
+                streakKey = fn(firstNum);
+                for (let i = 0; i < recs.length; i++) {
+                    const ns = (recs[i] && recs[i].num != null) ? String(recs[i].num).padStart(2, '0') : '';
+                    if (fn(ns) === streakKey) streakCnt++; else break;
+                }
+            }
             const minCnt = keys.length ? Math.min(...keys.map(k => cntMap[k])) : 0;
             const colds = (totalN > 0) ? keys.filter(k => cntMap[k] === minCnt) : [];
             const coldSet = new Set(colds);
-            const maxPct = totalN > 0 ? Math.max(...keys.map(k => (cntMap[k] / totalN) * 100)) : 1;
-            const rows = keys.map(k => {
-                const pctNum = totalN > 0 ? (cntMap[k] / totalN) * 100 : 0;
-                const pct = pctNum.toFixed(1);
-                const barW = maxPct > 0 ? Math.min(100, (pctNum / maxPct) * 100).toFixed(1) : '0';
-                const isCold = coldSet.has(k);
-                const omitVal = omitMap[k];
-                const highOmit = omitVal >= 20;
-                return `<tr class="${isCold ? 'is-cold-row' : ''}">
-                    <td style="text-align:left; padding-left:8px;">${k}${isCold ? '<span class="cold-pill">冷</span>' : ''}</td>
-                    <td>${(mapObj[k] || []).length}</td>
-                    <td><strong>${cntMap[k]}</strong></td>
-                    <td><div class="pct-bar-wrap"><div class="pct-bar-fill" style="width:${barW}%;"></div><span class="pct-bar-text">${pct}%</span></div></td>
-                    <td><span class="omit-badge ${highOmit ? 'high-omit' : ''}">${omitVal}</span></td>
-                </tr>`;
+            const cardsHtml = keys.map((k, idx) => {
+                const pct = totalN > 0 ? ((cntMap[k] / totalN) * 100).toFixed(1) : '0.0';
+                const isC = coldSet.has(k);
+                const cls = colorClasses[idx % colorClasses.length];
+                const streakNote = (k === streakKey && streakCnt > 0) ? ` · 连${streakCnt}` : '';
+                const ballCnt = (mapObj[k] || []).length;
+                return `<div class="stat-card ${cls}${isC ? ' is-coldest' : ''}">${isC ? '<span class="cold-tag">❄️最冷</span>' : ''}<span class="omit-tag">漏${omitMap[k]}期</span>${k} (${ballCnt}码)<span class="stat-count">${cntMap[k]} 次</span><span class="stat-sub">${pct}%${streakNote}</span></div>`;
             }).join('');
-            return `<div class="num-dim-card">
-                <div class="num-dim-title"><span>${title}</span><span class="cold-summary-chip">最冷：${colds.join('、') || '-'}</span></div>
-                <table class="compact-stat-table">
-                    <thead><tr><th style="text-align:left; padding-left:8px;">档位</th><th>码数</th><th>次数</th><th>占比</th><th>遗漏</th></tr></thead>
-                    <tbody>${rows}</tbody>
-                </table>
+            return `<div class="num-dim-section">
+                <div class="num-dim-section-title" style="color:${titleColor};"><span>${title}</span><span class="cold-summary-chip">最冷：${colds.join('、') || '-'}</span></div>
+                <div class="stat-container">${cardsHtml}</div>
             </div>`;
         };
+        const menColors = ['card-men-0', 'card-men-1', 'card-men-2', 'card-men-3', 'card-men-4'];
+        const duanColors = ['card-duan-0', 'card-duan-1', 'card-duan-2', 'card-duan-3', 'card-duan-4', 'card-duan-5', 'card-duan-6'];
+        const heColors = ['card-he-a', 'card-he-b', 'card-he-c', 'card-he-d', 'card-he-e'];
         numDimEl.innerHTML =
-            buildDimCard('门数 (1～5门)', MENSHU_KEYS, getMenshuKey, MENSHU_MAP) +
-            buildDimCard('段数 (1～7段)', DUANSHU_KEYS, getDuanshuKey, DUANSHU_MAP) +
-            buildDimCard('合数 (01～13合)', HESHU_KEYS, getHeshuKey, HESHU_MAP);
+            buildDimCard('门数 (1～5门) 冷热、连开与遗漏统计', '#0369a1', MENSHU_KEYS, getMenshuKey, MENSHU_MAP, menColors) +
+            buildDimCard('段数 (1～7段) 冷热、连开与遗漏统计', '#6d28d9', DUANSHU_KEYS, getDuanshuKey, DUANSHU_MAP, duanColors) +
+            buildDimCard('合数 (01～13合) 冷热、连开与遗漏统计', '#0f766e', HESHU_KEYS, getHeshuKey, HESHU_MAP, heColors);
     }
 
     function initV25Extensions() {
