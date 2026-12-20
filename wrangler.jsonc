@@ -1,8 +1,15 @@
 {
   "name": "hk6",
+  "main": "src/index.js",
   "compatibility_date": "2026-12-20",
   "assets": {
     "directory": "./public",
     "not_found_handling": "single-page-application"
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "M6_KV",
+      "id": "925b2d70d6c14e49be7694f70cba34e1"
+    }
+  ]
 }
