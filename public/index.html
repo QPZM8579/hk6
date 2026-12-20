@@ -506,6 +506,8 @@
                     <input type="file" id="importAnalysisFile" accept=".json,.csv" style="display:none;" onchange="importAnalysisHistory(event)">
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="btnCloudPushAnalysis" class="btn-action btn-export-blue" onclick="cloudPushAnalysis()">☁️ 上传开奖历史</button>
+                    <button type="button" id="btnCloudPullAnalysis" class="btn-action btn-import-orange" onclick="cloudPullAnalysis()">☁️ 从云端恢复历史</button>
                     <button type="button" id="btnExportAnalysis" class="btn-action btn-export-blue" onclick="exportAnalysisCSV()">📥 导出香港历史 (CSV)</button>
                     <button type="button" class="btn-danger" onclick="clearAllAnalysis()">清空开奖纪录</button>
                 </div>
@@ -752,6 +754,8 @@
         document.getElementById('titleEntryCard').innerText = `📝 ${REGION_TAG}每晚特码纯数据录入 (不计入实际注码成本)`;
         document.getElementById('titleHistoryCard').innerText = `📅 ${REGION_TAG}每天历史纪录表`;
         document.getElementById('btnImportAnalysis').innerText = `📂 一键导入${REGION_TAG}历史`;
+        document.getElementById('btnCloudPushAnalysis').innerText = `☁️ 上传${REGION_TAG}历史`;
+        document.getElementById('btnCloudPullAnalysis').innerText = `☁️ 恢复${REGION_TAG}历史`;
         document.getElementById('btnExportAnalysis').innerText = `📥 导出${REGION_TAG}历史 (CSV)`;
         document.getElementById('titleAssetSummary').innerText = `📊 ${REGION_TAG}长期累计资产总计`;
         document.getElementById('titleAddBet').innerText = `📝 新增${REGION_TAG}今日下注记录`;
@@ -1505,6 +1509,86 @@
             showToast(`☁️ 已从云端恢复【${REGION_TAG}】数据`);
         } catch (err) {
             alert("拉取失败：" + (err && err.message ? err.message : err));
+        }
+    }
+
+
+    async function cloudPushAnalysis() {
+        const token = getSyncToken();
+        if (!token) return;
+        const region = getRegionParam();
+        try {
+            // 先拉取现有云端数据以保留 historyRecords，避免误覆盖记账流水
+            let existingHistory = typeof historyRecords !== "undefined" ? historyRecords : [];
+            let existingSnaps = typeof simSnapshots !== "undefined" ? simSnapshots : [];
+            try {
+                const getRes = await fetch(`/api/sync?region=${region}`, {
+                    headers: { "X-Sync-Token": token },
+                });
+                if (getRes.ok) {
+                    const getOut = await getRes.json().catch(() => ({}));
+                    if (getOut && getOut.ok && getOut.data) {
+                        if (Array.isArray(getOut.data.historyRecords) && !existingHistory.length) {
+                            existingHistory = getOut.data.historyRecords;
+                        }
+                        if (Array.isArray(getOut.data.simSnapshots) && !existingSnaps.length) {
+                            existingSnaps = getOut.data.simSnapshots;
+                        }
+                    }
+                }
+            } catch (_) {}
+
+            const res = await fetch(`/api/sync?region=${region}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Sync-Token": token,
+                },
+                body: JSON.stringify({
+                    historyRecords: existingHistory,
+                    analysisRecords: typeof analysisRecords !== "undefined" ? analysisRecords : [],
+                    simSnapshots: existingSnaps,
+                }),
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.ok) {
+                sessionStorage.removeItem("m6_sync_token");
+                alert("上传历史失败：" + (out.error || res.status));
+                return;
+            }
+            showToast(`☁️ 已同步【${REGION_TAG}】开奖历史 (${out.updatedAt})`);
+        } catch (err) {
+            alert("上传历史失败：" + (err && err.message ? err.message : err));
+        }
+    }
+
+    async function cloudPullAnalysis() {
+        const token = getSyncToken();
+        if (!token) return;
+        const region = getRegionParam();
+        try {
+            const res = await fetch(`/api/sync?region=${region}`, {
+                headers: { "X-Sync-Token": token },
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.ok) {
+                sessionStorage.removeItem("m6_sync_token");
+                alert("恢复历史失败：" + (out.error || res.status));
+                return;
+            }
+            if (!out.data || !Array.isArray(out.data.analysisRecords)) {
+                alert(`云端暂无【${REGION_TAG}】开奖历史`);
+                return;
+            }
+            const k = typeof getKeys === "function" ? getKeys() : null;
+            analysisRecords = typeof normalizeAndSortAnalysisRecords === "function"
+                ? normalizeAndSortAnalysisRecords(out.data.analysisRecords)
+                : out.data.analysisRecords;
+            if (k && k.analysisKey) localStorage.setItem(k.analysisKey, JSON.stringify(analysisRecords));
+            if (typeof renderAll === "function") renderAll();
+            showToast(`☁️ 已从云端恢复【${REGION_TAG}】开奖历史`);
+        } catch (err) {
+            alert("恢复历史失败：" + (err && err.message ? err.message : err));
         }
     }
 
