@@ -412,6 +412,7 @@
         <a href="#sec-liuxiao">六肖对六肖</a>
         <a href="#sec-qqsh">琴棋书画</a>
         <a href="#sec-numdim">合数/门数/段数</a>
+        <a href="#sec-touwei">5头/10尾</a>
     </div>
 
     <div class="lookup-card">
@@ -548,6 +549,37 @@
                     <table>
                         <thead><tr><th width="14%">段数</th><th width="10%">码数</th><th>包含号码（彩色球）</th></tr></thead>
                         <tbody id="duanshuBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" id="sec-touwei">
+        <h2><span>🎯 5头 / 10尾对照表</span><span class="card-note">上下堆叠排序 · 十位5头 / 个位10尾 · 彩球高亮与标签联动</span></h2>
+        <div class="stack-list">
+            <div class="stack-section">
+                <div class="stack-header">
+                    <div class="stack-title"><span>5头对照表（0头 ～ 4头）</span><span class="stack-badge">共49码</span></div>
+                    <div class="filter-chips" id="touChips"></div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th width="14%">头数</th><th width="10%">码数</th><th>包含号码（彩色球）</th></tr></thead>
+                        <tbody id="touBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="stack-section">
+                <div class="stack-header">
+                    <div class="stack-title"><span>10尾对照表（0尾 ～ 9尾）</span><span class="stack-badge">共49码</span></div>
+                    <div class="filter-chips" id="weiChips"></div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th width="14%">尾数</th><th width="10%">码数</th><th>包含号码（彩色球）</th></tr></thead>
+                        <tbody id="weiBody"></tbody>
                     </table>
                 </div>
             </div>
@@ -696,6 +728,8 @@
             if (type === 'he') return (Math.floor(n / 10) + (n % 10)) + '合' === key || String(Math.floor(n / 10) + (n % 10)).padStart(2,'0') + '合' === key;
             if (type === 'men') return (n <= 9 ? '1门' : (n <= 19 ? '2门' : (n <= 29 ? '3门' : (n <= 39 ? '4门' : '5门')))) === key;
             if (type === 'duan') return (Math.min(7, Math.floor((n - 1) / 7) + 1) + '段') === key;
+            if (type === 'tou') return (Math.floor(n / 10) + '头') === key;
+            if (type === 'wei') return ((n % 10) + '尾') === key;
             return false;
         });
     }
@@ -910,7 +944,9 @@
         const he = String(Math.floor(n / 10) + (n % 10)).padStart(2, '0') + '合';
         const men = n <= 9 ? '1门' : (n <= 19 ? '2门' : (n <= 29 ? '3门' : (n <= 39 ? '4门' : '5门')));
         const duan = Math.min(7, Math.floor((n - 1) / 7) + 1) + '段';
-        return { b, zodiac, color, dxds, season, wx, lh, qqsh, lx, he, men, duan };
+        const tou = Math.floor(n / 10) + '头';
+        const wei = (n % 10) + '尾';
+        return { b, zodiac, color, dxds, season, wx, lh, qqsh, lx, he, men, duan, tou, wei };
     }
 
     function renderLookup() {
@@ -936,10 +972,42 @@
                 <span class="pill">五行：${a.wx}</span>
                 <span class="pill">六合：${a.lh}</span>
                 <span class="pill">琴棋书画：${a.qqsh}</span>
-                <span class="pill">${a.he} · ${a.men} · ${a.duan}</span>
+                <span class="pill">${a.tou} · ${a.wei} · ${a.he} · ${a.men} · ${a.duan}</span>
                 <span class="pill" style="max-width:100%; white-space:normal;">六肖：${a.lx}</span>
             </div>`;
         }).join('');
+    }
+
+    function renderTouWeiDimensions(hiSet) {
+        const touMap = {}, weiMap = {};
+        for (let t = 0; t <= 4; t++) touMap[t + '头'] = [];
+        for (let w = 0; w <= 9; w++) weiMap[w + '尾'] = [];
+
+        ALL_BALLS.forEach(b => {
+            const n = parseInt(b, 10);
+            touMap[Math.floor(n / 10) + '头'].push(b);
+            weiMap[(n % 10) + '尾'].push(b);
+        });
+
+        const buildSection = (type, chipsId, bodyId, mapObj) => {
+            const keys = Object.keys(mapObj);
+            document.getElementById(chipsId).innerHTML = keys.map(k => {
+                const active = (activeGroupFilter.type === type && activeGroupFilter.key === k) ? ' active' : '';
+                return `<button type="button" class="chip-btn${active}" onclick="toggleGroupFilter('${type}','${k}')">${k}</button>`;
+            }).join('');
+            document.getElementById(bodyId).innerHTML = keys.map(k => {
+                const arr = mapObj[k];
+                const isRowActive = (activeGroupFilter.type === type && activeGroupFilter.key === k) ? ' class="stack-row-active"' : '';
+                return `<tr${isRowActive}>
+                    <td><button type="button" class="chip-btn${isRowActive ? ' active' : ''}" onclick="toggleGroupFilter('${type}','${k}')">${k}</button></td>
+                    <td><strong>${arr.length}</strong></td>
+                    <td>${ballsHtml(arr, true, hiSet)}</td>
+                </tr>`;
+            }).join('');
+        };
+
+        buildSection('tou', 'touChips', 'touBody', touMap);
+        buildSection('wei', 'weiChips', 'weiBody', weiMap);
     }
 
     function renderAll(skipLookup = false) {
@@ -953,6 +1021,7 @@
         renderLiuxiaoGrid(lunar, hiSet);
         renderQqshTable(lunar, hiSet);
         renderNumDimensions(hiSet);
+        renderTouWeiDimensions(hiSet);
         if (!skipLookup) renderLookup();
     }
 
