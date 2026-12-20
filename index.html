@@ -1140,6 +1140,11 @@
         .card-qqsh-qi { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
         .card-qqsh-shu { background: linear-gradient(135deg, #10b981, #047857); }
         .card-qqsh-hua { background: linear-gradient(135deg, #f59e0b, #b45309); }
+        .card-tou-0 { background: linear-gradient(135deg, #0284c7, #0369a1); }
+        .card-tou-1 { background: linear-gradient(135deg, #16a34a, #15803d); }
+        .card-tou-2 { background: linear-gradient(135deg, #d97706, #b45309); }
+        .card-tou-3 { background: linear-gradient(135deg, #dc2626, #991b1b); }
+        .card-tou-4 { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
         .num-dim-section { margin-top: 10px; }
         .num-dim-section-title { font-size: 13px; font-weight: bold; margin: 12px 0 6px; display: flex; align-items: center; justify-content: space-between; }
         .card-men-0 { background: linear-gradient(135deg, #0284c7, #0369a1); }
@@ -1458,6 +1463,8 @@
                 <div class="num-dim-header-sub">纯数字规则 · 随期数自动更新 · 彩色方块卡片 · 自动标记最冷与遗漏</div>
             </div>
             <div id="numDimSummaryArea"></div>
+            <div style="font-size:13px; font-weight:bold; color:#0f4c81; margin-top:14px;">🔟 🖐️ 5头（0头·1头·2头·3头·4头）冷热、连开与遗漏统计（49码全覆盖）</div>
+            <div id="tou5StatArea" class="stat-container"></div>
             </div>
 
         <div class="card">
@@ -3922,6 +3929,41 @@
             }).join('');
         }
         const curQqshBallsMap = getQqshBallsForDate(document.getElementById('recDate')?.value || new Date());
+                const TOU5_GROUPS = [
+            { key: '0头', cls: 'card-tou-0', balls: ['01','02','03','04','05','06','07','08','09'] },
+            { key: '1头', cls: 'card-tou-1', balls: ['10','11','12','13','14','15','16','17','18','19'] },
+            { key: '2头', cls: 'card-tou-2', balls: ['20','21','22','23','24','25','26','27','28','29'] },
+            { key: '3头', cls: 'card-tou-3', balls: ['30','31','32','33','34','35','36','37','38','39'] },
+            { key: '4头', cls: 'card-tou-4', balls: ['40','41','42','43','44','45','46','47','48','49'] }
+        ];
+        const WEI10_KEYS = ['0尾','1尾','2尾','3尾','4尾','5尾','6尾','7尾','8尾','9尾'];
+        const getTou5Key = (n) => Math.floor(parseInt(n, 10) / 10) + '头';
+        const getWei10Key = (n) => (parseInt(n, 10) % 10) + '尾';
+        const tou5AreaEl = document.getElementById('tou5StatArea');
+        if (tou5AreaEl) {
+            const tou5Count = { '0头': 0, '1头': 0, '2头': 0, '3头': 0, '4头': 0 };
+            sampleRecords.forEach(r => { const k = getTou5Key(r.num); if (tou5Count[k] !== undefined) tou5Count[k]++; });
+            const tou5Omit = {};
+            TOU5_GROUPS.forEach(g => {
+                tou5Omit[g.key] = analysisRecords.length;
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    if (getTou5Key(analysisRecords[i].num) === g.key) { tou5Omit[g.key] = i; break; }
+                }
+            });
+            let streakTou5 = '-', streakTou5Cnt = 0;
+            if (analysisRecords.length > 0) {
+                streakTou5 = getTou5Key(analysisRecords[0].num);
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    if (getTou5Key(analysisRecords[i].num) === streakTou5) streakTou5Cnt++; else break;
+                }
+            }
+            const tou5ColdSet = pickColdestSet(TOU5_GROUPS.map(g => ({ key: g.key, cnt: tou5Count[g.key] || 0, omit: tou5Omit[g.key] || 0 })));
+            tou5AreaEl.innerHTML = TOU5_GROUPS.map(g => {
+                const isC = tou5ColdSet.has(g.key);
+                const streakNote = (g.key === streakTou5 && streakTou5Cnt > 0) ? ` · 连${streakTou5Cnt}` : '';
+                return `<div class="stat-card ${g.cls}${isC ? ' is-coldest' : ''}">${isC ? '<span class="cold-tag">❄️最冷</span>' : ''}<span class="omit-tag">漏${tou5Omit[g.key]}期</span>${g.key} (${g.balls.length}码)<span class="stat-count">${tou5Count[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((tou5Count[g.key]/totalN)*100).toFixed(1) : '0.0'}%${streakNote}</span></div>`;
+            }).join('');
+        }
         const qqshStatEl = document.getElementById('qqshStatArea');
         if (qqshStatEl) {
             const qqshCount = { '琴': 0, '棋': 0, '书': 0, '画': 0 };
