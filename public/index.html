@@ -1420,6 +1420,19 @@
         ne.className = 'stat-val ' + (nSum>=0?'green':'red');
     }
 
+
+    function getSyncToken() {
+        let token = sessionStorage.getItem("m6_sync_token") || "";
+        if (!token) {
+            token = prompt("请输入云端同步口令（仅当前标签页会话保存）：") || "";
+            if (token) sessionStorage.setItem("m6_sync_token", token);
+        }
+        return token;
+    }
+
+    function getRegionParam() {
+        return REGION_TAG === "澳门" ? "mo" : "hk";
+    }
     window.onload = function() {
         const today = getTodayDateStr();
         document.getElementById('recDate').value = today;
