@@ -682,6 +682,8 @@
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                     <button type="button" id="btnBackupJson" class="btn-action" onclick="exportBackupJSON()">💾 备份香港数据</button>
                     <button type="button" id="btnRestoreJson" class="btn-action btn-import" onclick="document.getElementById('importJsonInput').click()">📂 恢复香港数据</button>
+                    <button type="button" id="btnCloudPush" class="btn-action btn-export-blue" onclick="cloudPushBackup()">☁️ 上传当前盘备份</button>
+                    <button type="button" id="btnCloudPull" class="btn-action btn-import-orange" onclick="cloudPullBackup()">☁️ 从云端恢复</button>
                     <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importBackupJSON(event)">
                     <button type="button" id="btnExportExcel" class="btn-action" onclick="exportToExcel()">📊 导出香港表格</button>
                     <button type="button" class="btn-danger" onclick="clearAllData()">清空</button>
@@ -1433,6 +1435,79 @@
     function getRegionParam() {
         return REGION_TAG === "澳门" ? "mo" : "hk";
     }
+
+    async function cloudPushBackup() {
+        const token = getSyncToken();
+        if (!token) return;
+        const region = getRegionParam();
+        try {
+            const res = await fetch(`/api/sync?region=${region}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Sync-Token": token,
+                },
+                body: JSON.stringify({
+                    historyRecords: typeof historyRecords !== "undefined" ? historyRecords : [],
+                    analysisRecords: typeof analysisRecords !== "undefined" ? analysisRecords : [],
+                    simSnapshots: typeof simSnapshots !== "undefined" ? simSnapshots : [],
+                }),
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.ok) {
+                sessionStorage.removeItem("m6_sync_token");
+                alert("上传失败：" + (out.error || res.status));
+                return;
+            }
+            showToast(`☁️ 已同步【${REGION_TAG}】备份 (${out.updatedAt})`);
+        } catch (err) {
+            alert("上传失败：" + (err && err.message ? err.message : err));
+        }
+    }
+
+    async function cloudPullBackup() {
+        const token = getSyncToken();
+        if (!token) return;
+        const region = getRegionParam();
+        try {
+            const res = await fetch(`/api/sync?region=${region}`, {
+                headers: { "X-Sync-Token": token },
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.ok) {
+                sessionStorage.removeItem("m6_sync_token");
+                alert("拉取失败：" + (out.error || res.status));
+                return;
+            }
+            if (!out.data) {
+                alert(`云端暂无【${REGION_TAG}】备份`);
+                return;
+            }
+            const k = typeof getKeys === "function" ? getKeys() : null;
+            if (Array.isArray(out.data.historyRecords)) {
+                historyRecords = out.data.historyRecords;
+                if (k && k.historyKey) localStorage.setItem(k.historyKey, JSON.stringify(historyRecords));
+            }
+            if (Array.isArray(out.data.analysisRecords)) {
+                analysisRecords = typeof normalizeAndSortAnalysisRecords === "function"
+                    ? normalizeAndSortAnalysisRecords(out.data.analysisRecords)
+                    : out.data.analysisRecords;
+                if (k && k.analysisKey) localStorage.setItem(k.analysisKey, JSON.stringify(analysisRecords));
+            }
+            if (Array.isArray(out.data.simSnapshots)) {
+                simSnapshots = out.data.simSnapshots;
+                if (k && k.snapKey) localStorage.setItem(k.snapKey, JSON.stringify(simSnapshots));
+            }
+            if (typeof renderAll === "function") renderAll();
+            if (typeof renderTable === "function") renderTable();
+            if (typeof renderSnapshotsUI === "function") renderSnapshotsUI();
+            if (typeof updatePreview === "function") updatePreview();
+            showToast(`☁️ 已从云端恢复【${REGION_TAG}】数据`);
+        } catch (err) {
+            alert("拉取失败：" + (err && err.message ? err.message : err));
+        }
+    }
+
     window.onload = function() {
         const today = getTodayDateStr();
         document.getElementById('recDate').value = today;
