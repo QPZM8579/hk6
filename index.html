@@ -1145,6 +1145,7 @@
         .card-tou-2 { background: linear-gradient(135deg, #d97706, #b45309); }
         .card-tou-3 { background: linear-gradient(135deg, #dc2626, #991b1b); }
         .card-tou-4 { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+        .card-wei { background: linear-gradient(135deg, #334155, #0f172a); }
         .num-dim-section { margin-top: 10px; }
         .num-dim-section-title { font-size: 13px; font-weight: bold; margin: 12px 0 6px; display: flex; align-items: center; justify-content: space-between; }
         .card-men-0 { background: linear-gradient(135deg, #0284c7, #0369a1); }
@@ -1465,6 +1466,8 @@
             <div id="numDimSummaryArea"></div>
             <div style="font-size:13px; font-weight:bold; color:#0f4c81; margin-top:14px;">🔟 🖐️ 5头（0头·1头·2头·3头·4头）冷热、连开与遗漏统计（49码全覆盖）</div>
             <div id="tou5StatArea" class="stat-container"></div>
+            <div style="font-size:13px; font-weight:bold; color:#0f766e; margin-top:14px;">1️⃣1️⃣ 🔟 10尾（0尾～9尾）冷热、连开与遗漏统计（49码全覆盖）</div>
+            <div id="wei10StatArea" class="stat-container"></div>
             </div>
 
         <div class="card">
@@ -3964,6 +3967,35 @@
                 return `<div class="stat-card ${g.cls}${isC ? ' is-coldest' : ''}">${isC ? '<span class="cold-tag">❄️最冷</span>' : ''}<span class="omit-tag">漏${tou5Omit[g.key]}期</span>${g.key} (${g.balls.length}码)<span class="stat-count">${tou5Count[g.key]} 次</span><span class="stat-sub">${totalN > 0 ? ((tou5Count[g.key]/totalN)*100).toFixed(1) : '0.0'}%${streakNote}</span></div>`;
             }).join('');
         }
+        const wei10AreaEl = document.getElementById('wei10StatArea');
+        if (wei10AreaEl) {
+            const wei10Count = {};
+            WEI10_KEYS.forEach(k => wei10Count[k] = 0);
+            sampleRecords.forEach(r => { const k = getWei10Key(r.num); if (wei10Count[k] !== undefined) wei10Count[k]++; });
+            const wei10Omit = {};
+            WEI10_KEYS.forEach(k => {
+                wei10Omit[k] = analysisRecords.length;
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    if (getWei10Key(analysisRecords[i].num) === k) { wei10Omit[k] = i; break; }
+                }
+            });
+            let streakWei10 = '-', streakWei10Cnt = 0;
+            if (analysisRecords.length > 0) {
+                streakWei10 = getWei10Key(analysisRecords[0].num);
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    if (getWei10Key(analysisRecords[i].num) === streakWei10) streakWei10Cnt++; else break;
+                }
+            }
+            const wei10ColdSet = pickColdestSet(WEI10_KEYS.map(k => ({ key: k, cnt: wei10Count[k] || 0, omit: wei10Omit[k] || 0 })));
+            wei10AreaEl.innerHTML = WEI10_KEYS.map(k => {
+                const wIdx = parseInt(k, 10);
+                const bCnt = wIdx === 0 ? 4 : 5;
+                const isC = wei10ColdSet.has(k);
+                const streakNote = (k === streakWei10 && streakWei10Cnt > 0) ? ` · 连${streakWei10Cnt}` : '';
+                return `<div class="stat-card card-wei${isC ? ' is-coldest' : ''}">${isC ? '<span class="cold-tag">❄️最冷</span>' : ''}<span class="omit-tag">漏${wei10Omit[k]}期</span>${k} (${bCnt}码)<span class="stat-count">${wei10Count[k]} 次</span><span class="stat-sub">${totalN > 0 ? ((wei10Count[k]/totalN)*100).toFixed(1) : '0.0'}%${streakNote}</span></div>`;
+            }).join('');
+        }
+
         const qqshStatEl = document.getElementById('qqshStatArea');
         if (qqshStatEl) {
             const qqshCount = { '琴': 0, '棋': 0, '书': 0, '画': 0 };
