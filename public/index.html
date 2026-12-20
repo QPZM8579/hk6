@@ -390,11 +390,11 @@
 </head>
 <body>
 <div class="container">
-    <div id="regionBanner" class="region-banner theme-hk">
+    <div id="regionBanner" class="region-banner theme-mo">
         <span id="regionBannerTitle">🇭🇰 香港盘独立数据空间（与澳门盘完全隔离）</span>
         <div class="region-switcher">
-            <button type="button" id="btnSwitchHK" class="region-btn active-hk" onclick="switchRegion('香港')">🇭🇰 香港盘</button>
-            <button type="button" id="btnSwitchMO" class="region-btn" onclick="switchRegion('澳门')">🇲🇴 澳门盘</button>
+            <button type="button" id="btnSwitchHK" class="region-btn" onclick="switchRegion('香港')">🇭🇰 香港盘</button>
+            <button type="button" id="btnSwitchMO" class="region-btn active-mo" onclick="switchRegion('澳门')">🇲🇴 澳门盘</button>
         </div>
         <span id="regionBadge" class="region-badge">香港版</span>
     </div>
@@ -729,7 +729,7 @@
         }
     };
 
-    let REGION_TAG = localStorage.getItem('m6_active_region') === '澳门' ? '澳门' : '香港';
+    let REGION_TAG = localStorage.getItem('m6_active_region') === '香港' ? '香港' : '澳门';
     let analysisRecords = [];
     let historyRecords = [];
     let simSnapshots = [];
