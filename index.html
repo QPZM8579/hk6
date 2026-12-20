@@ -1468,6 +1468,8 @@
             <div id="tou5StatArea" class="stat-container"></div>
             <div style="font-size:13px; font-weight:bold; color:#0f766e; margin-top:14px;">1️⃣1️⃣ 🔟 10尾（0尾～9尾）冷热、连开与遗漏统计（49码全覆盖）</div>
             <div id="wei10StatArea" class="stat-container"></div>
+            <div style="font-size:13px; font-weight:bold; color:#7e22ce; margin-top:14px;">1️⃣2️⃣ 🐲 12生肖（鼠～猪）冷热、连开与遗漏统计（49码全覆盖 · 随农历自动更新）</div>
+            <div id="zodiac12StatArea" class="stat-container"></div>
             </div>
 
         <div class="card">
@@ -3993,6 +3995,56 @@
                 const isC = wei10ColdSet.has(k);
                 const streakNote = (k === streakWei10 && streakWei10Cnt > 0) ? ` · 连${streakWei10Cnt}` : '';
                 return `<div class="stat-card card-wei${isC ? ' is-coldest' : ''}">${isC ? '<span class="cold-tag">❄️最冷</span>' : ''}<span class="omit-tag">漏${wei10Omit[k]}期</span>${k} (${bCnt}码)<span class="stat-count">${wei10Count[k]} 次</span><span class="stat-sub">${totalN > 0 ? ((wei10Count[k]/totalN)*100).toFixed(1) : '0.0'}%${streakNote}</span></div>`;
+            }).join('');
+        }
+
+                const zodiac12AreaEl = document.getElementById('zodiac12StatArea');
+        if (zodiac12AreaEl && typeof getLunarYearInfo === 'function') {
+            const lunarNow = getLunarYearInfo((document.getElementById('recDate') && document.getElementById('recDate').value) ? document.getElementById('recDate').value : new Date());
+            const ZODIAC12_ORDER = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+            const getZodiacOfRecord = (r) => {
+                const n = parseInt(r && r.num, 10);
+                if (!n || n < 1 || n > 49) return '';
+                const info = getLunarYearInfo((r && r.date) ? r.date : new Date());
+                return info.orderedZodiacs[(n - 1) % 12] || '';
+            };
+            const zBallCount = {};
+            ZODIAC12_ORDER.forEach(z => zBallCount[z] = 0);
+            for (let n = 1; n <= 49; n++) {
+                const z = lunarNow.orderedZodiacs[(n - 1) % 12];
+                if (zBallCount[z] !== undefined) zBallCount[z]++;
+            }
+            const zCount = {};
+            ZODIAC12_ORDER.forEach(z => zCount[z] = 0);
+            sampleRecords.forEach(r => {
+                const z = getZodiacOfRecord(r);
+                if (zCount[z] !== undefined) zCount[z]++;
+            });
+            const zOmit = {};
+            ZODIAC12_ORDER.forEach(z => {
+                zOmit[z] = analysisRecords.length;
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    if (getZodiacOfRecord(analysisRecords[i]) === z) { zOmit[z] = i; break; }
+                }
+            });
+            let streakZ = '-', streakZCnt = 0;
+            if (analysisRecords.length > 0) {
+                streakZ = getZodiacOfRecord(analysisRecords[0]);
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    if (getZodiacOfRecord(analysisRecords[i]) === streakZ) streakZCnt++; else break;
+                }
+            }
+            const zColdSet = pickColdestSet(ZODIAC12_ORDER.map(z => ({ key: z, cnt: zCount[z] || 0, omit: zOmit[z] || 0 })));
+            const zColors = [
+                'card-duan-0','card-duan-1','card-duan-2','card-duan-3',
+                'card-duan-4','card-duan-5','card-duan-6','card-men-0',
+                'card-men-1','card-men-2','card-men-3','card-men-4'
+            ];
+            zodiac12AreaEl.innerHTML = ZODIAC12_ORDER.map((z, idx) => {
+                const isC = zColdSet.has(z);
+                const streakNote = (z === streakZ && streakZCnt > 0) ? ` · 连${streakZCnt}` : '';
+                const pct = totalN > 0 ? ((zCount[z] / totalN) * 100).toFixed(1) : '0.0';
+                return `<div class="stat-card ${zColors[idx % zColors.length]}${isC ? ' is-coldest' : ''}">${isC ? '<span class="cold-tag">❄️最冷</span>' : ''}<span class="omit-tag">漏${zOmit[z]}期</span>${z} (${zBallCount[z]}码)<span class="stat-count">${zCount[z]} 次</span><span class="stat-sub">${pct}%${streakNote}</span></div>`;
             }).join('');
         }
 
