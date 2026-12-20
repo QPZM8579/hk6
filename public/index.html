@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>港澳六合彩 M6 v6.7 - 双盘完整规律版（云端两步备份）</title>
+    <title>港澳六合彩 M6 v6.8 - 双盘完整规律版（云端两步备份）</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -138,8 +138,25 @@
         table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; background: white; }
         th, td { border: 1px solid #dfe6e1; padding: 8px; text-align: center; vertical-align: middle; }
         th { background: #eaf0ec; white-space: nowrap; color: #2e6f56; }
-        .bets-cell { max-width: 220px; text-align: left; }
-        .bets-expanded { display: block; word-break: break-all; font-size: 12px; color: #2c3531; line-height: 1.5; }
+        .bets-cell { max-width: 240px; text-align: left; }
+        .bets-collapsed {
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden; word-break: break-all; font-size: 12px; color: #2c3531; line-height: 1.45;
+        }
+        .bets-expanded-box {
+            display: none; word-break: break-all; font-size: 12px; color: #2c3531; line-height: 1.5;
+            max-height: 180px; overflow-y: auto; background: #f8fafc; padding: 6px; border-radius: 6px;
+            border: 1px solid #e2e8f0; margin-top: 4px;
+        }
+        .bets-cell.is-open .bets-collapsed { display: none; }
+        .bets-cell.is-open .bets-expanded-box { display: block; }
+        .bets-toggle-btn {
+            display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;
+            padding: 2px 8px; font-size: 11px; border-radius: 999px;
+            background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; cursor: pointer;
+        }
+        .bets-toggle-btn:hover { background: #cbd5e1; }
+
         .opt-red { background-color: #fae6e6 !important; border: 1px solid #e2b4b4 !important; }
         .opt-green { background-color: #e6f4ec !important; border: 1px solid #b4d8c3 !important; }
         .opt-blue { background-color: #e6effa !important; border: 1px solid #b4cce8 !important; }
@@ -303,6 +320,8 @@
             .rights-slider-grid { grid-template-columns: repeat(2, 1fr) !important; }
             input[type="number"], input[type="date"], input[type="text"], select { font-size: 16px !important; min-height: 38px; }
             .summary-box { flex-direction: column; gap: 8px; }
+            .bets-cell { max-width: 125px; min-width: 105px; }
+            .bets-collapsed { -webkit-line-clamp: 2; font-size: 11px; }
             .martingale-row { flex-direction: column; align-items: stretch; }
         }
     </style>
@@ -650,6 +669,7 @@
                     <button type="button" id="btnCloudPull" class="btn-action btn-import-orange" onclick="cloudPullBackup()">☁️ 从云端恢复</button>
                     <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importBackupJSON(event)">
                     <button type="button" id="btnExportExcel" class="btn-action" onclick="exportToExcel()">📊 导出澳门表格</button>
+                    <button type="button" id="btnToggleAllBets" class="btn-action" style="background:#475569;border-color:#475569;" onclick="toggleAllBetsRows(this)">全部展开</button>
                     <button type="button" class="btn-danger" onclick="clearAllData()">清空</button>
                     <button type="button" class="btn-action btn-auto-sync-toggle" onclick="toggleAutoSync()">🔄 自动同步：开</button>
                     <span class="auto-sync-status" style="font-size:11px;font-weight:bold;color:#475569;align-self:center;">自动同步：就绪</span>
@@ -766,7 +786,7 @@
         document.getElementById('btnBackupJson').innerText = `💾 备份${REGION_TAG}数据`;
         document.getElementById('btnRestoreJson').innerText = `📂 恢复${REGION_TAG}数据`;
         document.getElementById('btnExportExcel').innerText = `📊 导出${REGION_TAG}表格`;
-        document.title = `港澳六合彩 M6 v6.7 - 当前：${REGION_TAG}盘`;
+        document.title = `港澳六合彩 M6 v6.8 - 当前：${REGION_TAG}盘`;
     }
 
     function switchRegion(regionName) {
@@ -1598,7 +1618,7 @@
         }
     }
     function exportBackupJSON() {
-        const payload = { version:'v6.7-unified', region:REGION_TAG, exportedAt:new Date().toISOString(), historyRecords, analysisRecords, simSnapshots, smartConfig };
+        const payload = { version:'v6.8-unified', region:REGION_TAG, exportedAt:new Date().toISOString(), historyRecords, analysisRecords, simSnapshots, smartConfig };
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)], {type:'application/json'}));
         a.download = `${REGION_TAG}_六合彩全量备份_v6_4_${getTodayDateStr()}.json`;
@@ -1625,13 +1645,33 @@
         a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'}));
         a.download = `${REGION_TAG}_六合彩账本_${getTodayDateStr()}.csv`; a.click();
     }
+    let allBetsExpanded = false;
+    function toggleBetsRow(btn) {
+        const cell = btn.closest('.bets-cell');
+        if (!cell) return;
+        const isOpen = cell.classList.toggle('is-open');
+        btn.innerText = isOpen ? '收起 ▲' : '展开 ▼';
+    }
+    function toggleAllBetsRows(btn) {
+        allBetsExpanded = !allBetsExpanded;
+        if (btn) btn.innerText = allBetsExpanded ? '全部收起' : '全部展开';
+        renderTable();
+    }
+    function escapeHtmlAttr(str) {
+        return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
     function renderTable() {
         const tbody = document.getElementById('historyTableBody');
         let cSum = 0, pSum = 0, nSum = 0;
         tbody.innerHTML = historyRecords.map(r => {
             const pend = r.status === 'pending';
             cSum += r.cost || 0; if (!pend) { pSum += r.payout || 0; nSum += r.net || 0; }
-            return `<tr><td>${r.date}</td><td class="bets-cell"><div class="bets-expanded">${r.betsText}</div></td><td>${pend?'<span class="pending-badge">待开</span>':`<span class="m6-ball m6-ball-sm ${getBallColor(r.winBall).c}">${r.winBall}</span>`}</td><td>$${r.cost.toFixed(0)}</td><td>${pend?'-':'$'+r.payout.toFixed(0)}</td><td class="${pend?'':(r.net>=0?'green':'red')}">${pend?'待结':(r.net>=0?'+':'')+'$'+r.net.toFixed(0)}</td><td>${pend?`<button type="button" class="btn-settle" onclick="settlePendingRecord(${r.id})">结算</button>`:''}<button type="button" class="btn-danger" onclick="deleteRecord(${r.id})">删</button></td></tr>`;
+            const rawText = String(r.betsText || '');
+            const count = rawText.split(/[,，\s]+/).filter(s => s.includes('=') || s.includes('-')).length;
+            const safeText = escapeHtmlAttr(rawText);
+            const openCls = allBetsExpanded ? ' is-open' : '';
+            const btnLabel = allBetsExpanded ? '收起 ▲' : `展开${count ? ` (${count}码)` : ''} ▼`;
+            return `<tr><td>${r.date}</td><td class="bets-cell${openCls}"><div class="bets-collapsed">${safeText}</div><div class="bets-expanded-box">${safeText}</div><button type="button" class="bets-toggle-btn" onclick="toggleBetsRow(this)">${btnLabel}</button></td><td>${pend?'<span class="pending-badge">待开</span>':`<span class="m6-ball m6-ball-sm ${getBallColor(r.winBall).c}">${r.winBall}</span>`}</td><td>$${r.cost.toFixed(0)}</td><td>${pend?'-':'$'+r.payout.toFixed(0)}</td><td class="${pend?'':(r.net>=0?'green':'red')}">${pend?'待结':(r.net>=0?'+':'')+'$'+r.net.toFixed(0)}</td><td>${pend?`<button type="button" class="btn-settle" onclick="settlePendingRecord(${r.id})">结算</button>`:''}<button type="button" class="btn-danger" onclick="deleteRecord(${r.id})">删</button></td></tr>`;
         }).join('');
         document.getElementById('totalCostAll').innerText = '$' + cSum.toFixed(0);
         document.getElementById('totalPayoutAll').innerText = '$' + pSum.toFixed(0);
