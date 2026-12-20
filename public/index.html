@@ -738,6 +738,23 @@
 </div>
 
 <script>
+
+    window.addEventListener('error', function(ev) {
+        try {
+            var box = document.getElementById('v35ToastBox');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'v35ToastBox';
+                box.className = 'v35-toast';
+                box.style.background = '#991b1b';
+                box.style.maxWidth = '92vw';
+                box.style.borderRadius = '8px';
+                document.body.appendChild(box);
+            }
+            box.innerText = '脚本错误: ' + (ev && ev.message ? ev.message : '未知错误') + (ev && ev.lineno ? ' (L' + ev.lineno + ')' : '');
+            box.style.opacity = '1';
+        } catch (_) {}
+    });
     const REGION_CONFIG = {
         '香港': {
             analysisKey: 'm6_hk_intelligent_pan',
@@ -769,11 +786,21 @@
 
     function getKeys() { return REGION_CONFIG[REGION_TAG]; }
 
+    function safeParseArr(key) {
+        try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return [];
+            const v = JSON.parse(raw);
+            return Array.isArray(v) ? v : [];
+        } catch (_) {
+            return [];
+        }
+    }
     function loadRegionData() {
         const k = getKeys();
-        analysisRecords = normalizeAndSortAnalysisRecords(JSON.parse(localStorage.getItem(k.analysisKey) || '[]'));
-        historyRecords = JSON.parse(localStorage.getItem(k.historyKey) || '[]');
-        simSnapshots = JSON.parse(localStorage.getItem(k.snapKey) || '[]');
+        analysisRecords = normalizeAndSortAnalysisRecords(safeParseArr(k.analysisKey));
+        historyRecords = safeParseArr(k.historyKey);
+        simSnapshots = safeParseArr(k.snapKey);
     }
 
     function updateRegionUI() {
@@ -803,19 +830,32 @@
     }
 
     function switchRegion(regionName) {
-        if (!REGION_CONFIG[regionName] || regionName === REGION_TAG) return;
-        REGION_TAG = regionName;
-        localStorage.setItem('m6_active_region', REGION_TAG);
-        clearBetsDetail();
-        document.getElementById('resAnalysis').style.display = 'none';
+        let target = regionName;
+        if (target === 'hk' || target === 'HK') target = '香港';
+        if (target === 'mo' || target === 'MO') target = '澳门';
+        if (!REGION_CONFIG || !REGION_CONFIG[target]) return;
+        if (typeof _autoSyncTimer !== 'undefined' && _autoSyncTimer) {
+            clearTimeout(_autoSyncTimer);
+            _autoSyncTimer = null;
+        }
+        REGION_TAG = target;
+        try { localStorage.setItem('m6_active_region', REGION_TAG); } catch (_) {}
+        if (typeof expandedBetsIds !== 'undefined' && expandedBetsIds && expandedBetsIds.clear) {
+            expandedBetsIds.clear();
+        }
+        try { clearBetsDetail(); } catch (_) {}
+        const resEl = document.getElementById('resAnalysis');
+        if (resEl) resEl.style.display = 'none';
         loadRegionData();
         updateRegionUI();
-        syncAccountingDynamicLabels();
-        renderAll();
-        renderTable();
-        renderSnapshotsUI();
-        updatePreview();
-        showToast(`已切换至 ${REGION_CONFIG[REGION_TAG].flag} ${REGION_TAG}盘独立空间`);
+        try { syncAccountingDynamicLabels(); } catch (_) {}
+        try { toggleThresholdUI(); } catch (_) {}
+        try { renderAll(); } catch (err) { console.error(err); }
+        try { renderTable(); } catch (err) { console.error(err); }
+        try { renderSnapshotsUI(); } catch (err) { console.error(err); }
+        try { updatePreview(); } catch (err) { console.error(err); }
+        try { updateAutoSyncButtons(); } catch (_) {}
+        try { showToast(`已切换至 ${REGION_CONFIG[REGION_TAG].flag} ${REGION_TAG}盘独立空间`); } catch (_) {}
     }
 
     function showToast(msg) {
@@ -1163,37 +1203,56 @@
         a.click();
     }
     function importAnalysisHistory(event) {
-        const file = event.target.files[0]; if (!file) return;
+        const file = event && event.target && event.target.files && event.target.files[0];
+        if (!file) return;
         const reader = new FileReader();
         reader.onload = e => {
             try {
-                const txt = e.target.result.trim(); let imp = [];
-                if (file.name.toLowerCase().endsWith('.json')) {
-                    const data = JSON.parse(txt);
-                    imp = Array.isArray(data) ? data : (data.analysisRecords || []);
+                const rawTxt = String((e && e.target && e.target.result) || '').replace(/^\uFEFF/, '').trim();
+                let imp = [];
+                if (file.name.toLowerCase().endsWith('.json') || rawTxt.startsWith('{') || rawTxt.startsWith('[')) {
+                    const data = JSON.parse(rawTxt);
+                    if (Array.isArray(data)) imp = data;
+                    else if (data && Array.isArray(data.analysisRecords)) imp = data.analysisRecords;
+                    else if (data && data.regions && data.regions[REGION_TAG] && Array.isArray(data.regions[REGION_TAG].analysisRecords)) {
+                        imp = data.regions[REGION_TAG].analysisRecords;
+                    }
                 } else {
-                    txt.replace(/^\uFEFF/, '').split(/\r?\n/).forEach(line => {
-                        const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+                    rawTxt.split(/\r?\n/).forEach(line => {
+                        if (!line.trim()) return;
+                        const cols = line.split(/[,;\t]/).map(c => c.trim().replace(/^"|"$/g, ''));
                         const dIdx = cols.findIndex(c => /^\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(c));
                         if (dIdx >= 0) {
-                            const dt = cols[dIdx].match(/(\d{4}[-/]\d{1,2}[-/]\d{1,2})/)[1].replace(/\//g, '-');
+                            const m = cols[dIdx].match(/(\d{4}[-/]\d{1,2}[-/]\d{1,2})/);
+                            const dt = m ? m[1].replace(/\//g, '-') : getTodayDateStr();
                             for (let k = dIdx + 1; k < cols.length; k++) {
-                                const n = parseInt(cols[k].replace(/\D/g, ''), 10);
+                                const cleanedNum = cols[k].replace(/[^0-9]/g, '');
+                                if (!cleanedNum) continue;
+                                const n = parseInt(cleanedNum, 10);
                                 if (n >= 1 && n <= 49) { imp.push({ datetime: dt, num: n }); break; }
                             }
                         }
                     });
                 }
                 const norm = normalizeAndSortAnalysisRecords(imp);
-                if (!norm.length) { alert('未识别到有效开奖记录！'); return; }
+                if (!norm.length) { alert('未识别到有效开奖记录（请确认含日期与1-49特码）！'); return; }
                 const ov = confirm(`解析到 ${norm.length} 期数据。\n【确定】覆盖当前${REGION_TAG}数据；【取消】合并。`);
                 analysisRecords = ov ? norm : normalizeAndSortAnalysisRecords(norm.concat(analysisRecords));
-                localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords)); scheduleAutoSync('analysis');
-                renderAll(); showToast(`✅ 成功导入 ${norm.length} 期【${REGION_TAG}】历史`);
-            } catch { alert('解析失败！'); }
-            event.target.value = '';
+                try { localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords)); } catch (_) {}
+                try { scheduleAutoSync('analysis'); } catch (_) {}
+                renderAll();
+                showToast(`✅ 成功导入 ${norm.length} 期【${REGION_TAG}】历史`);
+            } catch (err) {
+                alert('解析失败：' + (err && err.message ? err.message : err));
+            } finally {
+                if (event && event.target) event.target.value = '';
+            }
         };
-        reader.readAsText(file);
+        reader.onerror = () => {
+            alert('读取文件失败，请重试。');
+            if (event && event.target) event.target.value = '';
+        };
+        reader.readAsText(file, 'utf-8');
     }
     function renderAll() {
         const sim = updateMartingaleConsole();
@@ -1281,6 +1340,263 @@
             trendEl.innerHTML = `<div class="trend-box">暂无开奖数据，请录入${REGION_TAG}特码或导入历史数据。</div>`;
         } else {
             const lat = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime);
+            const sMap = getSeasonBallsForDate(analysisRecords[0].datetime);
+            const lhMap = getLiuheBallsForDate(analysisRecords[0].datetime);
+            const sBalls = sMap[lat.season] || [];
+            const lhBalls = lhMap[lat.liuhe] || [];
+            const cBalls = lat.color.t === '红波' ? redBalls : (lat.color.t === '蓝波' ? blueBalls : greenBalls);
+            const wxBalls = nayinWuxingBalls[wxNameToKey[lat.wx.t]] || [];
+            const dxdsMap = {
+                '大双': waveGroups.dxds_da_shuang,
+                '小双': waveGroups.dxds_xiao_shuang,
+                '大单': waveGroups.dxds_da_dan,
+                '小单': waveGroups.dxds_xiao_dan
+            };
+            const dxdsBalls = dxdsMap[lat.dxds] || [];
+
+            const calcStreak = (getter) => {
+                let st = 0;
+                const tgt = getter(lat);
+                for (const r of analysisRecords) {
+                    if (getter(getDetailInfo(r.num, r.datetime)) === tgt) st++;
+                    else break;
+                }
+                return st;
+            };
+            const stDxds = calcStreak(x => x.dxds);
+            const stColor = calcStreak(x => x.color.t);
+            const stSeason = calcStreak(x => x.season);
+            const stWx = calcStreak(x => x.wx.t);
+            const stLh = calcStreak(x => x.liuhe);
+
+            const sampleForCold = (currentStatWindow > 0 && analysisRecords.length > currentStatWindow)
+                ? analysisRecords.slice(0, currentStatWindow)
+                : analysisRecords;
+            const countBy = (getter) => {
+                const m = {};
+                sampleForCold.forEach(r => { const k = getter(getDetailInfo(r.num, r.datetime)); m[k] = (m[k] || 0) + 1; });
+                return m;
+            };
+            const omitOf = (key, getter) => {
+                let o = analysisRecords.length;
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    if (getter(getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime)) === key) { o = i; break; }
+                }
+                return o;
+            };
+            const pickColdest = (keys, cntMap, getter) => {
+                let bestKey = keys[0], bestCnt = Infinity, bestOmit = -1;
+                keys.forEach(k => {
+                    const c = cntMap[k] || 0;
+                    const o = omitOf(k, getter);
+                    if (c < bestCnt || (c === bestCnt && o > bestOmit)) { bestCnt = c; bestOmit = o; bestKey = k; }
+                });
+                return { key: bestKey, cnt: bestCnt, omit: bestOmit };
+            };
+            const pickHottest = (keys, cntMap) => {
+                let bestKey = keys[0], bestCnt = -1;
+                keys.forEach(k => { const c = cntMap[k] || 0; if (c > bestCnt) { bestCnt = c; bestKey = k; } });
+                return { key: bestKey, cnt: bestCnt };
+            };
+
+            const dxdsCnt = countBy(x => x.dxds);
+            const coldDxds = pickColdest(['大双','小双','大单','小单'], dxdsCnt, x => x.dxds);
+            const coldDxdsBalls = dxdsMap[coldDxds.key] || [];
+
+            const colorCnt = countBy(x => x.color.t);
+            const hotColor = pickHottest(['红波','蓝波','绿波'], colorCnt);
+            const coldColor = pickColdest(['红波','蓝波','绿波'], colorCnt, x => x.color.t);
+            const hotColorBalls = hotColor.key === '红波' ? redBalls : (hotColor.key === '蓝波' ? blueBalls : greenBalls);
+            const coldColorBalls = coldColor.key === '红波' ? redBalls : (coldColor.key === '蓝波' ? blueBalls : greenBalls);
+
+            const seasonOrder = ['春','夏','秋','冬'];
+            const nextSeason = seasonOrder[(seasonOrder.indexOf(lat.season) + 1) % 4];
+            const nextSeasonBalls = sMap[nextSeason] || [];
+            const seasonCnt = countBy(x => x.season);
+            const coldSeason = pickColdest(seasonOrder, seasonCnt, x => x.season);
+            const coldSeasonBalls = sMap[coldSeason.key] || [];
+
+            const wxKeys = ['金','木','水','火','土'];
+            const wxCnt = countBy(x => x.wx.t);
+            const coldWx = pickColdest(wxKeys, wxCnt, x => x.wx.t);
+            const coldWxBalls = nayinWuxingBalls[wxNameToKey[coldWx.key]] || [];
+
+            const lhKeys = LIUHE_GROUPS.map(g => g.key);
+            const lhCnt = countBy(x => x.liuhe);
+            const coldLh = pickColdest(lhKeys, lhCnt, x => x.liuhe);
+            const coldLhBalls = lhMap[coldLh.key] || [];
+
+            const defAmt = document.getElementById('suggestedBetAmount')?.innerText || '50';
+            const mkInjectRow = (idPrefix, csv, label) =>
+                `单注金额($)<input type="number" id="${idPrefix}" value="${defAmt}" min="1" style="width:62px;display:inline-block;padding:3px 6px;margin:0 6px;text-align:center;font-weight:bold;">` +
+                `<button type="button" class="btn-inject-hot8" onclick="injectBallsWithInput('${csv}','${label}','${idPrefix}')">⚡ 一键注入记账</button>`;
+
+            trendEl.innerHTML = `<div class="trend-box">
+                <div style="margin-bottom:8px;">📌 <strong>${REGION_TAG}最新一期回顾：</strong>第 <strong style="color:#dc2626;font-size:16px;">${lat.numStr}</strong> 号（生肖 <strong>${lat.zodiac}</strong> · <span style="color:${lat.color.h};font-weight:bold;">${lat.color.t}</span> · <strong style="color:#b45309;">${lat.season}季</strong> · 五行 <strong style="color:#92400e;">${lat.wx.t}</strong> · <strong style="color:#7e22ce;">${lat.liuheLabel}</strong> · <strong>${lat.dxds}</strong>）。当前 <strong>${lat.color.t}</strong> 连开 <strong>${stColor}</strong> 期，<strong>${lat.season}季</strong> 连开 <strong>${stSeason}</strong> 期，五行 <strong>${lat.wx.t}</strong> 连开 <strong>${stWx}</strong> 期，六合 <strong>${lat.liuheLabel}</strong> 连开 <strong>${stLh}</strong> 期。</div>
+
+                <div class="shrink-row">
+                    <div style="font-weight:bold;color:#1e3a8a;margin-bottom:4px;">0️⃣ 🎲 大小单双形态推导与追连期注入（基于上期【${lat.dxds}】）：</div>
+                    <div style="margin:3px 0;">• <strong>大双</strong>（${waveGroups.dxds_da_shuang.join(',')} · 12码）：${mkInjectRow('inj_dxds_ds', waveGroups.dxds_da_shuang.join(','), '大双')}</div>
+                    <div style="margin:3px 0;">• <strong>小双</strong>（${waveGroups.dxds_xiao_shuang.join(',')} · 12码）：${mkInjectRow('inj_dxds_xs', waveGroups.dxds_xiao_shuang.join(','), '小双')}</div>
+                    <div style="margin:3px 0;">• <strong>大单</strong>（${waveGroups.dxds_da_dan.join(',')} · 13码）：${mkInjectRow('inj_dxds_dd', waveGroups.dxds_da_dan.join(','), '大单')}</div>
+                    <div style="margin:3px 0;">• <strong>小单</strong>（${waveGroups.dxds_xiao_dan.join(',')} · 12码）：${mkInjectRow('inj_dxds_xd', waveGroups.dxds_xiao_dan.join(','), '小单')}</div>
+                    <div style="margin:4px 0;">• <strong>追连期</strong>（追连${lat.dxds}·${dxdsBalls.length}码）：${mkInjectRow('inj_dxds_streak', dxdsBalls.join(','), '追连'+lat.dxds)}</div>
+                    <div style="margin:4px 0;">• <strong>最冷遗漏大小单双</strong>（【${coldDxds.key}】·已漏${coldDxds.omit}期·${coldDxdsBalls.length}码）：${renderBallChips(coldDxdsBalls)}</div>
+                </div>
+
+                <div class="shrink-row">
+                    <div style="font-weight:bold;color:#1e3a8a;margin-bottom:4px;">1️⃣ 🔴🔵🟢 红蓝绿三波推导（基于上期【${lat.color.t}】）：</div>
+                    <div style="margin:3px 0;">• <strong>追波色连波</strong>（追连【${lat.color.t}】·已连${stColor}期·${cBalls.length}码）：${renderBallChips(cBalls)}</div>
+                    <div style="margin:3px 0;">${mkInjectRow('inj_color_streak', cBalls.join(','), '追波色'+lat.color.t)}</div>
+                    <div style="margin:3px 0;">• <strong>近期热波</strong>（【${hotColor.key}】·出现${hotColor.cnt}次·${hotColorBalls.length}码）：${renderBallChips(hotColorBalls)}</div>
+                    <div style="margin:3px 0;">• <strong>最冷遗漏波色</strong>（【${coldColor.key}】·已漏${coldColor.omit}期·${coldColorBalls.length}码）：${renderBallChips(coldColorBalls)}</div>
+                </div>
+
+                <div class="shrink-row">
+                    <div style="font-weight:bold;color:#1e3a8a;margin-bottom:4px;">2️⃣ 🌸☀️🍂❄️ 四季肖推导（基于上期【${lat.season}季(${SEASON_ZODIACS[lat.season].join('')})】）：</div>
+                    <div style="margin:3px 0;">• <strong>追四季连季</strong>（${lat.season}(${SEASON_ZODIACS[lat.season].join('')})·${sBalls.length}码）：${renderBallChips(sBalls)}</div>
+                    <div style="margin:3px 0;">${mkInjectRow('inj_season_streak', sBalls.join(','), '追四季'+lat.season)}</div>
+                    <div style="margin:3px 0;">• <strong>追顺季轮动</strong>（${lat.season}季 → ${nextSeason}(${SEASON_ZODIACS[nextSeason].join('')})·${nextSeasonBalls.length}码）：${renderBallChips(nextSeasonBalls)}</div>
+                    <div style="margin:3px 0;">• <strong>最冷遗漏四季</strong>（${coldSeason.key}(${SEASON_ZODIACS[coldSeason.key].join('')})·已漏${coldSeason.omit}期·${coldSeasonBalls.length}码）：${renderBallChips(coldSeasonBalls)}</div>
+                </div>
+
+                <div class="shrink-row">
+                    <div style="font-weight:bold;color:#1e3a8a;margin-bottom:4px;">3️⃣ ☯️ 纳音五行推导（基于上期【${lat.wx.t}】）：</div>
+                    <div style="margin:3px 0;">• <strong>追五行连行</strong>（追连【${lat.wx.t}】·已连${stWx}期·${wxBalls.length}码）：${renderBallChips(wxBalls)} ${mkInjectRow('inj_wx_streak', wxBalls.join(','), '五行'+lat.wx.t)}</div>
+                    <div style="margin:3px 0;">• <strong>最冷遗漏五行</strong>（【${coldWx.key}】·已漏${coldWx.omit}期·${coldWxBalls.length}码）：${renderBallChips(coldWxBalls)}</div>
+                </div>
+
+                <div class="shrink-row">
+                    <div style="font-weight:bold;color:#1e3a8a;margin-bottom:4px;">4️⃣ 🤝 六合双肖推导（基于上期【${lat.liuheLabel}】）：</div>
+                    <div style="margin:3px 0;">• <strong>追六合连组</strong>（追连【${lat.liuheLabel}】·已连${stLh}期·${lhBalls.length}码）：${renderBallChips(lhBalls)} ${mkInjectRow('inj_lh_streak', lhBalls.join(','), lat.liuheLabel)}</div>
+                    <div style="margin:3px 0;">• <strong>最冷遗漏六合</strong>（【${LIUHE_KEY_TO_LABEL[coldLh.key]||coldLh.key}】·已漏${coldLh.omit}期·${coldLhBalls.length}码）：${renderBallChips(coldLhBalls)}</div>
+                </div>
+            </div>`;
+        } else {
+            const lat = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime);
+            const prev = analysisRecords.length > 1 ? getDetailInfo(analysisRecords[1].num, analysisRecords[1].datetime) : null;
+            const sMap = getSeasonBallsForDate(analysisRecords[0].datetime);
+            const lhMap = getLiuheBallsForDate(analysisRecords[0].datetime);
+            const sBalls = sMap[lat.season] || [];
+            const lhBalls = lhMap[lat.liuhe] || [];
+            const cBalls = lat.color.t === '红波' ? redBalls : (lat.color.t === '蓝波' ? blueBalls : greenBalls);
+            const wxBalls = nayinWuxingBalls[wxNameToKey[lat.wx.t]] || [];
+            const dxdsBalls = waveGroups[
+                lat.dxds === '大双' ? 'dxds_da_shuang' :
+                lat.dxds === '小双' ? 'dxds_xiao_shuang' :
+                lat.dxds === '大单' ? 'dxds_da_dan' : 'dxds_xiao_dan'
+            ] || [];
+
+            const calcStreak = (getter) => {
+                let st = 0;
+                const tgt = getter(lat);
+                for (const r of analysisRecords) {
+                    if (getter(getDetailInfo(r.num, r.datetime)) === tgt) st++;
+                    else break;
+                }
+                return st;
+            };
+            const stDxds = calcStreak(x => x.dxds);
+            const stColor = calcStreak(x => x.color.t);
+            const stSeason = calcStreak(x => x.season);
+            const stWx = calcStreak(x => x.wx.t);
+            const stLh = calcStreak(x => x.liuhe);
+
+            const sampleForCold = (currentStatWindow > 0 && analysisRecords.length > currentStatWindow)
+                ? analysisRecords.slice(0, currentStatWindow)
+                : analysisRecords;
+            const countBy = (getter) => {
+                const m = {};
+                sampleForCold.forEach(r => { const k = getter(getDetailInfo(r.num, r.datetime)); m[k] = (m[k] || 0) + 1; });
+                return m;
+            };
+            const coldPick = (keys, cntMap) => {
+                if (!keys.length) return '-';
+                let minV = Infinity;
+                keys.forEach(k => { const v = cntMap[k] || 0; if (v < minV) minV = v; });
+                return keys.filter(k => (cntMap[k] || 0) === minV).join('、');
+            };
+            const omitPick = (keys, getter) => {
+                const res = {};
+                keys.forEach(k => {
+                    let o = analysisRecords.length;
+                    for (let i = 0; i < analysisRecords.length; i++) {
+                        if (getter(getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime)) === k) { o = i; break; }
+                    }
+                    res[k] = o;
+                });
+                return res;
+            };
+
+            const dxdsKeys = ['大双','小双','大单','小单'];
+            const dxdsCnt = countBy(x => x.dxds);
+            const dxdsOmit = omitPick(dxdsKeys, x => x.dxds);
+            const coldestDxds = coldPick(dxdsKeys, dxdsCnt);
+
+            const colorKeys = ['红波','蓝波','绿波'];
+            const colorCnt = countBy(x => x.color.t);
+            const colorOmit = omitPick(colorKeys, x => x.color.t);
+            const coldestColor = coldPick(colorKeys, colorCnt);
+
+            const seasonKeys = ['春','夏','秋','冬'];
+            const seasonCnt = countBy(x => x.season);
+            const seasonOmit = omitPick(seasonKeys, x => x.season);
+            const coldestSeason = coldPick(seasonKeys, seasonCnt);
+
+            const wxKeys = ['金','木','水','火','土'];
+            const wxCnt = countBy(x => x.wx.t);
+            const wxOmit = omitPick(wxKeys, x => x.wx.t);
+            const coldestWx = coldPick(wxKeys, wxCnt);
+
+            const lhKeys = LIUHE_GROUPS.map(g => g.key);
+            const lhCnt = countBy(x => x.liuhe);
+            const coldestLhKeys = coldPick(lhKeys, lhCnt).split('、').filter(Boolean).map(k => LIUHE_KEY_TO_LABEL[k] || k).join('、');
+
+            const yyKey = lat.yyPair;
+            const yyZodiacs = (YINYANG_PAIR_GROUPS.find(g => g.key === yyKey) || { zodiacs: [] }).zodiacs;
+            const chongKey = lat.chongPair;
+            const chongZodiacs = (CHONG_PAIR_GROUPS.find(g => g.key === chongKey) || { zodiacs: [] }).zodiacs;
+            const qqshKey = ZODIAC_TO_QQSH[lat.zodiac] || '琴';
+            const qqshZodiacs = (QQSH_GROUPS.find(g => g.key === qqshKey) || { zodiacs: [] }).zodiacs;
+
+            const interSeasonColor = sBalls.filter(b => cBalls.includes(b));
+            const interSeasonWx = sBalls.filter(b => wxBalls.includes(b));
+            const interLhColor = lhBalls.filter(b => cBalls.includes(b));
+            const interDxdsColor = dxdsBalls.filter(b => cBalls.includes(b));
+
+            const sim = computeSimulationSeries();
+            const simHint = sim.isPaused
+                ? `🧊 当前处于熔断冷静期（已跳过 ${sim.pausedPeriodsDone}/${sim.pauseSkip} 期），建议先观望`
+                : `当前阶梯第 ${sim.currentStep + 1} 步（${sim.nextMult}倍），建议单码 <strong>${sim.suggestedBet}</strong> 元`;
+
+            trendEl.innerHTML = `<div class="trend-box">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                    <div>📌 <strong>${REGION_TAG}最新一期（${analysisRecords[0].datetime}）：</strong><strong style="color:#dc2626;font-size:16px;">${lat.numStr}</strong>（${lat.zodiac} · ${lat.color.t} · ${lat.season}季 · <span class="tag ${lat.wx.c}">${lat.wx.t}</span> · ${renderLiuheBadge(lat.liuhe, lat.liuheLabel)} · <strong>${lat.dxds}</strong>）</div>
+                    <span style="font-size:12px;color:#475569;">${prev ? `上期：${prev.numStr}（${prev.dxds}·${prev.color.t}）` : '仅1期样本'}</span>
+                </div>
+                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px 10px;font-size:12.5px;color:#1e293b;margin-bottom:8px;">
+                    • <strong>连开态势：</strong>大小单双连${stDxds}期 · 波色连${stColor}期 · 四季连${stSeason}期 · 五行连${stWx}期 · 六合连${stLh}期<br>
+                    • <strong>冷门/遗漏参考：</strong>最冷大小单双 <strong>${coldestDxds}</strong>（漏${dxdsOmit[coldestDxds.split('、')[0]] ?? 0}）｜最冷波色 <strong>${coldestColor}</strong>（漏${colorOmit[coldestColor.split('、')[0]] ?? 0}）｜最冷四季 <strong>${coldestSeason}</strong>（漏${seasonOmit[coldestSeason.split('、')[0]] ?? 0}）｜最冷五行 <strong>${coldestWx}</strong>（漏${wxOmit[coldestWx.split('、')[0]] ?? 0}）｜最冷六合 <strong>${coldestLhKeys || '-'}</strong><br>
+                    • <strong>资金风控建议：</strong>${simHint}
+                </div>
+                <div class="shrink-row">• <strong>追大小单双【${lat.dxds}】（连${stDxds}期·漏${dxdsOmit[lat.dxds]??0}）：</strong>${renderBallChips(dxdsBalls)} <button type="button" class="btn-inject-hot8" onclick="injectBalls('${dxdsBalls.join(',')}','${lat.dxds}')">⚡ 注入记账</button></div>
+                <div class="shrink-row">• <strong>追波色【${lat.color.t}】（连${stColor}期·漏${colorOmit[lat.color.t]??0}）：</strong>${renderBallChips(cBalls)} <button type="button" class="btn-inject-hot8" onclick="injectBalls('${cBalls.join(',')}','${lat.color.t}')">⚡ 注入记账</button></div>
+                <div class="shrink-row">• <strong>追四季【${lat.season}季】（连${stSeason}期·漏${seasonOmit[lat.season]??0}）：</strong>${renderBallChips(sBalls)} <button type="button" class="btn-inject-hot8" onclick="injectBalls('${sBalls.join(',')}','${lat.season}季')">⚡ 注入记账</button></div>
+                <div class="shrink-row">• <strong>追五行【${lat.wx.t}】（连${stWx}期·漏${wxOmit[lat.wx.t]??0}）：</strong>${renderBallChips(wxBalls)} <button type="button" class="btn-inject-hot8" onclick="injectBalls('${wxBalls.join(',')}','五行${lat.wx.t}')">⚡ 注入记账</button></div>
+                <div class="shrink-row">• <strong>追六合【${lat.liuheLabel}】（连${stLh}期·漏${lhOmit[lat.liuhe]??0}）：</strong>${renderBallChips(lhBalls)} <button type="button" class="btn-inject-hot8" onclick="injectBalls('${lhBalls.join(',')}','${lat.liuheLabel}')">⚡ 注入记账</button></div>
+                <div class="shrink-row" style="background:#f8fafc;">
+                    • <strong>交集缩水参考：</strong>
+                    ${interDxdsColor.length ? `【${lat.dxds}∩${lat.color.t}】${renderBallChips(interDxdsColor)} <button type="button" class="mini-chip-btn" onclick="injectBalls('${interDxdsColor.join(',')}','${lat.dxds}∩${lat.color.t}')">注入</button>` : ''}
+                    ${interSeasonColor.length ? `｜【${lat.season}季∩${lat.color.t}】${renderBallChips(interSeasonColor)} <button type="button" class="mini-chip-btn" onclick="injectBalls('${interSeasonColor.join(',')}','${lat.season}季∩${lat.color.t}')">注入</button>` : ''}
+                    ${interSeasonWx.length ? `｜【${lat.season}季∩${lat.wx.t}】${renderBallChips(interSeasonWx)}` : ''}
+                    ${interLhColor.length ? `｜【${lat.liuheLabel}∩${lat.color.t}】${renderBallChips(interLhColor)}` : ''}
+                </div>
+                <div class="shrink-row" style="background:#fffdf7;font-size:12.5px;color:#334155;">
+                    • <strong>关联双肖/琴棋书画：</strong>阴阳双肖 <strong>${yyKey}</strong>（${yyZodiacs.join('·')}）｜六冲双肖 <strong>${chongKey}</strong>（${chongZodiacs.join('·')}）｜琴棋书画 <strong>${qqshKey}肖</strong>（${qqshZodiacs.join('·')}）
+                </div>
+            </div>`;
+        } else {
+            const lat = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime);
             const sBalls = getSeasonBallsForDate(analysisRecords[0].datetime)[lat.season] || [];
             const lhBalls = getLiuheBallsForDate(analysisRecords[0].datetime)[lat.liuhe] || [];
             const cBalls = lat.color.t === '红波' ? redBalls : (lat.color.t === '蓝波' ? blueBalls : greenBalls);
@@ -1302,6 +1618,17 @@
         }).join('');
     }
 
+    function injectBallsWithInput(csv, name, inputId) {
+        const inp = document.getElementById(inputId);
+        const amt = parseFloat(inp ? inp.value : (document.getElementById('suggestedBetAmount')?.innerText || '50'));
+        if (isNaN(amt) || amt <= 0) { alert('请输入大于 0 的单注金额！'); return; }
+        const map = parseBetsToMap(document.getElementById('betsDetail').value);
+        csv.split(',').filter(Boolean).forEach(n => { const k = String(n).padStart(2,'0'); map.set(k, (map.get(k)||0)+amt); });
+        document.getElementById('betsDetail').value = formatBetsMap(map);
+        switchTab('accounting', document.querySelectorAll('.tab-btn')[1]);
+        updatePreview();
+        showToast(`⚡ 已按 $${amt}/码 注入【${name}】`);
+    }
     function injectBalls(csv, name) {
         const amt = parseFloat(prompt(`请输入【${name}】单码金额 ($)：`, document.getElementById('suggestedBetAmount').innerText || '50'));
         if (isNaN(amt) || amt <= 0) return;
@@ -1792,6 +2119,10 @@
         renderSnapshotsUI();
         updatePreview();
         updateAutoSyncButtons();
+        const bHK = document.getElementById('btnSwitchHK');
+        const bMO = document.getElementById('btnSwitchMO');
+        if (bHK) bHK.addEventListener('click', () => switchRegion('香港'));
+        if (bMO) bMO.addEventListener('click', () => switchRegion('澳门'));
         silentPullOnLoad();
     };
 </script>
