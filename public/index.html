@@ -510,6 +510,8 @@
                     <button type="button" id="btnCloudPullAnalysis" class="btn-action btn-import-orange" onclick="cloudPullAnalysis()">☁️ 从云端恢复历史</button>
                     <button type="button" id="btnExportAnalysis" class="btn-action btn-export-blue" onclick="exportAnalysisCSV()">📥 导出香港历史 (CSV)</button>
                     <button type="button" class="btn-danger" onclick="clearAllAnalysis()">清空开奖纪录</button>
+                    <button type="button" class="btn-action btn-auto-sync-toggle" onclick="toggleAutoSync()">🔄 自动同步：开</button>
+                    <span class="auto-sync-status" style="font-size:11px;font-weight:bold;color:#475569;align-self:center;">自动同步：就绪</span>
                 </div>
             </div>
 
@@ -689,6 +691,8 @@
                     <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importBackupJSON(event)">
                     <button type="button" id="btnExportExcel" class="btn-action" onclick="exportToExcel()">📊 导出香港表格</button>
                     <button type="button" class="btn-danger" onclick="clearAllData()">清空</button>
+                    <button type="button" class="btn-action btn-auto-sync-toggle" onclick="toggleAutoSync()">🔄 自动同步：开</button>
+                    <span class="auto-sync-status" style="font-size:11px;font-weight:bold;color:#475569;align-self:center;">自动同步：就绪</span>
                 </div>
             </div>
             <div style="overflow-x:auto;">
@@ -1078,7 +1082,7 @@
             dd: sim.maxDrawdown, rate: sim.betCount ? ((sim.hitCount/sim.betCount)*100).toFixed(1)+'%' : '0%', maxMiss: sim.maxMissCount
         });
         if (simSnapshots.length > 6) simSnapshots = simSnapshots.slice(0, 6);
-        localStorage.setItem(getKeys().snapKey, JSON.stringify(simSnapshots));
+        localStorage.setItem(getKeys().snapKey, JSON.stringify(simSnapshots)); scheduleAutoSync('snapshot');
         renderSnapshotsUI();
         showToast(`📌 已保存【${REGION_TAG}】参数快照`);
     }
@@ -1097,7 +1101,7 @@
         box.style.display = 'block';
         box.innerHTML = `【${REGION_TAG}】特码 <span style="color:${info.color.h};font-size:20px;">${info.numStr}</span> | ${info.dxds} | 生肖：${info.zodiac} | ${info.color.t} · ${info.season}季 · <span class="tag ${info.wx.c}">${info.wx.t}</span> · ${renderLiuheBadge(info.liuhe, info.liuheLabel)}`;
         analysisRecords = normalizeAndSortAnalysisRecords([{ datetime: dt, num }].concat(analysisRecords));
-        localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords));
+        localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords)); scheduleAutoSync('analysis');
         document.getElementById('numIn').value = '';
         renderAll();
         showToast(`✅ 已录入 ${REGION_TAG} ${dt} 特码 ${info.numStr}`);
@@ -1105,7 +1109,7 @@
     function deleteAnalysisRec(idx) {
         if (confirm(`确定删除这条${REGION_TAG}开奖记录吗？`)) {
             analysisRecords.splice(idx, 1);
-            localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords));
+            localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords)); scheduleAutoSync('analysis');
             renderAll();
         }
     }
@@ -1153,7 +1157,7 @@
                 if (!norm.length) { alert('未识别到有效开奖记录！'); return; }
                 const ov = confirm(`解析到 ${norm.length} 期数据。\n【确定】覆盖当前${REGION_TAG}数据；【取消】合并。`);
                 analysisRecords = ov ? norm : normalizeAndSortAnalysisRecords(norm.concat(analysisRecords));
-                localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords));
+                localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords)); scheduleAutoSync('analysis');
                 renderAll(); showToast(`✅ 成功导入 ${norm.length} 期【${REGION_TAG}】历史`);
             } catch { alert('解析失败！'); }
             event.target.value = '';
@@ -1357,7 +1361,7 @@
         if (!isPend) bets.forEach(([n,a]) => { if (n === wbStr) winAmt += a; });
         const payout = isPend ? 0 : winAmt * 47;
         historyRecords.unshift({ id: Date.now(), date: dt, betsText: betsStr, winBall: wbStr, status: isPend?'pending':'settled', cost, payout, net: isPend?-cost:payout-cost });
-        localStorage.setItem(getKeys().historyKey, JSON.stringify(historyRecords));
+        localStorage.setItem(getKeys().historyKey, JSON.stringify(historyRecords)); scheduleAutoSync('history');
         renderTable(); clearBetsDetail(); document.getElementById('winBall').value = ''; updateBallDisplay(); updatePreview();
         showToast(`✅ 【${REGION_TAG}】记录已保存`);
     }
@@ -1368,19 +1372,19 @@
         const wb = String(n).padStart(2,'0');
         let winAmt = 0; parseBetsToMap(rec.betsText).forEach((a, k) => { if (k === wb) winAmt += a; });
         rec.winBall = wb; rec.status = 'settled'; rec.payout = winAmt * 47; rec.net = rec.payout - rec.cost;
-        localStorage.setItem(getKeys().historyKey, JSON.stringify(historyRecords));
+        localStorage.setItem(getKeys().historyKey, JSON.stringify(historyRecords)); scheduleAutoSync('history');
         renderTable(); showToast(`✅ 已结算特码 ${wb}`);
     }
     function deleteRecord(id) {
         if (confirm(`确定删除这条${REGION_TAG}投注记录吗？`)) {
             historyRecords = historyRecords.filter(r => r.id !== id);
-            localStorage.setItem(getKeys().historyKey, JSON.stringify(historyRecords));
+            localStorage.setItem(getKeys().historyKey, JSON.stringify(historyRecords)); scheduleAutoSync('history');
             renderTable();
         }
     }
     function clearAllData() {
         if (confirm(`确定清空所有【${REGION_TAG}】投注流水吗？`)) {
-            historyRecords = []; localStorage.removeItem(getKeys().historyKey); renderTable();
+            historyRecords = []; localStorage.removeItem(getKeys().historyKey); scheduleAutoSync('clear_history'); renderTable();
         }
     }
     function exportBackupJSON() {
@@ -1396,8 +1400,8 @@
         r.onload = ev => {
             try {
                 const p = JSON.parse(ev.target.result);
-                if (Array.isArray(p.historyRecords)) { historyRecords = p.historyRecords; localStorage.setItem(getKeys().historyKey, JSON.stringify(historyRecords)); }
-                if (Array.isArray(p.analysisRecords)) { analysisRecords = normalizeAndSortAnalysisRecords(p.analysisRecords); localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords)); }
+                if (Array.isArray(p.historyRecords)) { historyRecords = p.historyRecords; localStorage.setItem(getKeys().historyKey, JSON.stringify(historyRecords)); scheduleAutoSync('history'); }
+                if (Array.isArray(p.analysisRecords)) { analysisRecords = normalizeAndSortAnalysisRecords(p.analysisRecords); localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords)); scheduleAutoSync('analysis'); }
                 renderAll(); renderTable(); showToast(`✅ 【${REGION_TAG}】备份已恢复`);
             } catch { alert('备份格式错误'); }
             e.target.value = '';
@@ -1463,7 +1467,7 @@
                 alert("上传失败：" + (out.error || res.status));
                 return;
             }
-            showToast(`☁️ 已同步【${REGION_TAG}】备份 (${out.updatedAt})`);
+            _lastSyncedDigest[region] = JSON.stringify(buildSyncPayloadForCurrentRegion()); setAutoSyncStatusText("自动同步：已同步", "#15803d"); showToast(`☁️ 已同步【${REGION_TAG}】备份 (${out.updatedAt})`);
         } catch (err) {
             alert("上传失败：" + (err && err.message ? err.message : err));
         }
@@ -1506,7 +1510,7 @@
             if (typeof renderTable === "function") renderTable();
             if (typeof renderSnapshotsUI === "function") renderSnapshotsUI();
             if (typeof updatePreview === "function") updatePreview();
-            showToast(`☁️ 已从云端恢复【${REGION_TAG}】数据`);
+            _lastSyncedDigest[region] = JSON.stringify(buildSyncPayloadForCurrentRegion()); setAutoSyncStatusText("自动同步：已恢复", "#15803d"); showToast(`☁️ 已从云端恢复【${REGION_TAG}】数据`);
         } catch (err) {
             alert("拉取失败：" + (err && err.message ? err.message : err));
         }
@@ -1592,6 +1596,146 @@
         }
     }
 
+
+    let autoSyncEnabled = localStorage.getItem("m6_auto_sync_enabled") !== "0";
+    let _autoSyncTimer = null;
+    let _autoSyncInFlight = false;
+    let _lastSyncedDigest = { hk: "", mo: "" };
+
+    function setAutoSyncStatusText(text, color) {
+        const els = document.querySelectorAll(".auto-sync-status");
+        els.forEach(el => {
+            el.innerText = text;
+            if (color) el.style.color = color;
+        });
+    }
+
+    function toggleAutoSync() {
+        autoSyncEnabled = !autoSyncEnabled;
+        localStorage.setItem("m6_auto_sync_enabled", autoSyncEnabled ? "1" : "0");
+        updateAutoSyncButtons();
+        showToast(autoSyncEnabled ? "🔄 已开启自动云端同步（防抖2.5秒）" : "⏸️ 已暂停自动云端同步");
+        if (autoSyncEnabled) scheduleAutoSync("toggle");
+    }
+
+    function updateAutoSyncButtons() {
+        document.querySelectorAll(".btn-auto-sync-toggle").forEach(btn => {
+            btn.innerText = autoSyncEnabled ? "🔄 自动同步：开" : "⏸️ 自动同步：关";
+            btn.style.backgroundColor = autoSyncEnabled ? "#0f766e" : "#64748b";
+            btn.style.borderColor = autoSyncEnabled ? "#0f766e" : "#64748b";
+            btn.style.color = "#ffffff";
+        });
+    }
+
+    function buildSyncPayloadForCurrentRegion() {
+        return {
+            historyRecords: typeof historyRecords !== "undefined" ? historyRecords : [],
+            analysisRecords: typeof analysisRecords !== "undefined" ? analysisRecords : [],
+            simSnapshots: typeof simSnapshots !== "undefined" ? simSnapshots : [],
+        };
+    }
+
+    function scheduleAutoSync(reason) {
+        if (!autoSyncEnabled) return;
+        const token = sessionStorage.getItem("m6_sync_token") || "";
+        if (!token) {
+            setAutoSyncStatusText("自动同步：待输入口令", "#b45309");
+            return;
+        }
+        clearTimeout(_autoSyncTimer);
+        setAutoSyncStatusText("自动同步：排队中...", "#0284c7");
+        _autoSyncTimer = setTimeout(() => {
+            runAutoSyncNow(reason || "change");
+        }, 2500);
+    }
+
+    async function runAutoSyncNow(reason) {
+        if (!autoSyncEnabled || _autoSyncInFlight) return;
+        const token = sessionStorage.getItem("m6_sync_token") || "";
+        if (!token) return;
+        const region = getRegionParam();
+        const payload = buildSyncPayloadForCurrentRegion();
+        const digest = JSON.stringify(payload);
+        if (digest === _lastSyncedDigest[region]) {
+            setAutoSyncStatusText("自动同步：已最新", "#15803d");
+            return;
+        }
+        _autoSyncInFlight = true;
+        setAutoSyncStatusText("自动同步：上传中...", "#0284c7");
+        try {
+            const res = await fetch(`/api/sync?region=${region}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Sync-Token": token,
+                },
+                body: digest,
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.ok) {
+                if (res.status === 401) {
+                    sessionStorage.removeItem("m6_sync_token");
+                    setAutoSyncStatusText("自动同步：口令失效", "#dc2626");
+                } else {
+                    setAutoSyncStatusText("自动同步：失败", "#dc2626");
+                }
+                return;
+            }
+            _lastSyncedDigest[region] = digest;
+            const hhmm = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            setAutoSyncStatusText(`自动同步：已同步 ${hhmm}`, "#15803d");
+        } catch (_) {
+            setAutoSyncStatusText("自动同步：网络重试待命", "#b45309");
+        } finally {
+            _autoSyncInFlight = false;
+        }
+    }
+
+    async function silentPullOnLoad() {
+        if (!autoSyncEnabled) return;
+        const token = sessionStorage.getItem("m6_sync_token") || "";
+        if (!token) {
+            setAutoSyncStatusText("自动同步：首次上传后自动记口令", "#475569");
+            return;
+        }
+        const region = getRegionParam();
+        try {
+            const res = await fetch(`/api/sync?region=${region}`, {
+                headers: { "X-Sync-Token": token },
+            });
+            if (!res.ok) return;
+            const out = await res.json().catch(() => ({}));
+            if (!out || !out.ok || !out.data) return;
+            const k = typeof getKeys === "function" ? getKeys() : null;
+            let changed = false;
+            if (Array.isArray(out.data.historyRecords) && out.data.historyRecords.length) {
+                historyRecords = out.data.historyRecords;
+                if (k && k.historyKey) localStorage.setItem(k.historyKey, JSON.stringify(historyRecords));
+                changed = true;
+            }
+            if (Array.isArray(out.data.analysisRecords) && out.data.analysisRecords.length) {
+                analysisRecords = typeof normalizeAndSortAnalysisRecords === "function"
+                    ? normalizeAndSortAnalysisRecords(out.data.analysisRecords)
+                    : out.data.analysisRecords;
+                if (k && k.analysisKey) localStorage.setItem(k.analysisKey, JSON.stringify(analysisRecords));
+                changed = true;
+            }
+            if (Array.isArray(out.data.simSnapshots) && out.data.simSnapshots.length) {
+                simSnapshots = out.data.simSnapshots;
+                if (k && k.snapKey) localStorage.setItem(k.snapKey, JSON.stringify(simSnapshots));
+                changed = true;
+            }
+            if (changed) {
+                _lastSyncedDigest[region] = JSON.stringify(buildSyncPayloadForCurrentRegion());
+                if (typeof renderAll === "function") renderAll();
+                if (typeof renderTable === "function") renderTable();
+                if (typeof renderSnapshotsUI === "function") renderSnapshotsUI();
+                if (typeof updatePreview === "function") updatePreview();
+                setAutoSyncStatusText("自动同步：启动已拉取最新", "#15803d");
+            }
+        } catch (_) {}
+    }
+
     window.onload = function() {
         const today = getTodayDateStr();
         document.getElementById('recDate').value = today;
@@ -1603,6 +1747,8 @@
         renderTable();
         renderSnapshotsUI();
         updatePreview();
+        updateAutoSyncButtons();
+        silentPullOnLoad();
     };
 </script>
 </body>
