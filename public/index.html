@@ -332,6 +332,53 @@
         .bets-detail-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
         .btn-copy-bets { background-color: #2563eb !important; border: 1px solid #1d4ed8 !important; color: #fff !important; padding: 4px 10px; font-size: 12px; border-radius: 5px; }
         .btn-clear-bets { background-color: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #475569 !important; padding: 4px 9px; font-size: 12px; border-radius: 5px; }
+        .auto-inject-summary-box {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: #ffffff;
+            border: 1px dashed #64748b;
+            border-radius: 7px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .auto-inject-summary-text {
+            flex: 1 1 360px;
+            min-height: 64px;
+            padding: 7px 9px;
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #0f172a;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            resize: vertical;
+            box-sizing: border-box;
+            word-break: break-word;
+        }
+        .auto-inject-summary-text:focus {
+            outline: none;
+            border-color: #0f766e;
+            background: #ffffff;
+        }
+        .auto-inject-summary-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .btn-auto-inject {
+            background-color: #0f766e !important;
+            border: 1px solid #0f766e !important;
+            color: #ffffff !important;
+            padding: 5px 11px;
+            font-size: 12px;
+            border-radius: 5px;
+        }
+        .btn-auto-inject:hover { background-color: #115e59 !important; }
         @media (max-width: 640px) {
             body { padding: 6px; }
             .region-banner { flex-direction: column; align-items: flex-start; }
@@ -743,6 +790,13 @@
                     <div class="item-row opt-big-small"><label class="checkbox-label"><input type="checkbox" value="b_da" class="wave-chk" onchange="runCalculation()">大数包</label><input type="number" placeholder="金额" class="amt-input" id="amt_b_da" oninput="runCalculation()"></div>
                     <div class="item-row opt-big-small"><label class="checkbox-label"><input type="checkbox" value="b_xiao" class="wave-chk" onchange="runCalculation()">小数包</label><input type="number" placeholder="金额" class="amt-input" id="amt_b_xiao" oninput="runCalculation()"></div>
                 </div>
+                <div id="autoInjectSummaryBox" class="auto-inject-summary-box">
+                    <textarea id="autoInjectSummaryText" class="auto-inject-summary-text" placeholder="可在此直接输入或修改，如：&#10;04 05 06 11 12 16 17 18 21 23 24 28 42 48各50&#10;01 02 03 07 08 13 14 15 22 26 44 46各25"></textarea>
+                    <div class="auto-inject-summary-actions">
+                        <button type="button" id="btnAutoInjectToLedger" class="btn-auto-inject" onclick="autoInjectSummaryToLedger()">⚡ 自动生成注入记账</button>
+                        <button type="button" class="btn-copy-bets" onclick="copyAutoInjectSummary(this)">📋 复制汇总</button>
+                    </div>
+                </div>
             </div>
 
             <div class="form-group">
@@ -918,6 +972,7 @@
         renderAll();
         renderTable();
         renderSnapshotsUI();
+        const s = document.getElementById('autoInjectSummaryText'); if (s) s.value = '';
         updatePreview();
         showToast(`已切换至 ${REGION_CONFIG[REGION_TAG].flag} ${REGION_TAG}盘独立空间`);
     }
@@ -1844,12 +1899,85 @@
         return m;
     }
     function formatBetsMap(map) { return Array.from(map.entries()).filter(([,a])=>a>0).sort((a,b)=>+a[0]-+b[0]).map(([n,a])=>`${n}=${a}`).join(', '); }
-    function handleManualBetsInput() { activeGroupBallMaps = {}; updatePreview(); }
+    function handleManualBetsInput() { activeGroupBallMaps = {}; updateAutoInjectSummaryUI(parseBetsToMap(document.getElementById('betsDetail')?.value || '')); updatePreview(); }
+    function buildGroupedSummaryLinesFromMap(map) {
+        if (!map || !map.size) return [];
+        const byAmt = new Map();
+        Array.from(map.entries())
+            .filter(([, a]) => a > 0)
+            .sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10))
+            .forEach(([num, amt]) => {
+                const key = Number(amt);
+                if (!byAmt.has(key)) byAmt.set(key, []);
+                byAmt.get(key).push(String(num).padStart(2, '0'));
+            });
+        return Array.from(byAmt.entries()).map(([amt, nums]) => `${nums.join(' ')}各${amt}`);
+    }
+    function parseGroupedSummaryTextToMap(rawText) {
+        const m = new Map();
+        const text = String(rawText || '').trim();
+        if (!text) return m;
+        const lines = text.split(/\r?\n/);
+        lines.forEach(line => {
+            const trimmed = line.trim();
+            if (!trimmed) return;
+            const match = trimmed.match(/^(.+?)(?:各|每码|每号|x|X|\*)\s*(\d+(?:\.\d+)?)\s*$/);
+            if (match) {
+                const amt = parseFloat(match[2]);
+                if (amt > 0) {
+                    const nums = match[1].match(/\b\d{1,2}\b/g) || [];
+                    nums.forEach(rawN => {
+                        const n = parseInt(rawN, 10);
+                        if (n >= 1 && n <= 49) {
+                            const k = String(n).padStart(2, '0');
+                            m.set(k, (m.get(k) || 0) + amt);
+                        }
+                    });
+                }
+            } else {
+                const fallback = parseBetsToMap(trimmed);
+                fallback.forEach((a, k) => m.set(k, (m.get(k) || 0) + a));
+            }
+        });
+        return m;
+    }
+    function updateAutoInjectSummaryUI(map) {
+        const box = document.getElementById('autoInjectSummaryText');
+        if (!box) return;
+        const m = map || parseBetsToMap(document.getElementById('betsDetail')?.value || '');
+        const lines = buildGroupedSummaryLinesFromMap(m);
+        if (lines.length) {
+            box.value = lines.join('\n');
+        }
+    }
+    function copyAutoInjectSummary(btn) {
+        const box = document.getElementById('autoInjectSummaryText');
+        const txt = box ? box.value.trim() : '';
+        if (!txt) return;
+        navigator.clipboard?.writeText(txt);
+        if (btn) { const orig = btn.innerText; btn.innerText = '✅ 已复制'; setTimeout(() => btn.innerText = orig, 1200); }
+    }
+    function autoInjectSummaryToLedger() {
+        const box = document.getElementById('autoInjectSummaryText');
+        const rawText = box ? box.value.trim() : '';
+        let map = parseGroupedSummaryTextToMap(rawText);
+        if (!map.size) {
+            map = parseBetsToMap(document.getElementById('betsDetail')?.value || '');
+        }
+        if (!map.size) { alert('请在输入框填写如“04 05 06各50”或勾选玩法并填写金额！'); return; }
+        const el = document.getElementById('betsDetail');
+        el.value = formatBetsMap(map);
+        updatePreview();
+        const detailArea = document.getElementById('betsDetail');
+        if (detailArea) detailArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast(`⚡ 已生成并注入【${REGION_TAG}】记账明细（${map.size}码）`);
+    }
     function clearBetsDetail() {
         document.querySelectorAll('.wave-chk').forEach(c => c.checked = false);
         document.querySelectorAll('.amt-input').forEach(i => i.value = '');
         activeGroupBallMaps = {};
         const b = document.getElementById('betsDetail'); if (b) b.value = '';
+        const s = document.getElementById('autoInjectSummaryText'); if (s) s.value = '';
         updatePreview();
     }
     function copyBetsDetail(btn) {
@@ -1877,7 +2005,7 @@
                 if (Math.abs(d) > 1e-6) { const v = (cur.get(n)||0)+d; if (v > 0) cur.set(n, v); else cur.delete(n); }
             });
         });
-        activeGroupBallMaps = nextGroups; el.value = formatBetsMap(cur); updatePreview();
+        activeGroupBallMaps = nextGroups; el.value = formatBetsMap(cur); updateAutoInjectSummaryUI(cur); updatePreview();
     }
     function updateBallDisplay() {
         const n = parseInt(document.getElementById('winBall').value, 10);
