@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>港澳六合彩 M6 v7.1 - 双盘完整规律版（云端两步备份）</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #e4eae6;
+            margin: 0;
+            padding: 15px;
+            color: #2c3531;
+            text-align: center;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            text-align: left;
+        }
+        .region-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #0f4c81;
+            color: #ffffff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: background 0.25s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+        }
+        .region-banner.theme-mo { background: #1b5e20; }
+        .region-banner.theme-hk { background: #0f4c81; }
+        .region-switcher {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.16);
+            padding: 4px;
+            border-radius: 999px;
+        }
+        .region-btn {
+            border: none;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: bold;
+            cursor: pointer;
+            background: transparent;
+            color: #e2e8f0;
+            transition: all 0.2s ease;
+        }
+        .region-btn:hover { background: rgba(255,255,255,0.2); color: #ffffff; }
+        .region-btn.active-hk { background: #bae6fd; color: #0c4a6e; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+        .region-btn.active-mo { background: #fef08a; color: #14532d; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+        .region-badge { background: #bae6fd; color: #0c4a6e; padding: 2px 10px; border-radius: 12px; font-size: 12px; }
+        .region-banner.theme-mo .region-badge { background: #fef08a; color: #14532d; }
+        .tab-nav { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .tab-btn {
+            padding: 10px 22px; font-size: 15px; font-weight: bold;
+            background: #c8d3ce; color: #4a5550; border: 1px solid #b8c7be;
+            border-radius: 6px; cursor: pointer; transition: 0.2s;
+        }
+        .tab-btn.active { background: #2e6f56; color: white; border-color: #2e6f56; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .card {
+            background-color: #f4f7f5;
+            border: 1px solid #cfd9d2;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(44, 53, 49, 0.06);
+            margin-bottom: 15px;
+        }
+        h3 {
+            margin-top: 0;
+            border-bottom: 2px solid #dfe6e1;
+            padding-bottom: 6px;
+            font-size: 16px;
+            color: #1b5e20;
+            text-align: center;
+        }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 13px; }
+        input[type="text"], input[type="number"], input[type="date"], select {
+            width: 100%; padding: 8px; background-color: #ffffff; border: 1px solid #b8c7be;
+            color: #1f2924; border-radius: 6px; box-sizing: border-box; font-size: 14px;
+        }
+        .date-stepper-group { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+        .day-step-btn {
+            width: 32px; height: 36px; padding: 0; font-size: 17px; line-height: 1;
+            background-color: #dce7e0; color: #1f2924; border: 1px solid #b8c7be;
+            border-radius: 6px; font-weight: bold; cursor: pointer; flex-shrink: 0;
+        }
+        .day-step-btn:hover { background-color: #2e6f56; color: #ffffff; border-color: #2e6f56; }
+        .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; padding: 4px 0; }
+        .dxds-four-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 4px 0; }
+        .item-row {
+            display: flex; align-items: center; justify-content: space-between;
+            background: #f8f9fa; padding: 4px 8px; border-radius: 6px; border: 1px solid #e9ecef;
+        }
+        .checkbox-label { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; cursor: pointer; user-select: none; flex-shrink: 0; }
+        .checkbox-label input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
+        .amt-input { width: 65px !important; padding: 3px 5px !important; font-size: 12px !important; text-align: center; border: 1px solid #ccd0d5; border-radius: 4px; margin-left: 5px; }
+        button { background-color: #2e6f56; border: 1px solid #2e6f56; color: white; cursor: pointer; border-radius: 6px; font-weight: bold; }
+        button:hover { background-color: #245844; }
+        .btn { width: 100%; padding: 10px; font-size: 15px; margin-top: 5px; }
+        .btn-action { width: auto; padding: 6px 12px; font-size: 12px; }
+        .btn-import-orange { background-color: #f39c12 !important; border-color: #e67e22 !important; color: #ffffff !important; }
+        .btn-export-blue { background-color: #0088cc !important; border-color: #0077b3 !important; color: #ffffff !important; }
+        .btn-import { background-color: #3b7a9e !important; border-color: #3b7a9e !important; }
+        .btn-danger { background-color: #d9433b !important; border-color: #d9433b !important; width: auto; padding: 4px 8px; font-size: 12px; }
+        .window-bar { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+        .win-btn { padding: 5px 12px; font-size: 12px; background: #dfe6e1; color: #2c3531; border: 1px solid #b8c7be; border-radius: 15px; }
+        .win-btn.active { background: #2e6f56; color: #fff; border-color: #2e6f56; }
+        .table-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+        .summary-box { display: flex; justify-content: space-between; background: #eaf0ec; padding: 12px; border-radius: 8px; margin-top: 5px; }
+        .stat { text-align: center; flex: 1; }
+        .stat-val { font-size: 18px; font-weight: bold; margin-top: 4px; }
+        .green { color: #28a745; font-weight: bold; }
+        .red { color: #dc3545; font-weight: bold; }
+        .title-with-ball { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+        .ball-display-container { display: inline-flex; align-items: center; min-height: 34px; gap: 4px; }
+        .m6-ball {
+            display: inline-flex; justify-content: center; align-items: center;
+            width: 30px; height: 30px; border-radius: 50%; color: white; font-weight: bold; font-size: 14px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.18); text-shadow: 0 1px 1px rgba(0,0,0,0.3);
+        }
+        .m6-ball-sm { width: 24px; height: 24px; font-size: 12px; }
+        .ball-red { background: radial-gradient(circle at 30% 30%, #ff5b52, #d61b10); }
+        .ball-green { background: radial-gradient(circle at 30% 30%, #52d66b, #139c2a); }
+        .ball-blue { background: radial-gradient(circle at 30% 30%, #5296ff, #105cd6); }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; background: white; }
+        th, td { border: 1px solid #dfe6e1; padding: 8px; text-align: center; vertical-align: middle; }
+        th { background: #eaf0ec; white-space: nowrap; color: #2e6f56; }
+        .bets-cell { max-width: 240px; text-align: left; }
+        .bets-collapsed {
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden; word-break: break-all; font-size: 12px; color: #2c3531; line-height: 1.45;
+        }
+        .bets-expanded-box {
+            display: none; word-break: break-all; font-size: 12px; color: #2c3531; line-height: 1.5;
+            max-height: 180px; overflow-y: auto; background: #f8fafc; padding: 6px; border-radius: 6px;
+            border: 1px solid #e2e8f0; margin-top: 4px;
+        }
+        .bets-cell.is-open .bets-collapsed { display: none; }
+        .bets-cell.is-open .bets-expanded-box { display: block; }
+        .bets-toggle-btn {
+            display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;
+            padding: 2px 8px; font-size: 11px; border-radius: 999px;
+            background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; cursor: pointer;
+        }
+        .bets-toggle-btn:hover { background: #cbd5e1; }
+
+        .opt-red { background-color: #fae6e6 !important; border: 1px solid #e2b4b4 !important; }
+        .opt-green { background-color: #e6f4ec !important; border: 1px solid #b4d8c3 !important; }
+        .opt-blue { background-color: #e6effa !important; border: 1px solid #b4cce8 !important; }
+        .opt-odd-even { background-color: #f4efe6 !important; border: 1px solid #dcd0b8 !important; }
+        .opt-big-small { background-color: #ece8f6 !important; border: 1px solid #c9c0e2 !important; }
+        .opt-wx-jin { background-color: #fbf6e3 !important; border: 1px solid #e6d39c !important; }
+        .opt-wx-mu { background-color: #e6f5ec !important; border: 1px solid #b2d8c2 !important; }
+        .opt-wx-shui { background-color: #e6f1fa !important; border: 1px solid #b2cee8 !important; }
+        .opt-wx-huo { background-color: #fae8e6 !important; border: 1px solid #e5b8b2 !important; }
+        .opt-wx-tu { background-color: #f9efe6 !important; border: 1px solid #e3c8b2 !important; }
+        .opt-season-spring { background-color: #e6f6ee !important; border: 1px solid #a8dfc2 !important; }
+        .opt-season-summer { background-color: #fae8e6 !important; border: 1px solid #e6b8b2 !important; }
+        .opt-season-autumn { background-color: #fbf5e1 !important; border: 1px solid #e6d095 !important; }
+        .opt-season-winter { background-color: #e6f0fa !important; border: 1px solid #b2cce8 !important; }
+        .opt-lh { background-color: #f3e8ff !important; border: 1px solid #d8b4fe !important; }
+        .opt-da-shuang { background-color: #ffe4e6 !important; border: 1px solid #fda4af !important; }
+        .opt-xiao-shuang { background-color: #e0f2fe !important; border: 1px solid #7dd3fc !important; }
+        .opt-da-dan { background-color: #fef3c7 !important; border: 1px solid #fcd34d !important; }
+        .opt-xiao-dan { background-color: #dcfce7 !important; border: 1px solid #86efac !important; }
+        .martingale-box { background: #e6f2ff; border: 1px solid #b6d4fe; border-radius: 10px; padding: 14px 16px; margin-top: 8px; }
+        .martingale-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+        .martingale-row:last-child { margin-bottom: 0; }
+        .martingale-field { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: bold; color: #1f2937; }
+        .martingale-field input[type="number"] { width: 66px !important; padding: 4px 6px !important; font-size: 14px !important; font-weight: bold; text-align: center; border: 1px solid #8bb9fe; border-radius: 6px; background: #ffffff; }
+        .martingale-field select { width: auto; max-width: 100%; padding: 4px 8px !important; font-size: 13px !important; font-weight: bold; border: 1px solid #8bb9fe; border-radius: 6px; background: #ffffff; }
+        .m-blue { color: #0b5ed7; font-size: 16px; font-weight: 900; }
+        .m-red { color: #dc2626; font-size: 17px; font-weight: 900; }
+        .circuit-breaker-alert { display: none; margin-top: 10px; padding: 12px 14px; background: linear-gradient(135deg, #dc2626, #991b1b); color: #ffffff; border: 2px solid #fef08a; border-radius: 8px; font-size: 14px; font-weight: bold; }
+        .circuit-breaker-warn { display: none; margin-top: 10px; padding: 9px 12px; background: #fffbeb; color: #b45309; border: 1.5px solid #f59e0b; border-radius: 8px; font-size: 13px; font-weight: bold; }
+        .circuit-breaker-pause { display: none; margin-top: 10px; padding: 11px 14px; background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: #ffffff; border: 2px solid #93c5fd; border-radius: 8px; font-size: 13.5px; font-weight: bold; }
+        .ladder-pill { display: inline-block; background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; border-radius: 12px; padding: 1px 8px; font-size: 12px; font-weight: bold; }
+        .stat-container { display: flex; justify-content: space-between; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+        .stat-card, .color-card { flex: 1; min-width: 72px; padding: 10px 4px; border-radius: 8px; color: white; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; position: relative; }
+        .card-jin { background: linear-gradient(135deg, #ffd700, #b8860b); text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+        .card-mu { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+        .card-shui { background: linear-gradient(135deg, #3498db, #2980b9); }
+        .card-huo { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .card-tu { background: linear-gradient(135deg, #e67e22, #d35400); }
+        .card-spring { background: linear-gradient(135deg, #27ae60, #16a085); }
+        .card-summer { background: linear-gradient(135deg, #e74c3c, #d35400); }
+        .card-autumn { background: linear-gradient(135deg, #f39c12, #b7791f); }
+        .card-winter { background: linear-gradient(135deg, #2980b9, #1e3a8a); }
+        .card-lh { background: linear-gradient(135deg, #8e44ad, #6c3483); }
+        .card-yy { background: linear-gradient(135deg, #0d9488, #0f766e); }
+        .card-chong { background: linear-gradient(135deg, #e11d48, #be123c); }
+        .cc-red { background: linear-gradient(135deg, #ff5b52, #c91818); }
+        .cc-blue { background: linear-gradient(135deg, #5296ff, #0b53c1); }
+        .cc-green { background: linear-gradient(135deg, #52d66b, #139c2a); }
+        .card-da-shuang { background: linear-gradient(135deg, #e11d48, #be123c); }
+        .card-xiao-shuang { background: linear-gradient(135deg, #0284c7, #0369a1); }
+        .card-da-dan { background: linear-gradient(135deg, #d97706, #b45309); }
+        .card-xiao-dan { background: linear-gradient(135deg, #16a34a, #15803d); }
+        .card-qqsh-qin { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .card-qqsh-qi { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .card-qqsh-shu { background: linear-gradient(135deg, #10b981, #047857); }
+        .card-qqsh-hua { background: linear-gradient(135deg, #f59e0b, #b45309); }
+        .card-tou-0 { background: linear-gradient(135deg, #0284c7, #0369a1); }
+        .card-tou-1 { background: linear-gradient(135deg, #16a34a, #15803d); }
+        .card-tou-2 { background: linear-gradient(135deg, #d97706, #b45309); }
+        .card-tou-3 { background: linear-gradient(135deg, #dc2626, #991b1b); }
+        .card-tou-4 { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+        .card-wei { background: linear-gradient(135deg, #334155, #0f172a); }
+        .card-men-0 { background: linear-gradient(135deg, #0284c7, #0369a1); }
+        .card-men-1 { background: linear-gradient(135deg, #0d9488, #0f766e); }
+        .card-men-2 { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .card-men-3 { background: linear-gradient(135deg, #d97706, #b45309); }
+        .card-men-4 { background: linear-gradient(135deg, #dc2626, #991b1b); }
+        .card-duan-0 { background: linear-gradient(135deg, #6366f1, #4338ca); }
+        .card-duan-1 { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .card-duan-2 { background: linear-gradient(135deg, #ec4899, #be185d); }
+        .card-duan-3 { background: linear-gradient(135deg, #10b981, #047857); }
+        .card-duan-4 { background: linear-gradient(135deg, #f59e0b, #b45309); }
+        .card-duan-5 { background: linear-gradient(135deg, #06b6d4, #0e7490); }
+        .card-duan-6 { background: linear-gradient(135deg, #f43f5e, #be123c); }
+        .card-he-a { background: linear-gradient(135deg, #0f766e, #115e59); }
+        .card-he-b { background: linear-gradient(135deg, #1d4ed8, #1e40af); }
+        .card-he-c { background: linear-gradient(135deg, #7e22ce, #581c87); }
+        .card-he-d { background: linear-gradient(135deg, #b45309, #92400e); }
+        .card-he-e { background: linear-gradient(135deg, #be123c, #881337); }
+        .stat-count, .cc-count { display: block; font-size: 19px; font-weight: 900; margin-top: 3px; }
+        .stat-sub { display: block; font-size: 11px; opacity: 0.92; margin-top: 2px; font-weight: normal; }
+        .omit-tag { position: absolute; top: -6px; right: -2px; background: #ff1744; color: white; font-size: 10px; padding: 1px 5px; border-radius: 10px; }
+        .cold-tag { position: absolute; top: -6px; left: -2px; background: #0288d1; color: #fff; font-size: 10px; font-weight: bold; padding: 1px 5px; border-radius: 10px; z-index: 3; white-space: nowrap; }
+        .is-coldest { box-shadow: 0 0 0 2px #29b6f6, 0 4px 12px rgba(2,136,209,0.35) !important; }
+        /* 模拟策略联动双列轻微高亮 */
+        .col-hl-dxds { background-color: #fff1f2 !important; }
+        th.col-hl-dxds { background-color: #ffe4e6 !important; color: #9f1239 !important; }
+        .col-hl-color { background-color: #eff6ff !important; }
+        th.col-hl-color { background-color: #dbeafe !important; color: #1e40af !important; }
+        .col-hl-season { background-color: #f0fdf4 !important; }
+        th.col-hl-season { background-color: #dcfce7 !important; color: #166534 !important; }
+        .col-hl-wx { background-color: #fffbeb !important; }
+        th.col-hl-wx { background-color: #fef3c7 !important; color: #92400e !important; }
+        .col-hl-liuhe { background-color: #faf5ff !important; }
+        th.col-hl-liuhe { background-color: #f3e8ff !important; color: #6b21a8 !important; }
+        .dxds-tag {
+            display: inline-block; padding: 3px 9px; border-radius: 5px;
+            color: #ffffff; font-weight: 700; font-size: 12px; line-height: 1.2;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.14); white-space: nowrap;
+        }
+        .dxds-da-shuang { background: linear-gradient(135deg, #e11d48, #be123c); }
+        .dxds-xiao-shuang { background: linear-gradient(135deg, #0284c7, #0369a1); }
+        .dxds-da-dan { background: linear-gradient(135deg, #d97706, #b45309); }
+        .dxds-xiao-dan { background: linear-gradient(135deg, #16a34a, #15803d); }
+        .tag { display: inline-block; padding: 3px 8px; border-radius: 4px; color: white; font-weight: bold; font-size: 12px; }
+        .jin { background: #d4ac0d; } .mu { background: #27ae60; } .shui { background: #2980b9; } .huo { background: #c0392b; } .tu { background: #d35400; }
+        .liuxiao-pair-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-top: 8px; }
+        .liuxiao-pair-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+        .liuxiao-pair-title { font-weight: bold; color: #1e293b; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+        .liuxiao-split-bar { display: flex; gap: 6px; }
+        .liuxiao-half { flex: 1; padding: 6px 5px; border-radius: 6px; color: #fff; text-align: center; font-weight: bold; position: relative; }
+        .lx-jq { background: linear-gradient(135deg, #16a34a, #15803d); } .lx-ys { background: linear-gradient(135deg, #d97706, #b45309); }
+        .lx-tian { background: linear-gradient(135deg, #0284c7, #0369a1); } .lx-di { background: linear-gradient(135deg, #78716c, #44403c); }
+        .lx-yin { background: linear-gradient(135deg, #4f46e5, #3730a3); } .lx-yang { background: linear-gradient(135deg, #e11d48, #be123c); }
+        .lx-bai { background: linear-gradient(135deg, #64748b, #475569); } .lx-hei { background: linear-gradient(135deg, #1e293b, #0f172a); }
+        .lx-ji { background: linear-gradient(135deg, #0d9488, #0f766e); } .lx-xiong { background: linear-gradient(135deg, #dc2626, #991b1b); }
+        .lx-cnt { display: block; font-size: 16px; font-weight: 900; margin-top: 2px; }
+        .lx-sub { display: block; font-size: 10px; opacity: 0.92; font-weight: normal; }
+        .trend-box { background: #fff; border: 2px dashed #2e7d32; padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 13.5px; line-height: 1.75; }
+        .shrink-row { background: #f4f8f5; border: 1px solid #d5e3d9; border-radius: 6px; padding: 9px 11px; margin-top: 9px; }
+        .shrink-balls { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; margin: 4px 0; }
+        .inline-stake-wrap { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; flex-wrap: wrap; vertical-align: middle; }
+        .inline-stake-input { width: 58px !important; padding: 2px 5px !important; border: 1px solid #0284c7 !important; border-radius: 4px !important; font-size: 12px !important; font-weight: bold; text-align: center; background: #fff !important; color: #0369a1 !important; }
+        .btn-inject-hot8 { background: #d97706; color: #fff; border: none; padding: 4px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .btn-inject-hot8:hover { background: #b45309; }
+        .btn-lx-chase {
+            background: #d97706 !important; color: #fff !important; border: 1px solid #d97706 !important;
+            padding: 2px 9px; border-radius: 5px; font-size: 11.5px; font-weight: bold; cursor: pointer; margin-left: 6px;
+        }
+        .btn-lx-chase:hover { background: #b45309 !important; }
+        .btn-lx-defend {
+            background: #fff7ed !important; color: #c2410c !important; border: 1px solid #f59e0b !important;
+            padding: 2px 9px; border-radius: 5px; font-size: 11.5px; font-weight: bold; cursor: pointer; margin-left: 4px;
+        }
+        .btn-lx-defend:hover { background: #ffedd5 !important; }
+        .lx-derive-row {
+            margin: 5px 0; font-size: 12.5px; line-height: 1.75; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;
+        }
+        .lx-derive-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .hc-ref-line { margin-top: 6px; font-size: 12.5px; color: #1e293b; }
+        .badge-num-box {
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #2563eb; color: #fff; font-size: 11px; font-weight: bold;
+            width: 17px; height: 17px; border-radius: 3px; margin-right: 4px; vertical-align: middle;
+        }
+
+        .btn-inject-hot10 { background: #1b5e20; color: #fff; border: none; padding: 4px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .smart-radar-card { background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border: 1.5px solid #93c5fd; border-radius: 10px; padding: 12px; margin-top: 10px; }
+        .smart-radar-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .dim-weight-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; }
+        .dim-weight-pill { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 6px; font-size: 12px; text-align: center; }
+        .dim-weight-pill strong { display: block; font-size: 14px; color: #0f172a; margin-top: 2px; }
+        .dim-weight-pill .w-sub { font-size: 11px; color: #64748b; }
+        .dim-weight-pill.dxds-pill { background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%); border: 1.5px solid #fb7185; }
+        .rights-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fff7ed; border: 1px solid #fdba74; border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 12px; }
+        .rights-bar label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-weight: 600; color: #7c2d12; }
+        .rights-bar input[type="checkbox"] { width: auto; margin: 0; }
+        .rights-slider-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+        .rights-slider-card { background: #ffffff; border: 1px solid #fed7aa; border-radius: 7px; padding: 6px 8px; font-size: 11.5px; text-align: center; }
+        .rights-slider-card strong { color: #9a3412; }
+        .snapshot-panel { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 12px; }
+        .snapshot-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+        .snapshot-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+        .snapshot-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 9px; }
+        .num-dim-header-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 10px; padding: 10px 14px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0f766e 100%); border-radius: 12px; color: #f8fafc; }
+        .num-dim-header-title { font-size: 13.5px; font-weight: 700; }
+        .num-dim-header-sub { font-size: 11px; color: #cbd5e1; }
+        .num-dim-section-title { font-size: 13px; font-weight: bold; margin: 12px 0 6px; display: flex; align-items: center; justify-content: space-between; }
+        .cold-summary-chip { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+        .v35-toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.92); color: #f8fafc; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: bold; z-index: 9999; pointer-events: none; transition: opacity 0.25s ease; }
+        .pending-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: bold; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+        .btn-settle { padding: 3px 7px; font-size: 11px; background: #0284c7; color: #fff; border: none; border-radius: 4px; cursor: pointer; margin-right: 4px; }
+        .bets-detail-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+        .btn-copy-bets { background-color: #2563eb !important; border: 1px solid #1d4ed8 !important; color: #fff !important; padding: 4px 10px; font-size: 12px; border-radius: 5px; }
+        .btn-clear-bets { background-color: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #475569 !important; padding: 4px 9px; font-size: 12px; border-radius: 5px; }
+        @media (max-width: 640px) {
+            body { padding: 6px; }
+            .region-banner { flex-direction: column; align-items: flex-start; }
+            .dxds-four-row, .checkbox-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 5px !important; }
+            .dim-weight-grid { grid-template-columns: repeat(2, 1fr) !important; }
+            .rights-slider-grid { grid-template-columns: repeat(2, 1fr) !important; }
+            input[type="number"], input[type="date"], input[type="text"], select { font-size: 16px !important; min-height: 38px; }
+            .summary-box { flex-direction: column; gap: 8px; }
+            .bets-cell { max-width: 125px; min-width: 105px; }
+            .bets-collapsed { -webkit-line-clamp: 2; font-size: 11px; }
+            .martingale-row { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="regionBanner" class="region-banner theme-mo">
+        <span id="regionBannerTitle">🇲🇴 澳门盘独立数据空间（与香港盘完全隔离）</span>
+        <div class="region-switcher">
+            <button type="button" id="btnSwitchHK" class="region-btn" onclick="switchRegion('香港')">🇭🇰 香港盘</button>
+            <button type="button" id="btnSwitchMO" class="region-btn active-mo" onclick="switchRegion('澳门')">🇲🇴 澳门盘</button>
+        </div>
+        <span id="regionBadge" class="region-badge">澳门版</span>
+    </div>
+
+    <div class="tab-nav">
+        <button type="button" class="tab-btn active" onclick="switchTab('analysis', this)">📊 盘面五行规律分析盘</button>
+        <button type="button" class="tab-btn" onclick="switchTab('accounting', this)">💰 实际投注记账流水盘</button>
+    </div>
+
+    <!-- ==================== 核一：开奖五行规律分析盘 ==================== -->
+    <div id="panel-analysis" class="tab-panel active">
+        <div class="card">
+            <h3 id="titleEntryCard">📝 澳门每晚特码纯数据录入 (不计入实际注码成本)</h3>
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 10px 0;">
+                <label style="margin:0; display:inline-flex; align-items:center; gap:6px;">
+                    <span>日期：</span>
+                    <span class="date-stepper-group">
+                        <input type="date" id="recDate" style="width:142px; display:inline-block;" onchange="renderAll()">
+                        <button type="button" class="day-step-btn" title="前一天 (-1天)" onclick="stepDateInput('recDate', -1, true)">-</button>
+                        <button type="button" class="day-step-btn" title="后一天 (+1天)" onclick="stepDateInput('recDate', 1, true)">+</button>
+                    </span>
+                </label>
+                <input type="number" id="numIn" min="1" max="49" placeholder="特码" style="width: 75px; text-align: center; font-size: 16px; font-weight: bold;">
+                <button type="button" onclick="analyzeSpecialBall()" style="padding: 8px 16px;">分析并纪录</button>
+            </div>
+            <div id="resAnalysis" style="margin-top:10px; font-size:16px; font-weight:bold; display:none; padding:8px; background:#d0edd7; border-radius:6px; text-align:center;"></div>
+        </div>
+
+        <div class="card">
+            <h3>💰 多策略模拟回测与连错熔断冷静控制台</h3>
+            <div class="martingale-box">
+                <div class="martingale-row">
+                    <div class="martingale-field">
+                        <span>回测策略：</span>
+                        <select id="simStrategySelect" onchange="toggleThresholdUI(); renderAll();">
+                            <option value="dxds_streak" selected>1. 追上期大小单双连开 (12~13码)</option>
+                            <option value="color_streak">2. 追波色连波 (16~17码)</option>
+                            <option value="season_streak">3. 追四季连季 (12~13码)</option>
+                            <option value="wx_streak">4. 追纳音五行连行 (8~12码)</option>
+                            <option value="liuhe_streak">5. 追六合连组 (双肖连开·8~9码)</option>
+                        </select>
+                    </div>
+                    <div class="martingale-field">
+                        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:12.5px;font-weight:bold;color:#1e40af;">
+                            <input type="checkbox" id="moveTargetColRight" onchange="renderAll();" style="width:15px;height:15px;cursor:pointer;">
+                            目标列置右（紧挨模拟盈亏）
+                        </label>
+                    </div>
+                    <div class="martingale-field">
+                        <span>资金阶梯：</span>
+                        <select id="ladderSelect" onchange="renderAll();">
+                            <option value="gentle6">1-1-2-2-3-4 (缓坡保本·6步熔断)</option>
+                            <option value="defense8">1-1-1-2-2-3-3-4 (长线防守·8步熔断)</option>
+                            <option value="fib6" selected>1-1-2-3-5-8 (斐波那契·6步熔断)</option>
+                            <option value="classic6">1-2-4-8-8-8 (经典翻倍·6步熔断)</option>
+                        </select>
+                    </div>
+                    <div class="martingale-field">
+                        <span>初始单码：</span>
+                        <input type="number" id="baseBetInput" min="1" step="1" value="50" oninput="renderAll()">
+                        <span>元</span>
+                    </div>
+                </div>
+                <div class="martingale-row">
+                    <div class="martingale-field">
+                        <span>连错熔断暂停：连错</span>
+                        <input type="number" id="pauseAfterMissInput" min="0" max="30" step="1" value="6" oninput="renderAll()">
+                        <span>期后自动跳过</span>
+                        <input type="number" id="pauseSkipPeriodsInput" min="1" max="30" step="1" value="2" oninput="renderAll()">
+                        <span>期 (0=不停)</span>
+                    </div>
+                    <div class="martingale-field">
+                        <span>当前缆步：</span>
+                        <span id="noStreakPeriods" class="m-blue">0</span>
+                        <span>/ <span id="maxLadderStepsDisplay">6</span> 步 (最大连错 <span id="maxMissPeriods">0</span> 期)</span>
+                    </div>
+                </div>
+                <div class="martingale-row">
+                    <div class="martingale-field">
+                        <span>今晚建议：</span>
+                        <span id="suggestedBetAmount" class="m-red">50</span>
+                        <span>元/码</span>
+                        <span id="suggestedMultiplierText" style="font-size:12px; color:#475569;">(1倍)</span>
+                    </div>
+                    <div class="martingale-field">
+                        <span>累计模拟盈亏：</span>
+                        <span id="simTotalProfit" class="m-red">0 元</span>
+                    </div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; font-size:12px; color:#475569;">
+                    <span id="simRuleHint">按整组包码计算：中奖派彩 - 当期包码投入</span>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <span id="pauseCountBadge" class="ladder-pill">累计避险跳过：0 期</span>
+                        <span id="breakerCountBadge" class="ladder-pill">阶梯熔断重置：0 次</span>
+                    </div>
+                </div>
+                <div id="circuitBreakerPause" class="circuit-breaker-pause"></div>
+                <div id="circuitBreakerAlert" class="circuit-breaker-alert"></div>
+                <div id="circuitBreakerWarn" class="circuit-breaker-warn"></div>
+                <div class="snapshot-panel">
+                    <div class="snapshot-toolbar">
+                        <strong style="color:#1e293b;">📸 参数快照与历史回测对比</strong>
+                        <button type="button" class="btn-action" style="padding:4px 10px; font-size:12px;" onclick="saveSimulationSnapshot()">📌 记录当前参数快照</button>
+                    </div>
+                    <div id="snapshotListBox" class="snapshot-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 id="titleHistoryCard">📅 澳门每天历史纪录表</h3>
+            <div class="table-toolbar">
+                <div>
+                    <button type="button" id="btnImportAnalysis" class="btn-action btn-import-orange" onclick="document.getElementById('importAnalysisFile').click()">📂 一键导入澳门历史</button>
+                    <input type="file" id="importAnalysisFile" accept=".json,.csv" style="display:none;" onchange="importAnalysisHistory(event)">
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="btnCloudPushAnalysis" class="btn-action btn-export-blue" onclick="cloudPushAnalysis()">☁️ 上传开奖历史</button>
+                    <button type="button" id="btnCloudPullAnalysis" class="btn-action btn-import-orange" onclick="cloudPullAnalysis()">☁️ 从云端恢复历史</button>
+                    <button type="button" id="btnExportAnalysis" class="btn-action btn-export-blue" onclick="exportAnalysisCSV()">📥 导出澳门历史 (CSV)</button>
+                    <button type="button" class="btn-danger" onclick="clearAllAnalysis()">清空开奖纪录</button>
+                    <button type="button" class="btn-action btn-auto-sync-toggle" onclick="toggleAutoSync()">🔄 自动同步：开</button>
+                    <span class="auto-sync-status" style="font-size:11px;font-weight:bold;color:#475569;align-self:center;">自动同步：就绪</span>
+                </div>
+            </div>
+
+            <div style="padding:10px 14px; margin-bottom:12px; background:linear-gradient(135deg,#f8fafc,#eef2ff); border:1px solid #c7d2fe; border-radius:10px;">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                    <span style="font-size:13px; font-weight:700; color:#1e293b;">⚡ 五连期状态摘要（点击一键切换回测）</span>
+                    <span style="font-size:11px; color:#64748b;">自动同步当前盘面连开/遗漏</span>
+                </div>
+                <div id="streakSummaryChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;"></div>
+            </div>
+
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr id="analysisTheadRow">
+                            <th>开奖日期</th><th>特码</th><th>生肖</th><th id="thCol_dxds">大小单双</th><th id="thCol_color">波色</th><th id="thCol_season">四季</th><th id="thCol_wx">五行</th><th id="thCol_liuhe">六合</th><th id="simProfitColHeader">模拟盈亏</th><th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="analysisBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ==================== 完整版：下期智能规律推导 + 五维权利/大小单双权重模块 ==================== -->
+        <div class="card">
+            <h3>💡 下期智能规律推导（大双/小双/大单/小单 · 三波 · 四季 · 五行 · 六合）</h3>
+
+            <!-- 智能适应度雷达 & 大小单双权利模块 -->
+            <div class="smart-radar-card">
+                <div class="smart-radar-header">
+                    <strong style="font-size:13.5px; color:#0f172a;">🧭 五维智能适应度与大小单双权利模块</strong>
+                    <span id="dxdsRightsBadge" class="ladder-pill" style="background:#ffe4e6; color:#be123c; border-color:#fda4af;">大小单双权重：启用中</span>
+                </div>
+                <div class="dim-weight-grid" id="fiveDimWeightGrid">
+                    <div class="dim-weight-pill dxds-pill">🌓 大小单双<strong id="wDxdsVal">1.00×</strong><span class="w-sub" id="wDxdsSub">命中率 --%</span></div>
+                    <div class="dim-weight-pill">🎨 三波<strong id="wColorVal">1.00×</strong><span class="w-sub" id="wColorSub">命中率 --%</span></div>
+                    <div class="dim-weight-pill">🌸 四季<strong id="wSeasonVal">1.00×</strong><span class="w-sub" id="wSeasonSub">命中率 --%</span></div>
+                    <div class="dim-weight-pill">☯️ 五行<strong id="wWxVal">1.00×</strong><span class="w-sub" id="wWxSub">命中率 --%</span></div>
+                    <div class="dim-weight-pill">🤝 六合<strong id="wLhVal">1.00×</strong><span class="w-sub" id="wLhSub">命中率 --%</span></div>
+                </div>
+                <div class="rights-bar">
+                    <label><input type="checkbox" id="chkAutoWeight" checked onchange="saveSmartConfig()"> 自动适应度加权</label>
+                    <label><input type="checkbox" id="chkDxdsRights" checked onchange="saveSmartConfig()"> 启用大小单双权利模块</label>
+                    <label><input type="checkbox" id="chkOverheatShift" checked onchange="saveSmartConfig()"> 连开过热降温</label>
+                    <span style="color:#9a3412; margin-left:auto; font-size:11.5px;">独立调节各项大小单双权重：</span>
+                </div>
+                <div class="rights-slider-grid" id="dxdsRightsSliders">
+                    <div class="rights-slider-card">
+                        <div><strong>大双(12码)</strong> <span id="lbl_w_ds">1.0×</span></div>
+                        <input type="range" id="rng_w_ds" min="0.5" max="2.0" step="0.1" value="1.0" oninput="saveSmartConfig()">
+                    </div>
+                    <div class="rights-slider-card">
+                        <div><strong>小双(12码)</strong> <span id="lbl_w_xs">1.0×</span></div>
+                        <input type="range" id="rng_w_xs" min="0.5" max="2.0" step="0.1" value="1.0" oninput="saveSmartConfig()">
+                    </div>
+                    <div class="rights-slider-card">
+                        <div><strong>大单(13码)</strong> <span id="lbl_w_dd">1.0×</span></div>
+                        <input type="range" id="rng_w_dd" min="0.5" max="2.0" step="0.1" value="1.0" oninput="saveSmartConfig()">
+                    </div>
+                    <div class="rights-slider-card">
+                        <div><strong>小单(12码)</strong> <span id="lbl_w_xd">1.0×</span></div>
+                        <input type="range" id="rng_w_xd" min="0.5" max="2.0" step="0.1" value="1.0" oninput="saveSmartConfig()">
+                    </div>
+                </div>
+            </div>
+
+            <div id="trendArea"></div>
+        </div>
+
+        <div class="card">
+            <h3>📊 统计周期窗口与全维度冷热分布分析</h3>
+            <div class="window-bar">
+                <span style="font-size:12px; font-weight:bold; color:#4a5550;">分析样本范围：</span>
+                <button type="button" class="win-btn active" onclick="setStatWindow(0, this)">全部历史</button>
+                <button type="button" class="win-btn" onclick="setStatWindow(30, this)">近 30 期</button>
+                <button type="button" class="win-btn" onclick="setStatWindow(15, this)">近 15 期</button>
+                <button type="button" class="win-btn" onclick="setStatWindow(10, this)">近 10 期</button>
+            </div>
+            <div style="font-size:13px; font-weight:bold; color:#b91c1c; margin-top:6px;">0️⃣ 🌓 大双 · 小双 · 大单 · 小单冷热与遗漏统计</div>
+            <div id="dxdsStatArea" class="liuxiao-pair-grid"></div>
+            <div style="font-size:13px; font-weight:bold; color:#2e6f56; margin-top:12px;">1️⃣ 🔴🔵🟢 三波冷热与遗漏统计</div>
+            <div id="colorStatArea" class="stat-container"></div>
+            <div style="font-size:13px; font-weight:bold; color:#2e6f56; margin-top:12px;">2️⃣ 🌸☀️🍂❄️ 四季肖冷热与遗漏统计（随农历自动更新）</div>
+            <div id="seasonStatArea" class="stat-container"></div>
+            <div style="font-size:13px; font-weight:bold; color:#2e6f56; margin-top:12px;">3️⃣ ☯️ 纳音五行冷热与遗漏统计</div>
+            <div id="statArea" class="stat-container"></div>
+            <div style="font-size:13px; font-weight:bold; color:#6c3483; margin-top:12px;">4️⃣ 🤝 生肖六合双肖冷热与遗漏统计</div>
+            <div id="liuheStatArea" class="stat-container"></div>
+            <div style="font-size:13px; font-weight:bold; color:#0f766e; margin-top:12px;">5️⃣ ☯️ 阴阳双肖冷热与遗漏统计</div>
+            <div id="yyPairStatArea" class="stat-container"></div>
+            <div style="font-size:13px; font-weight:bold; color:#be123c; margin-top:12px;">6️⃣ ⚔️ 六冲吉凶双肖冷热与遗漏统计</div>
+            <div id="chongPairStatArea" class="stat-container"></div>
+            <div style="font-size:13px; font-weight:bold; color:#0f4c81; margin-top:12px;">7️⃣ ⚖️ 六肖对六肖冷热、连开与遗漏统计</div>
+            <div id="liuxiaoStatArea" class="liuxiao-pair-grid"></div>
+            <div style="font-size:13px; font-weight:bold; color:#6d28d9; margin-top:12px;">8️⃣ 🎻♟️📜🎨 琴棋书画冷热、连开与遗漏统计</div>
+            <div id="qqshStatArea" class="stat-container"></div>
+            <div class="num-dim-header-bar">
+                <div class="num-dim-header-title"><span>9️⃣ 🔢 门数 / 段数 / 合数 结构冷热看板</span></div>
+                <div class="num-dim-header-sub">纯数字规则 · 自动标记最冷与遗漏</div>
+            </div>
+            <div id="numDimSummaryArea"></div>
+            <div style="font-size:13px; font-weight:bold; color:#0f4c81; margin-top:14px;">🔟 🖐️ 5头（0头～4头）冷热与遗漏统计</div>
+            <div id="tou5StatArea" class="stat-container"></div>
+            <div style="font-size:13px; font-weight:bold; color:#0f766e; margin-top:14px;">1️⃣1️⃣ 🔟 10尾（0尾～9尾）冷热与遗漏统计</div>
+            <div id="wei10StatArea" class="stat-container"></div>
+            <div style="font-size:13px; font-weight:bold; color:#7e22ce; margin-top:14px;">1️⃣2️⃣ 🐲 12生肖（鼠～猪）冷热与遗漏统计</div>
+            <div id="zodiac12StatArea" class="stat-container"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 核二：实际下注大流水账盘 ==================== -->
+    <div id="panel-accounting" class="tab-panel">
+        <div class="card">
+            <h3 id="titleAssetSummary">📊 澳门长期累计资产总计</h3>
+            <div class="summary-box">
+                <div class="stat"><div>总投入成本</div><div class="stat-val" id="totalCostAll">$0</div></div>
+                <div class="stat"><div>总中奖派彩</div><div class="stat-val" id="totalPayoutAll">$0</div></div>
+                <div class="stat"><div>净盈亏统计</div><div class="stat-val" id="netProfitAll">$0</div></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 id="titleAddBet">📝 新增澳门今日下注记录</h3>
+            <div class="form-group">
+                <label>选择日期：</label>
+                <div class="date-stepper-group" style="width:100%;">
+                    <input type="date" id="recordDate" style="flex:1;" onchange="syncAccountingDynamicLabels(); runCalculation();">
+                    <button type="button" class="day-step-btn" onclick="stepDateInput('recordDate', -1, false)">-</button>
+                    <button type="button" class="day-step-btn" onclick="stepDateInput('recordDate', 1, false)">+</button>
+                </div>
+            </div>
+            <div class="form-group" style="background: #eaf0ec; padding: 10px; border-radius: 8px; border: 1px dashed #b8c7be;">
+                <div style="font-size: 12px; font-weight: bold; color: #cc241d; margin-bottom: 4px;">1️⃣ 🔴 红绿蓝波基础组：</div>
+                <div class="checkbox-grid">
+                    <div class="item-row opt-red"><label class="checkbox-label"><input type="checkbox" value="red" class="wave-chk" onchange="runCalculation()">红波(17号)</label><input type="number" placeholder="金额" class="amt-input" id="amt_red" oninput="runCalculation()"></div>
+                    <div class="item-row opt-green"><label class="checkbox-label"><input type="checkbox" value="green" class="wave-chk" onchange="runCalculation()">绿波(16号)</label><input type="number" placeholder="金额" class="amt-input" id="amt_green" oninput="runCalculation()"></div>
+                    <div class="item-row opt-blue"><label class="checkbox-label"><input type="checkbox" value="blue" class="wave-chk" onchange="runCalculation()">蓝波(16号)</label><input type="number" placeholder="金额" class="amt-input" id="amt_blue" oninput="runCalculation()"></div>
+                </div>
+                <div style="font-size: 12px; font-weight: bold; color: #0f766e; margin: 6px 0 4px 0;">2️⃣ 🌸☀️🍂❄️ 四季肖组：</div>
+                <div class="checkbox-grid">
+                    <div class="item-row opt-season-spring"><label class="checkbox-label"><input type="checkbox" value="season_spring" class="wave-chk" onchange="runCalculation()">春(兔虎龙)</label><input type="number" placeholder="金额" class="amt-input" id="amt_season_spring" oninput="runCalculation()"></div>
+                    <div class="item-row opt-season-summer"><label class="checkbox-label"><input type="checkbox" value="season_summer" class="wave-chk" onchange="runCalculation()">夏(马蛇羊)</label><input type="number" placeholder="金额" class="amt-input" id="amt_season_summer" oninput="runCalculation()"></div>
+                    <div class="item-row opt-season-autumn"><label class="checkbox-label"><input type="checkbox" value="season_autumn" class="wave-chk" onchange="runCalculation()">秋(鸡猴狗)</label><input type="number" placeholder="金额" class="amt-input" id="amt_season_autumn" oninput="runCalculation()"></div>
+                    <div class="item-row opt-season-winter"><label class="checkbox-label"><input type="checkbox" value="season_winter" class="wave-chk" onchange="runCalculation()">冬(鼠猪牛)</label><input type="number" placeholder="金额" class="amt-input" id="amt_season_winter" oninput="runCalculation()"></div>
+                </div>
+                <div style="font-size: 12px; font-weight: bold; color: #1b5e20; margin: 6px 0 4px 0;">3️⃣ ☯️ 纳音五行组：</div>
+                <div class="checkbox-grid">
+                    <div class="item-row opt-wx-jin"><label class="checkbox-label"><input type="checkbox" value="wx_jin" class="wave-chk" onchange="runCalculation()">金(10号)</label><input type="number" placeholder="金额" class="amt-input" id="amt_wx_jin" oninput="runCalculation()"></div>
+                    <div class="item-row opt-wx-mu"><label class="checkbox-label"><input type="checkbox" value="wx_mu" class="wave-chk" onchange="runCalculation()">木(10号)</label><input type="number" placeholder="金额" class="amt-input" id="amt_wx_mu" oninput="runCalculation()"></div>
+                    <div class="item-row opt-wx-shui"><label class="checkbox-label"><input type="checkbox" value="wx_shui" class="wave-chk" onchange="runCalculation()">水(9号)</label><input type="number" placeholder="金额" class="amt-input" id="amt_wx_shui" oninput="runCalculation()"></div>
+                    <div class="item-row opt-wx-huo"><label class="checkbox-label"><input type="checkbox" value="wx_huo" class="wave-chk" onchange="runCalculation()">火(12号)</label><input type="number" placeholder="金额" class="amt-input" id="amt_wx_huo" oninput="runCalculation()"></div>
+                    <div class="item-row opt-wx-tu"><label class="checkbox-label"><input type="checkbox" value="wx_tu" class="wave-chk" onchange="runCalculation()">土(8号)</label><input type="number" placeholder="金额" class="amt-input" id="amt_wx_tu" oninput="runCalculation()"></div>
+                </div>
+                <div style="font-size: 12px; font-weight: bold; color: #6c3483; margin: 6px 0 4px 0;">4️⃣ 🤝 生肖六合双肖组：</div>
+                <div class="checkbox-grid">
+                    <div class="item-row opt-lh"><label class="checkbox-label"><input type="checkbox" value="lh_鼠牛" class="wave-chk" onchange="runCalculation()">鼠合牛</label><input type="number" placeholder="金额" class="amt-input" id="amt_lh_鼠牛" oninput="runCalculation()"></div>
+                    <div class="item-row opt-lh"><label class="checkbox-label"><input type="checkbox" value="lh_虎猪" class="wave-chk" onchange="runCalculation()">虎合猪</label><input type="number" placeholder="金额" class="amt-input" id="amt_lh_虎猪" oninput="runCalculation()"></div>
+                    <div class="item-row opt-lh"><label class="checkbox-label"><input type="checkbox" value="lh_兔狗" class="wave-chk" onchange="runCalculation()">兔合狗</label><input type="number" placeholder="金额" class="amt-input" id="amt_lh_兔狗" oninput="runCalculation()"></div>
+                    <div class="item-row opt-lh"><label class="checkbox-label"><input type="checkbox" value="lh_龙鸡" class="wave-chk" onchange="runCalculation()">龙合鸡</label><input type="number" placeholder="金额" class="amt-input" id="amt_lh_龙鸡" oninput="runCalculation()"></div>
+                    <div class="item-row opt-lh"><label class="checkbox-label"><input type="checkbox" value="lh_蛇猴" class="wave-chk" onchange="runCalculation()">蛇合猴</label><input type="number" placeholder="金额" class="amt-input" id="amt_lh_蛇猴" oninput="runCalculation()"></div>
+                    <div class="item-row opt-lh"><label class="checkbox-label"><input type="checkbox" value="lh_马羊" class="wave-chk" onchange="runCalculation()">马合羊</label><input type="number" placeholder="金额" class="amt-input" id="amt_lh_马羊" oninput="runCalculation()"></div>
+                </div>
+                <div style="font-size: 12px; font-weight: bold; color: #b91c1c; margin: 6px 0 4px 0;">0️⃣ 🌓 大小单双组合（大双12 / 小双12 / 大单13 / 小单12）：</div>
+                <div class="dxds-four-row">
+                    <div class="item-row opt-da-shuang"><label class="checkbox-label"><input type="checkbox" value="dxds_da_shuang" class="wave-chk" onchange="runCalculation()">大双(12码)</label><input type="number" placeholder="金额" class="amt-input" id="amt_dxds_da_shuang" oninput="runCalculation()"></div>
+                    <div class="item-row opt-xiao-shuang"><label class="checkbox-label"><input type="checkbox" value="dxds_xiao_shuang" class="wave-chk" onchange="runCalculation()">小双(12码)</label><input type="number" placeholder="金额" class="amt-input" id="amt_dxds_xiao_shuang" oninput="runCalculation()"></div>
+                    <div class="item-row opt-da-dan"><label class="checkbox-label"><input type="checkbox" value="dxds_da_dan" class="wave-chk" onchange="runCalculation()">大单(13码)</label><input type="number" placeholder="金额" class="amt-input" id="amt_dxds_da_dan" oninput="runCalculation()"></div>
+                    <div class="item-row opt-xiao-dan"><label class="checkbox-label"><input type="checkbox" value="dxds_xiao_dan" class="wave-chk" onchange="runCalculation()">小单(12码)</label><input type="number" placeholder="金额" class="amt-input" id="amt_dxds_xiao_dan" oninput="runCalculation()"></div>
+                </div>
+                <div style="font-size: 12px; font-weight: bold; color: #555; margin: 6px 0 4px 0;">🌓 单双大小基础包：</div>
+                <div class="checkbox-grid">
+                    <div class="item-row opt-odd-even"><label class="checkbox-label"><input type="checkbox" value="b_dan" class="wave-chk" onchange="runCalculation()">单数包</label><input type="number" placeholder="金额" class="amt-input" id="amt_b_dan" oninput="runCalculation()"></div>
+                    <div class="item-row opt-odd-even"><label class="checkbox-label"><input type="checkbox" value="b_shuang" class="wave-chk" onchange="runCalculation()">双数包</label><input type="number" placeholder="金额" class="amt-input" id="amt_b_shuang" oninput="runCalculation()"></div>
+                    <div class="item-row opt-big-small"><label class="checkbox-label"><input type="checkbox" value="b_da" class="wave-chk" onchange="runCalculation()">大数包</label><input type="number" placeholder="金额" class="amt-input" id="amt_b_da" oninput="runCalculation()"></div>
+                    <div class="item-row opt-big-small"><label class="checkbox-label"><input type="checkbox" value="b_xiao" class="wave-chk" onchange="runCalculation()">小数包</label><input type="number" placeholder="金额" class="amt-input" id="amt_b_xiao" oninput="runCalculation()"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="bets-detail-header">
+                    <label for="betsDetail">下注详情明细（默认 02=5, 03=5，也支持 02-5 03-5）：</label>
+                    <div style="display:inline-flex; gap:6px;">
+                        <button type="button" class="btn-copy-bets" onclick="copyBetsDetail(this)">📋 复制明细</button>
+                        <button type="button" class="btn-clear-bets" onclick="clearBetsDetail()">清空明细</button>
+                    </div>
+                </div>
+                <input type="text" id="betsDetail" placeholder="勾选玩法填写金额自动加总，或手动输入如 02=5 03=5" oninput="handleManualBetsInput()">
+            </div>
+            <div class="form-group">
+                <div class="title-with-ball">
+                    <label style="margin-bottom:0;">开奖特码：</label>
+                    <div class="ball-display-container" id="ballDisplayContainer"></div>
+                </div>
+                <input type="number" id="winBall" min="1" max="49" placeholder="开奖特码 (1-49，可留空存为待开奖)" oninput="updatePreview(); updateBallDisplay();">
+            </div>
+            <button type="button" id="btnSaveRecord" class="btn" onclick="addRecord()">计算并保存澳门今日数据</button>
+        </div>
+
+        <div class="card">
+            <h3>🔍 本期盈亏即时预览</h3>
+            <table>
+                <tr><td style="text-align:left;">本期总下注号码数：</td><td id="preCount" style="font-weight:bold; text-align:right;">0 个</td></tr>
+                <tr><td style="text-align:left;">本期总成本：</td><td id="preCost" style="font-weight:bold; text-align:right;">$0</td></tr>
+                <tr><td style="text-align:left;">中奖号码下注本金：</td><td id="preWinBet" style="font-weight:bold; text-align:right;">$0</td></tr>
+                <tr><td style="text-align:left;">本期总派彩 (47倍)：</td><td id="prePayout" style="font-weight:bold; color:#28a745; text-align:right;">$0</td></tr>
+                <tr><td style="text-align:left;">本期净盈亏：</td><td id="preNet" style="font-size:16px; font-weight:bold; text-align:right;">$0</td></tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <div class="table-toolbar">
+                <h3 id="titleLedgerTable" style="border:none; margin:0; padding:0;">📜 澳门每日历史投注流水账</h3>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" id="btnBackupJson" class="btn-action" onclick="exportBackupJSON()">💾 备份澳门数据</button>
+                    <button type="button" id="btnRestoreJson" class="btn-action btn-import" onclick="document.getElementById('importJsonInput').click()">📂 恢复澳门数据</button>
+                    <button type="button" id="btnCloudPush" class="btn-action btn-export-blue" onclick="cloudPushBackup()">☁️ 上传当前盘备份</button>
+                    <button type="button" id="btnCloudPull" class="btn-action btn-import-orange" onclick="cloudPullBackup()">☁️ 从云端恢复</button>
+                    <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importBackupJSON(event)">
+                    <button type="button" id="btnExportExcel" class="btn-action" onclick="exportToExcel()">📊 导出澳门表格</button>
+                    <button type="button" id="btnToggleAllBets" class="btn-action" style="background:#475569;border-color:#475569;" onclick="toggleAllBetsRows(this)">全部展开</button>
+                    <button type="button" class="btn-danger" onclick="clearAllData()">清空</button>
+                    <button type="button" class="btn-action btn-auto-sync-toggle" onclick="toggleAutoSync()">🔄 自动同步：开</button>
+                    <span class="auto-sync-status" style="font-size:11px;font-weight:bold;color:#475569;align-self:center;">自动同步：就绪</span>
+                </div>
+            </div>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr><th>日期</th><th class="bets-cell">下注组合</th><th>特码</th><th>成本</th><th>派彩</th><th>净盈亏</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="historyTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const REGION_CONFIG = {
+        '香港': {
+            analysisKey: 'm6_hk_intelligent_pan',
+            historyKey: 'm6_hk_records',
+            snapKey: 'm6_hk_sim_snapshots',
+            smartKey: 'm6_hk_smart_cfg',
+            flag: '🇭🇰',
+            bannerClass: 'theme-hk',
+            badge: '香港版'
+        },
+        '澳门': {
+            analysisKey: 'm6_mo_intelligent_pan',
+            historyKey: 'm6_mo_records',
+            snapKey: 'm6_mo_sim_snapshots',
+            smartKey: 'm6_mo_smart_cfg',
+            flag: '🇲🇴',
+            bannerClass: 'theme-mo',
+            badge: '澳门版'
+        }
+    };
+
+    let REGION_TAG = localStorage.getItem('m6_active_region') === '香港' ? '香港' : '澳门';
+    let analysisRecords = [];
+    let historyRecords = [];
+    let simSnapshots = [];
+    let smartConfig = { autoWeight: true, dxdsRights: true, overheatShift: true, w_ds: 1.0, w_xs: 1.0, w_dd: 1.0, w_xd: 1.0 };
+    let currentStatWindow = 0;
+    let activeGroupBallMaps = {};
+
+    function getKeys() { return REGION_CONFIG[REGION_TAG]; }
+
+    function loadRegionData() {
+        const k = getKeys();
+        analysisRecords = normalizeAndSortAnalysisRecords(JSON.parse(localStorage.getItem(k.analysisKey) || '[]'));
+        historyRecords = JSON.parse(localStorage.getItem(k.historyKey) || '[]');
+        simSnapshots = JSON.parse(localStorage.getItem(k.snapKey) || '[]');
+        try {
+            const savedCfg = JSON.parse(localStorage.getItem(k.smartKey) || '{}');
+            smartConfig = Object.assign({ autoWeight: true, dxdsRights: true, overheatShift: true, w_ds: 1.0, w_xs: 1.0, w_dd: 1.0, w_xd: 1.0 }, savedCfg);
+        } catch (e) {}
+        syncSmartConfigUI();
+    }
+
+    function syncSmartConfigUI() {
+        const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+        const setRng = (id, lblId, v) => {
+            const el = document.getElementById(id), lbl = document.getElementById(lblId);
+            if (el) el.value = v;
+            if (lbl) lbl.innerText = Number(v).toFixed(1) + '×';
+        };
+        setChk('chkAutoWeight', smartConfig.autoWeight);
+        setChk('chkDxdsRights', smartConfig.dxdsRights);
+        setChk('chkOverheatShift', smartConfig.overheatShift);
+        setRng('rng_w_ds', 'lbl_w_ds', smartConfig.w_ds);
+        setRng('rng_w_xs', 'lbl_w_xs', smartConfig.w_xs);
+        setRng('rng_w_dd', 'lbl_w_dd', smartConfig.w_dd);
+        setRng('rng_w_xd', 'lbl_w_xd', smartConfig.w_xd);
+        const sliders = document.getElementById('dxdsRightsSliders');
+        const badge = document.getElementById('dxdsRightsBadge');
+        if (sliders) sliders.style.opacity = smartConfig.dxdsRights ? '1' : '0.45';
+        if (badge) badge.innerText = smartConfig.dxdsRights ? '大小单双权重：启用中' : '大小单双权重：已关闭';
+    }
+
+    function saveSmartConfig() {
+        smartConfig.autoWeight = !!document.getElementById('chkAutoWeight')?.checked;
+        smartConfig.dxdsRights = !!document.getElementById('chkDxdsRights')?.checked;
+        smartConfig.overheatShift = !!document.getElementById('chkOverheatShift')?.checked;
+        smartConfig.w_ds = parseFloat(document.getElementById('rng_w_ds')?.value || '1.0') || 1.0;
+        smartConfig.w_xs = parseFloat(document.getElementById('rng_w_xs')?.value || '1.0') || 1.0;
+        smartConfig.w_dd = parseFloat(document.getElementById('rng_w_dd')?.value || '1.0') || 1.0;
+        smartConfig.w_xd = parseFloat(document.getElementById('rng_w_xd')?.value || '1.0') || 1.0;
+        localStorage.setItem(getKeys().smartKey, JSON.stringify(smartConfig));
+        syncSmartConfigUI();
+        renderAll();
+    }
+
+    function updateRegionUI() {
+        const cfg = getKeys();
+        const other = REGION_TAG === '香港' ? '澳门' : '香港';
+        document.getElementById('regionBanner').className = 'region-banner ' + cfg.bannerClass;
+        document.getElementById('regionBannerTitle').innerText = `${cfg.flag} ${REGION_TAG}盘独立数据空间（与${other}盘完全隔离）`;
+        document.getElementById('regionBadge').innerText = cfg.badge;
+        document.getElementById('btnSwitchHK').className = 'region-btn' + (REGION_TAG === '香港' ? ' active-hk' : '');
+        document.getElementById('btnSwitchMO').className = 'region-btn' + (REGION_TAG === '澳门' ? ' active-mo' : '');
+
+        document.getElementById('titleEntryCard').innerText = `📝 ${REGION_TAG}每晚特码纯数据录入 (不计入实际注码成本)`;
+        document.getElementById('titleHistoryCard').innerText = `📅 ${REGION_TAG}每天历史纪录表`;
+        document.getElementById('btnImportAnalysis').innerText = `📂 一键导入${REGION_TAG}历史`;
+        document.getElementById('btnCloudPushAnalysis').innerText = `☁️ 上传${REGION_TAG}历史`;
+        document.getElementById('btnCloudPullAnalysis').innerText = `☁️ 恢复${REGION_TAG}历史`;
+        document.getElementById('btnExportAnalysis').innerText = `📥 导出${REGION_TAG}历史 (CSV)`;
+        document.getElementById('titleAssetSummary').innerText = `📊 ${REGION_TAG}长期累计资产总计`;
+        document.getElementById('titleAddBet').innerText = `📝 新增${REGION_TAG}今日下注记录`;
+        document.getElementById('btnSaveRecord').innerText = `计算并保存${REGION_TAG}今日数据`;
+        document.getElementById('titleLedgerTable').innerText = `📜 ${REGION_TAG}每日历史投注流水账`;
+        document.getElementById('btnBackupJson').innerText = `💾 备份${REGION_TAG}数据`;
+        document.getElementById('btnRestoreJson').innerText = `📂 恢复${REGION_TAG}数据`;
+        document.getElementById('btnExportExcel').innerText = `📊 导出${REGION_TAG}表格`;
+        document.title = `港澳六合彩 M6 v7.1 - 当前：${REGION_TAG}盘`;
+    }
+
+    function switchRegion(regionName) {
+        if (!REGION_CONFIG[regionName] || regionName === REGION_TAG) return;
+        REGION_TAG = regionName;
+        localStorage.setItem('m6_active_region', REGION_TAG);
+        clearBetsDetail();
+        document.getElementById('resAnalysis').style.display = 'none';
+        loadRegionData();
+        updateRegionUI();
+        syncAccountingDynamicLabels();
+        renderAll();
+        renderTable();
+        renderSnapshotsUI();
+        updatePreview();
+        showToast(`已切换至 ${REGION_CONFIG[REGION_TAG].flag} ${REGION_TAG}盘独立空间`);
+    }
+
+    function showToast(msg) {
+        let el = document.getElementById('v35ToastBox');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'v35ToastBox';
+            el.className = 'v35-toast';
+            document.body.appendChild(el);
+        }
+        el.innerText = msg;
+        el.style.opacity = '1';
+        clearTimeout(window.__v35ToastTimer);
+        window.__v35ToastTimer = setTimeout(() => { if (el) el.style.opacity = '0'; }, 2200);
+    }
+
+    function getTodayDateStr() {
+        const t = new Date();
+        return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    }
+
+    function normalizeAndSortAnalysisRecords(list) {
+        if (!Array.isArray(list)) return [];
+        const cleaned = list.map(item => {
+            const n = parseInt(item && item.num, 10);
+            const rawDt = item && item.datetime ? String(item.datetime).trim() : '';
+            const m = rawDt.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+            const dt = m ? `${m[1]}-${String(parseInt(m[2],10)).padStart(2,'0')}-${String(parseInt(m[3],10)).padStart(2,'0')}` : getTodayDateStr();
+            return { datetime: dt, num: n };
+        }).filter(item => !isNaN(item.num) && item.num >= 1 && item.num <= 49);
+        const seen = new Set();
+        return cleaned.sort((a, b) => b.datetime.localeCompare(a.datetime)).filter(r => {
+            if (seen.has(r.datetime)) return false;
+            seen.add(r.datetime); return true;
+        });
+    }
+
+    const redBalls = ["01","02","07","08","12","13","18","19","23","24","29","30","34","35","40","45","46"];
+    const greenBalls = ["05","06","11","16","17","21","22","27","28","32","33","38","39","43","44","49"];
+    const blueBalls = ["03","04","09","10","14","15","20","25","26","31","36","37","41","42","47","48"];
+    const allBalls = Array.from({length: 49}, (_, i) => (i + 1).toString().padStart(2, '0'));
+    const DXDS_BALLS = {
+        '大双': allBalls.filter(n => +n >= 25 && +n < 49 && +n % 2 === 0),
+        '小双': allBalls.filter(n => +n <= 24 && +n % 2 === 0),
+        '大单': allBalls.filter(n => +n >= 25 && +n % 2 === 1),
+        '小单': allBalls.filter(n => +n <= 24 && +n % 2 === 1)
+    };
+    const LADDER_PRESETS = {
+        gentle6: { name: "1-1-2-2-3-4 (缓坡保本)", steps: [1,1,2,2,3,4] },
+        defense8: { name: "1-1-1-2-2-3-3-4 (长线防守)", steps: [1,1,1,2,2,3,3,4] },
+        fib6: { name: "1-1-2-3-5-8 (斐波那契)", steps: [1,1,2,3,5,8] },
+        classic6: { name: "1-2-4-8-8-8 (经典翻倍)", steps: [1,2,4,8,8,8] }
+    };
+    const STRATEGY_COL_HEADERS = {
+        dxds_streak: "模拟大小单双连开盈亏",
+        color_streak: "模拟波色连波盈亏",
+        season_streak: "模拟四季连季盈亏",
+        wx_streak: "模拟五行连行盈亏",
+        liuhe_streak: "模拟六合连组盈亏"
+    };
+    const LUNAR_NEW_YEAR_DATES = {
+        2020:"2020-01-25",2021:"2021-02-12",2022:"2022-02-01",2023:"2023-01-22",
+        2024:"2024-02-10",2025:"2025-01-29",2026:"2026-02-17",2027:"2027-02-06",
+        2028:"2028-01-26",2029:"2029-02-13",2030:"2030-02-03"
+    };
+    const ZODIAC_CYCLE = ["鼠","牛","虎","兔","龙","蛇","马","羊","猴","鸡","狗","猪"];
+    const nayinWuxingBalls = {
+        jin:["04","05","12","13","26","27","34","35","42","43"],
+        mu:["08","09","16","17","24","25","38","39","46","47"],
+        shui:["01","14","15","22","23","30","31","44","45"],
+        huo:["02","03","10","11","18","19","32","33","40","41","48","49"],
+        tu:["06","07","20","21","28","29","36","37"]
+    };
+    const wxNameToKey = { '金':'jin','木':'mu','水':'shui','火':'huo','土':'tu' };
+    const wxShengMap = { '木':'火','火':'土','土':'金','金':'水','水':'木' };
+    const wxKeMap = { '木':'土','火':'金','土':'水','金':'木','水':'火' };
+    const waveCountsByColor = { '红波':17,'蓝波':16,'绿波':16 };
+    const SEASON_ZODIACS = { '春':['兔','虎','龙'],'夏':['马','蛇','羊'],'秋':['鸡','猴','狗'],'冬':['鼠','猪','牛'] };
+    const ZODIAC_TO_SEASON = { '兔':'春','虎':'春','龙':'春','马':'夏','蛇':'夏','羊':'夏','鸡':'秋','猴':'秋','狗':'秋','鼠':'冬','猪':'冬','牛':'冬' };
+    const SEASON_CYCLE_MAP = { '春':'夏','夏':'秋','秋':'冬','冬':'春' };
+    const SEASON_STYLE_MAP = {
+        '春':{ cls:'card-spring', badgeBg:'#16a34a', label:'春(兔虎龙)' },
+        '夏':{ cls:'card-summer', badgeBg:'#dc2626', label:'夏(马蛇羊)' },
+        '秋':{ cls:'card-autumn', badgeBg:'#d97706', label:'秋(鸡猴狗)' },
+        '冬':{ cls:'card-winter', badgeBg:'#2563eb', label:'冬(鼠猪牛)' }
+    };
+    const LIUHE_GROUPS = [
+        { key:'鼠牛',label:'鼠合牛',zodiacs:['鼠','牛'] },{ key:'虎猪',label:'虎合猪',zodiacs:['虎','猪'] },
+        { key:'兔狗',label:'兔合狗',zodiacs:['兔','狗'] },{ key:'龙鸡',label:'龙合鸡',zodiacs:['龙','鸡'] },
+        { key:'蛇猴',label:'蛇合猴',zodiacs:['蛇','猴'] },{ key:'马羊',label:'马合羊',zodiacs:['马','羊'] }
+    ];
+    const ZODIAC_TO_LIUHE = { '鼠':'鼠牛','牛':'鼠牛','虎':'虎猪','猪':'虎猪','兔':'兔狗','狗':'兔狗','龙':'龙鸡','鸡':'龙鸡','蛇':'蛇猴','猴':'蛇猴','马':'马羊','羊':'马羊' };
+    const LIUHE_KEY_TO_LABEL = { '鼠牛':'鼠合牛','虎猪':'虎合猪','兔狗':'兔合狗','龙鸡':'龙合鸡','蛇猴':'蛇合猴','马羊':'马合羊' };
+    const LIUHE_COLOR_MAP = { '鼠牛':'#7e22ce','虎猪':'#0f766e','兔狗':'#c2410c','龙鸡':'#b45309','蛇猴':'#be185d','马羊':'#1d4ed8' };
+    const YINYANG_PAIR_GROUPS = [
+        { key:'虎鼠',label:'虎·鼠',zodiacs:['虎','鼠'] },{ key:'牛猪',label:'牛·猪',zodiacs:['牛','猪'] },
+        { key:'狗猴',label:'狗·猴',zodiacs:['狗','猴'] },{ key:'鸡羊',label:'鸡·羊',zodiacs:['鸡','羊'] },
+        { key:'马龙',label:'马·龙',zodiacs:['马','龙'] },{ key:'蛇兔',label:'蛇·兔',zodiacs:['蛇','兔'] }
+    ];
+    const ZODIAC_TO_YYPAIR = { '虎':'虎鼠','鼠':'虎鼠','牛':'牛猪','猪':'牛猪','狗':'狗猴','猴':'狗猴','鸡':'鸡羊','羊':'鸡羊','马':'马龙','龙':'马龙','蛇':'蛇兔','兔':'蛇兔' };
+    const CHONG_PAIR_GROUPS = [
+        { key:'鼠马',label:'鼠·马',zodiacs:['鼠','马'] },{ key:'牛羊',label:'牛·羊',zodiacs:['牛','羊'] },
+        { key:'虎猴',label:'虎·猴',zodiacs:['虎','猴'] },{ key:'兔鸡',label:'兔·鸡',zodiacs:['兔','鸡'] },
+        { key:'龙狗',label:'龙·狗',zodiacs:['龙','狗'] },{ key:'蛇猪',label:'蛇·猪',zodiacs:['蛇','猪'] }
+    ];
+    const ZODIAC_TO_CHONGPAIR = { '鼠':'鼠马','马':'鼠马','牛':'牛羊','羊':'牛羊','虎':'虎猴','猴':'虎猴','兔':'兔鸡','鸡':'兔鸡','龙':'龙狗','狗':'龙狗','蛇':'蛇猪','猪':'蛇猪' };
+    const LIUXIAO_PAIRS = [
+        { id:'jq_ys',label:'家禽 vs 野兽',a:{key:'家禽',name:'家禽',cls:'lx-jq',zodiacs:['牛','马','羊','鸡','狗','猪']},b:{key:'野兽',name:'野兽',cls:'lx-ys',zodiacs:['鼠','虎','兔','龙','蛇','猴']} },
+        { id:'tian_di',label:'天肖 vs 地肖',a:{key:'天肖',name:'天肖',cls:'lx-tian',zodiacs:['兔','马','猴','猪','牛','龙']},b:{key:'地肖',name:'地肖',cls:'lx-di',zodiacs:['鼠','虎','蛇','羊','鸡','狗']} },
+        { id:'yin_yang',label:'阴肖 vs 阳肖',a:{key:'阴肖',name:'阴肖',cls:'lx-yin',zodiacs:['鼠','龙','蛇','马','狗','猪']},b:{key:'阳肖',name:'阳肖',cls:'lx-yang',zodiacs:['牛','虎','兔','羊','猴','鸡']} },
+        { id:'bai_hei',label:'白肖 vs 黑肖',a:{key:'白肖',name:'白肖',cls:'lx-bai',zodiacs:['鼠','牛','虎','鸡','狗','猪']},b:{key:'黑肖',name:'黑肖',cls:'lx-hei',zodiacs:['兔','龙','蛇','马','羊','猴']} },
+        { id:'ji_xiong',label:'吉肖 vs 凶肖',a:{key:'吉肖',name:'吉肖',cls:'lx-ji',zodiacs:['兔','龙','蛇','马','羊','鸡']},b:{key:'凶肖',name:'凶肖',cls:'lx-xiong',zodiacs:['鼠','牛','虎','猴','狗','猪']} },
+        { id:'you_wu',label:'有边 vs 无边',a:{key:'有边',name:'有边',cls:'lx-jq',zodiacs:['龙','虎','马','兔','猴','鼠']},b:{key:'无边',name:'无边',cls:'lx-ys',zodiacs:['牛','蛇','羊','鸡','狗','猪']} },
+        { id:'qian_hou',label:'前肖 vs 后肖',a:{key:'前肖',name:'前肖',cls:'lx-tian',zodiacs:['鼠','牛','虎','兔','龙','蛇']},b:{key:'后肖',name:'后肖',cls:'lx-di',zodiacs:['马','羊','猴','鸡','狗','猪']} },
+        { id:'dan_shuang_bi',label:'单笔 vs 双笔',a:{key:'单笔',name:'单笔',cls:'lx-yin',zodiacs:['鼠','龙','马','蛇','鸡','猪']},b:{key:'双笔',name:'双笔',cls:'lx-yang',zodiacs:['虎','狗','兔','羊','猴','牛']} },
+        { id:'ri_ye',label:'日肖 vs 夜肖',a:{key:'日肖',name:'日肖',cls:'lx-bai',zodiacs:['兔','龙','蛇','马','羊','猴']},b:{key:'夜肖',name:'夜肖',cls:'lx-hei',zodiacs:['鼠','牛','虎','鸡','狗','猪']} },
+        { id:'nan_nv',label:'男肖 vs 女肖',a:{key:'男肖',name:'男肖',cls:'lx-ji',zodiacs:['鼠','牛','虎','龙','马','猴','狗']},b:{key:'女肖',name:'女肖',cls:'lx-xiong',zodiacs:['兔','蛇','羊','鸡','猪']} }
+    ];
+    const QQSH_GROUPS = [
+        { key:'琴',label:'琴肖',cls:'card-qqsh-qin',zodiacs:['鸡','兔','蛇'] },
+        { key:'棋',label:'棋肖',cls:'card-qqsh-qi',zodiacs:['鼠','牛','狗'] },
+        { key:'书',label:'书肖',cls:'card-qqsh-shu',zodiacs:['马','龙','虎'] },
+        { key:'画',label:'画肖',cls:'card-qqsh-hua',zodiacs:['羊','猴','猪'] }
+    ];
+    const ZODIAC_TO_QQSH = { '鸡':'琴','兔':'琴','蛇':'琴','鼠':'棋','牛':'棋','狗':'棋','马':'书','龙':'书','虎':'书','羊':'画','猴':'画','猪':'画' };
+    const waveGroups = {
+        red:redBalls, green:greenBalls, blue:blueBalls,
+        wx_jin:nayinWuxingBalls.jin, wx_mu:nayinWuxingBalls.mu, wx_shui:nayinWuxingBalls.shui, wx_huo:nayinWuxingBalls.huo, wx_tu:nayinWuxingBalls.tu,
+        b_dan:allBalls.filter(n=>parseInt(n)%2===1), b_shuang:allBalls.filter(n=>parseInt(n)%2===0),
+        b_da:allBalls.filter(n=>parseInt(n)>=25), b_xiao:allBalls.filter(n=>parseInt(n)<=24),
+        dxds_da_shuang:DXDS_BALLS['大双'], dxds_xiao_shuang:DXDS_BALLS['小双'],
+        dxds_da_dan:DXDS_BALLS['大单'], dxds_xiao_dan:DXDS_BALLS['小单']
+    };
+
+    function getLunarYearInfo(dateInput) {
+        let d = new Date();
+        if (typeof dateInput === 'string' && dateInput.trim()) {
+            const p = dateInput.trim().split(' ')[0].split('-');
+            if (p.length === 3) d = new Date(+p[0], +p[1]-1, +p[2], 12, 0, 0);
+        }
+        const gYear = d.getFullYear();
+        let lunarYear = gYear;
+        if (LUNAR_NEW_YEAR_DATES[gYear]) {
+            const [y,m,day] = LUNAR_NEW_YEAR_DATES[gYear].split('-').map(Number);
+            if (d < new Date(y, m-1, day)) lunarYear = gYear - 1;
+        }
+        const idx = ((lunarYear - 2020) % 12 + 12) % 12;
+        const orderedZodiacs = [];
+        for (let i = 0; i < 12; i++) orderedZodiacs.push(ZODIAC_CYCLE[(idx - i + 12) % 12]);
+        return { lunarYear, taiSui: ZODIAC_CYCLE[idx], orderedZodiacs };
+    }
+    function getBallColor(n) {
+        const f = String(n).padStart(2,'0');
+        if (redBalls.includes(f)) return { t:'红波', c:'ball-red', h:'#dc3545' };
+        if (blueBalls.includes(f)) return { t:'蓝波', c:'ball-blue', h:'#007aff' };
+        return { t:'绿波', c:'ball-green', h:'#28a745' };
+    }
+    function getWuxing(n) {
+        const f = String(n).padStart(2,'0');
+        if (nayinWuxingBalls.jin.includes(f)) return { t:'金', c:'jin' };
+        if (nayinWuxingBalls.mu.includes(f)) return { t:'木', c:'mu' };
+        if (nayinWuxingBalls.shui.includes(f)) return { t:'水', c:'shui' };
+        if (nayinWuxingBalls.huo.includes(f)) return { t:'火', c:'huo' };
+        return { t:'土', c:'tu' };
+    }
+    function getDetailInfo(n, dateStr) {
+        const num = parseInt(n, 10);
+        const color = getBallColor(num), wx = getWuxing(num);
+        const zodiac = getLunarYearInfo(dateStr).orderedZodiacs[(num - 1) % 12];
+        const season = ZODIAC_TO_SEASON[zodiac] || '春';
+        const liuhe = ZODIAC_TO_LIUHE[zodiac] || '鼠牛';
+        const dx = num === 49 ? '大' : (num >= 25 ? '大' : '小');
+        const ds = num === 49 ? '单' : (num % 2 !== 0 ? '单' : '双');
+        return {
+            color, wx, zodiac, season, liuhe, liuheLabel: LIUHE_KEY_TO_LABEL[liuhe],
+            yyPair: ZODIAC_TO_YYPAIR[zodiac] || '虎鼠',
+            chongPair: ZODIAC_TO_CHONGPAIR[zodiac] || '鼠马',
+            numStr: String(num).padStart(2,'0'), dxds: dx + ds
+        };
+    }
+    function getSeasonBallsForDate(dt) {
+        const li = getLunarYearInfo(dt);
+        const res = { '春':[],'夏':[],'秋':[],'冬':[] };
+        for (let n=1; n<=49; n++) res[ZODIAC_TO_SEASON[li.orderedZodiacs[(n-1)%12]]].push(String(n).padStart(2,'0'));
+        return res;
+    }
+    function getLiuheBallsForDate(dt) {
+        const li = getLunarYearInfo(dt);
+        const res = { '鼠牛':[],'虎猪':[],'兔狗':[],'龙鸡':[],'蛇猴':[],'马羊':[] };
+        for (let n=1; n<=49; n++) res[ZODIAC_TO_LIUHE[li.orderedZodiacs[(n-1)%12]]].push(String(n).padStart(2,'0'));
+        return res;
+    }
+    function renderDxdsBadge(dxds) {
+        const clsMap = {
+            '大双': 'dxds-da-shuang',
+            '小双': 'dxds-xiao-shuang',
+            '大单': 'dxds-da-dan',
+            '小单': 'dxds-xiao-dan'
+        };
+        const cls = clsMap[dxds] || 'dxds-xiao-dan';
+        return `<span class="dxds-tag ${cls}">${dxds}</span>`;
+    }
+    function renderLiuheBadge(k, label) {
+        return `<span class="tag" style="background:${LIUHE_COLOR_MAP[k] || '#7e22ce'};">${label || k}</span>`;
+    }
+    function renderBallChips(list) {
+        return (!list || !list.length) ? '<span style="color:#999;font-size:12px;">无</span>' : list.map(b => `<span class="m6-ball m6-ball-sm ${getBallColor(b).c}">${String(b).padStart(2,'0')}</span>`).join('');
+    }
+    function stepDateInput(id, delta, shouldRender) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        let d = el.value ? new Date(el.value + 'T12:00:00') : new Date();
+        d.setDate(d.getDate() + delta);
+        el.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        if (id === 'recordDate') { syncAccountingDynamicLabels(); runCalculation(); }
+        if (shouldRender) renderAll();
+    }
+    function switchTab(tabId, btnEl) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        document.getElementById('panel-' + tabId).classList.add('active');
+        if (tabId === 'accounting') { syncAccountingDynamicLabels(); updatePreview(); }
+        else renderAll();
+    }
+    function setStatWindow(winSize, btnEl) {
+        currentStatWindow = winSize;
+        document.querySelectorAll('.win-btn').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        renderAll();
+    }
+    function toggleThresholdUI() {
+        const s = document.getElementById('simStrategySelect').value;
+        document.getElementById('simProfitColHeader').innerText = STRATEGY_COL_HEADERS[s] || '模拟盈亏';
+    }
+
+    function computeDimensionWeights(subChrono, winN) {
+        const defaultW = { dxds: 1.0, color: 1.0, season: 1.0, wx: 1.0, liuhe: 1.0, rates: { dxds: 0, color: 0, season: 0, wx: 0, liuhe: 0 } };
+        if (!subChrono || subChrono.length < 4) return defaultW;
+        const startIdx = Math.max(1, subChrono.length - Math.max(6, winN));
+        let evalN = 0, hitDxds = 0, hitColor = 0, hitSeason = 0, hitWx = 0, hitLh = 0;
+        for (let i = startIdx; i < subChrono.length; i++) {
+            const prev = getDetailInfo(subChrono[i - 1].num, subChrono[i - 1].datetime);
+            const curr = getDetailInfo(subChrono[i].num, subChrono[i].datetime);
+            evalN++;
+            if (curr.dxds === prev.dxds) hitDxds++;
+            if (curr.color.t === prev.color.t) hitColor++;
+            if (curr.season === SEASON_CYCLE_MAP[prev.season] || curr.season === prev.season) hitSeason++;
+            if (curr.wx.t === wxShengMap[prev.wx.t] || curr.wx.t === prev.wx.t) hitWx++;
+            if (curr.liuhe === prev.liuhe) hitLh++;
+        }
+        if (!evalN) return defaultW;
+        const clampW = v => Math.max(0.65, Math.min(1.55, Number(v.toFixed(2))));
+        const rDxds = hitDxds / evalN, rColor = hitColor / evalN, rSeason = hitSeason / evalN, rWx = hitWx / evalN, rLh = hitLh / evalN;
+        return {
+            dxds: smartConfig.autoWeight ? clampW(rDxds / 0.25) : 1.0,
+            color: smartConfig.autoWeight ? clampW(rColor / 0.34) : 1.0,
+            season: smartConfig.autoWeight ? clampW(rSeason / 0.30) : 1.0,
+            wx: smartConfig.autoWeight ? clampW(rWx / 0.26) : 1.0,
+            liuhe: smartConfig.autoWeight ? clampW(rLh / 0.18) : 1.0,
+            rates: {
+                dxds: Math.round(rDxds * 100), color: Math.round(rColor * 100),
+                season: Math.round(rSeason * 100), wx: Math.round(rWx * 100), liuhe: Math.round(rLh * 100)
+            }
+        };
+    }
+
+    function computeSimulationSeries() {
+        let baseBet = Math.max(1, parseFloat(document.getElementById('baseBetInput')?.value || 50) || 50);
+        const strategy = document.getElementById('simStrategySelect')?.value || 'dxds_streak';
+        const preset = LADDER_PRESETS[document.getElementById('ladderSelect')?.value || 'fib6'] || LADDER_PRESETS.fib6;
+        const mults = preset.steps, maxSteps = mults.length;
+        let pauseAfter = parseInt(document.getElementById('pauseAfterMissInput')?.value || 0, 10) || 0;
+        let pauseSkip = Math.max(1, parseInt(document.getElementById('pauseSkipPeriodsInput')?.value || 2, 10) || 2);
+        let ladderIdx = 0, missStreak = 0, maxMiss = 0, breakers = 0, skipped = 0, simProfit = 0;
+        let peak = 0, maxDD = 0, betCnt = 0, hitCnt = 0, isPaused = false, pausedDone = 0;
+        const perRecordProfit = new Array(analysisRecords.length).fill(0);
+        const perRecordStatus = new Array(analysisRecords.length).fill('bet');
+        for (let step = analysisRecords.length - 1; step >= 0; step--) {
+            if (step < analysisRecords.length - 1) {
+                const prev = getDetailInfo(analysisRecords[step + 1].num, analysisRecords[step + 1].datetime);
+                const curr = getDetailInfo(analysisRecords[step].num, analysisRecords[step].datetime);
+                let isHit = false, ballCount = 12;
+                if (strategy === 'dxds_streak') { ballCount = prev.dxds === '大单' ? 13 : 12; isHit = curr.dxds === prev.dxds; }
+                else if (strategy === 'color_streak') { ballCount = waveCountsByColor[prev.color.t] || 16; isHit = curr.color.t === prev.color.t; }
+                else if (strategy === 'season_streak') { ballCount = (getSeasonBallsForDate(analysisRecords[step].datetime)[prev.season] || []).length || 12; isHit = curr.season === prev.season; }
+                else if (strategy === 'wx_streak') { ballCount = nayinWuxingBalls[wxNameToKey[prev.wx.t]].length; isHit = curr.wx.t === prev.wx.t; }
+                else if (strategy === 'liuhe_streak') { ballCount = (getLiuheBallsForDate(analysisRecords[step].datetime)[prev.liuhe] || []).length || 8; isHit = curr.liuhe === prev.liuhe; }
+                if (isPaused) {
+                    perRecordStatus[step] = 'paused'; pausedDone++; skipped++;
+                    if (pausedDone >= pauseSkip) { isPaused = false; pausedDone = 0; missStreak = 0; }
+                } else {
+                    betCnt++;
+                    const unit = baseBet * mults[ladderIdx], cost = unit * ballCount;
+                    if (isHit) {
+                        hitCnt++;
+                        const payout = strategy === 'dxds_streak' ? cost * 3.85 : unit * 47;
+                        const net = Math.round(payout - cost);
+                        perRecordProfit[step] = net; perRecordStatus[step] = 'hit';
+                        simProfit += net; missStreak = 0; ladderIdx = 0;
+                    } else {
+                        const net = -Math.round(cost);
+                        perRecordProfit[step] = net; perRecordStatus[step] = 'miss';
+                        simProfit += net; missStreak++;
+                        if (missStreak > maxMiss) maxMiss = missStreak;
+                        if (pauseAfter > 0 && missStreak >= pauseAfter) { isPaused = true; pausedDone = 0; ladderIdx = 0; }
+                        else { ladderIdx++; if (ladderIdx >= maxSteps) { breakers++; ladderIdx = 0; } }
+                    }
+                    if (simProfit > peak) peak = simProfit;
+                    maxDD = Math.max(maxDD, peak - simProfit);
+                }
+            }
+        }
+        return {
+            currentStep: ladderIdx, maxSteps, maxMissCount: maxMiss, breakerTriggers: breakers,
+            totalSkippedPeriods: skipped, isPaused, pausedPeriodsDone: pausedDone, pauseSkip,
+            baseBet, nextMult: mults[ladderIdx], suggestedBet: isPaused ? 0 : baseBet * mults[ladderIdx],
+            simProfit: Math.round(simProfit), maxDrawdown: Math.round(maxDD), betCount: betCnt, hitCount: hitCnt,
+            perRecordProfit, perRecordStatus, ladderName: preset.name
+        };
+    }
+
+    function updateMartingaleConsole() {
+        const sim = computeSimulationSeries();
+        window.__currentSmartSuggestedBet = sim.suggestedBet > 0 ? sim.suggestedBet : sim.baseBet;
+        document.getElementById('noStreakPeriods').innerText = sim.currentStep;
+        document.getElementById('maxLadderStepsDisplay').innerText = sim.maxSteps;
+        document.getElementById('maxMissPeriods').innerText = sim.maxMissCount;
+        document.getElementById('suggestedBetAmount').innerText = sim.suggestedBet;
+        document.getElementById('suggestedMultiplierText').innerText = sim.isPaused ? '(熔断冷静期·空仓观望)' : `(第${sim.currentStep+1}步·${sim.nextMult}倍)`;
+        const pEl = document.getElementById('simTotalProfit');
+        pEl.innerText = `${sim.simProfit >= 0 ? '+' : '-'}${Math.abs(sim.simProfit)} 元${sim.maxDrawdown ? ` · 最大回撤 -${sim.maxDrawdown}元` : ''}`;
+        pEl.style.color = sim.simProfit >= 0 ? '#16a34a' : '#dc2626';
+        document.getElementById('pauseCountBadge').innerText = `累计避险跳过：${sim.totalSkippedPeriods} 期`;
+        document.getElementById('breakerCountBadge').innerText = `阶梯熔断重置：${sim.breakerTriggers} 次`;
+        const pauseEl = document.getElementById('circuitBreakerPause');
+        if (sim.isPaused) { pauseEl.style.display = 'block'; pauseEl.innerHTML = `🧊 【连错熔断冷静期已激活】已跳过 ${sim.pausedPeriodsDone}/${sim.pauseSkip} 期，建议空仓观望。`; }
+        else pauseEl.style.display = 'none';
+        return sim;
+    }
+
+    function saveSimulationSnapshot() {
+        if (analysisRecords.length < 2) { alert('请至少录入 2 期数据后再保存快照！'); return; }
+        const sim = computeSimulationSeries();
+        const sel = document.getElementById('simStrategySelect');
+        simSnapshots.unshift({
+            id: Date.now(), time: new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),
+            strategy: sel.options[sel.selectedIndex].text.split('(')[0].trim(),
+            ladder: sim.ladderName.split(' ')[0], baseBet: sim.baseBet, profit: sim.simProfit,
+            dd: sim.maxDrawdown, rate: sim.betCount ? ((sim.hitCount/sim.betCount)*100).toFixed(1)+'%' : '0%', maxMiss: sim.maxMissCount
+        });
+        if (simSnapshots.length > 6) simSnapshots = simSnapshots.slice(0, 6);
+        localStorage.setItem(getKeys().snapKey, JSON.stringify(simSnapshots)); scheduleAutoSync('snapshot');
+        renderSnapshotsUI();
+        showToast(`📌 已保存【${REGION_TAG}】参数快照`);
+    }
+    function renderSnapshotsUI() {
+        const box = document.getElementById('snapshotListBox');
+        if (!box) return;
+        if (!simSnapshots.length) { box.innerHTML = '<div style="color:#64748b;font-size:11px;">暂无对比快照。</div>'; return; }
+        box.innerHTML = simSnapshots.map(s => `<div class="snapshot-item"><span><strong>[${s.time}] ${s.strategy}</strong> (${s.ladder}·基注${s.baseBet}) | 盈亏 <strong style="color:${s.profit>=0?'#16a34a':'#dc2626'}">${s.profit>=0?'+':''}${s.profit}</strong> | 回撤 -${s.dd} | 胜率 ${s.rate}</span><button type="button" class="btn-clear-bets" onclick="simSnapshots=simSnapshots.filter(x=>x.id!==${s.id});localStorage.setItem(getKeys().snapKey,JSON.stringify(simSnapshots));renderSnapshotsUI();">删</button></div>`).join('');
+    }
+    function analyzeSpecialBall() {
+        const num = parseInt(document.getElementById('numIn').value, 10);
+        if (isNaN(num) || num < 1 || num > 49) { alert('请输入 1-49 的有效特码！'); return; }
+        const dt = (document.getElementById('recDate').value || getTodayDateStr()).split(' ')[0];
+        const info = getDetailInfo(num, dt);
+        const box = document.getElementById('resAnalysis');
+        box.style.display = 'block';
+        box.innerHTML = `【${REGION_TAG}】特码 <span style="color:${info.color.h};font-size:20px;">${info.numStr}</span> | ${info.dxds} | 生肖：${info.zodiac} | ${info.color.t} · ${info.season}季 · <span class="tag ${info.wx.c}">${info.wx.t}</span> · ${renderLiuheBadge(info.liuhe, info.liuheLabel)}`;
+        analysisRecords = normalizeAndSortAnalysisRecords([{ datetime: dt, num }].concat(analysisRecords));
+        localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords)); scheduleAutoSync('analysis');
+        document.getElementById('numIn').value = '';
+        renderAll();
+        showToast(`✅ 已录入 ${REGION_TAG} ${dt} 特码 ${info.numStr}`);
+    }
+    function deleteAnalysisRec(idx) {
+        if (confirm(`确定删除这条${REGION_TAG}开奖记录吗？`)) {
+            analysisRecords.splice(idx, 1);
+            localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords)); scheduleAutoSync('analysis');
+            renderAll();
+        }
+    }
+    function clearAllAnalysis() {
+        if (confirm(`确定清空所有【${REGION_TAG}】开奖记录吗？`)) {
+            analysisRecords = []; localStorage.setItem(getKeys().analysisKey, '[]'); renderAll();
+        }
+    }
+    function exportAnalysisCSV() {
+        if (!analysisRecords.length) { alert(`暂无${REGION_TAG}历史数据可导出！`); return; }
+        const sim = computeSimulationSeries();
+        let csv = `\uFEFF地区,开奖日期,特码,大小单双,生肖,波色,四季,五行,六合,模拟盈亏\n`;
+        analysisRecords.forEach((r, i) => {
+            const inf = getDetailInfo(r.num, r.datetime);
+            csv += `${REGION_TAG},${r.datetime},${inf.numStr},${inf.dxds},${inf.zodiac},${inf.color.t},${inf.season}季,${inf.wx.t},${inf.liuheLabel},${sim.perRecordProfit[i]}\n`;
+        });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8;' }));
+        a.download = `${REGION_TAG}_六合彩开奖历史_${getTodayDateStr()}.csv`;
+        a.click();
+    }
+    function importAnalysisHistory(event) {
+        const file = event.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            try {
+                const txt = e.target.result.trim(); let imp = [];
+                if (file.name.toLowerCase().endsWith('.json')) {
+                    const data = JSON.parse(txt);
+                    imp = Array.isArray(data) ? data : (data.analysisRecords || []);
+                } else {
+                    txt.replace(/^\uFEFF/, '').split(/\r?\n/).forEach(line => {
+                        const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+                        const dIdx = cols.findIndex(c => /^\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(c));
+                        if (dIdx >= 0) {
+                            const dt = cols[dIdx].match(/(\d{4}[-/]\d{1,2}[-/]\d{1,2})/)[1].replace(/\//g, '-');
+                            for (let k = dIdx + 1; k < cols.length; k++) {
+                                const n = parseInt(cols[k].replace(/\D/g, ''), 10);
+                                if (n >= 1 && n <= 49) { imp.push({ datetime: dt, num: n }); break; }
+                            }
+                        }
+                    });
+                }
+                const norm = normalizeAndSortAnalysisRecords(imp);
+                if (!norm.length) { alert('未识别到有效开奖记录！'); return; }
+                const ov = confirm(`解析到 ${norm.length} 期数据。\n【确定】覆盖当前${REGION_TAG}数据；【取消】合并。`);
+                analysisRecords = ov ? norm : normalizeAndSortAnalysisRecords(norm.concat(analysisRecords));
+                localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords)); scheduleAutoSync('analysis');
+                renderAll(); showToast(`✅ 成功导入 ${norm.length} 期【${REGION_TAG}】历史`);
+            } catch { alert('解析失败！'); }
+            event.target.value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    function injectGroupToLedger(csvBalls, label, inputId) {
+        const inputEl = inputId ? document.getElementById(inputId) : null;
+        let amt = inputEl ? parseFloat(inputEl.value) : NaN;
+        if (isNaN(amt) || amt <= 0) {
+            amt = parseFloat(prompt(`请输入【${label}】单码金额 ($)：`, window.__currentSmartSuggestedBet || '50'));
+        }
+        if (isNaN(amt) || amt <= 0) return;
+        const map = parseBetsToMap(document.getElementById('betsDetail').value);
+        csvBalls.split(',').filter(Boolean).forEach(n => {
+            const k = String(n).padStart(2, '0');
+            map.set(k, (map.get(k) || 0) + amt);
+        });
+        document.getElementById('betsDetail').value = formatBetsMap(map);
+        switchTab('accounting', document.querySelectorAll('.tab-btn')[1]);
+        updatePreview();
+        showToast(`⚡ 已注入【${label}】单码 $${amt}`);
+    }
+
+    function makeStakeHtml(id, csvBalls, label, defaultAmt) {
+        const val = defaultAmt || window.__currentSmartSuggestedBet || 50;
+        return `<span class="inline-stake-wrap"><label style="margin:0;font-size:12px;color:#0f172a;">单注($)<input type="number" class="inline-stake-input" id="${id}" value="${val}" min="1" step="1"></label><button type="button" class="btn-inject-hot8" onclick="injectGroupToLedger('${csvBalls}','${label}','${id}')">⚡ 注入记账</button></span>`;
+    }
+
+    function renderAll() {
+        const sim = updateMartingaleConsole();
+        const sample = (currentStatWindow > 0 && analysisRecords.length > currentStatWindow) ? analysisRecords.slice(0, currentStatWindow) : analysisRecords;
+        const totalN = sample.length;
+
+        // 五维适应度权重更新
+        const chrono = [...analysisRecords].reverse();
+        const winN = currentStatWindow > 0 ? currentStatWindow : 15;
+        const dw = computeDimensionWeights(chrono, winN);
+        document.getElementById('wDxdsVal').innerText = dw.dxds.toFixed(2) + '×';
+        document.getElementById('wDxdsSub').innerText = `命中率 ${dw.rates.dxds}%`;
+        document.getElementById('wColorVal').innerText = dw.color.toFixed(2) + '×';
+        document.getElementById('wColorSub').innerText = `命中率 ${dw.rates.color}%`;
+        document.getElementById('wSeasonVal').innerText = dw.season.toFixed(2) + '×';
+        document.getElementById('wSeasonSub').innerText = `命中率 ${dw.rates.season}%`;
+        document.getElementById('wWxVal').innerText = dw.wx.toFixed(2) + '×';
+        document.getElementById('wWxSub').innerText = `命中率 ${dw.rates.wx}%`;
+        document.getElementById('wLhVal').innerText = dw.liuhe.toFixed(2) + '×';
+        document.getElementById('wLhSub').innerText = `命中率 ${dw.rates.liuhe}%`;
+
+        const renderCards = (id, keys, getKeyFn, metaFn) => {
+            const el = document.getElementById(id); if (!el) return;
+            const cnt = {}, omit = {};
+            keys.forEach(k => { cnt[k] = 0; omit[k] = analysisRecords.length; });
+            sample.forEach(r => { const k = getKeyFn(r); if (cnt[k] !== undefined) cnt[k]++; });
+            keys.forEach(k => {
+                for (let i = 0; i < analysisRecords.length; i++) if (getKeyFn(analysisRecords[i]) === k) { omit[k] = i; break; }
+            });
+            const minC = Math.min(...keys.map(k => cnt[k]));
+            el.innerHTML = keys.map(k => {
+                const m = metaFn(k);
+                const isC = totalN > 0 && cnt[k] === minC;
+                const pct = totalN > 0 ? ((cnt[k]/totalN)*100).toFixed(1) : '0.0';
+                return `<div class="stat-card ${m.cls}${isC?' is-coldest':''}">${isC?'<span class="cold-tag">❄️最冷</span>':''}<span class="omit-tag">漏${omit[k]}期</span>${m.label}<span class="stat-count">${cnt[k]} 次</span><span class="stat-sub">${pct}%</span></div>`;
+            }).join('');
+        };
+
+        renderCards('dxdsStatArea', ['大双','小双','大单','小单'], r => getDetailInfo(r.num, r.datetime).dxds, k => ({ label:k+(k==='大单'?'(13码)':'(12码)'), cls:k==='大双'?'card-da-shuang':k==='小双'?'card-xiao-shuang':k==='大单'?'card-da-dan':'card-xiao-dan' }));
+        renderCards('colorStatArea', ['红波','蓝波','绿波'], r => getDetailInfo(r.num, r.datetime).color.t, k => ({ label:k, cls:k==='红波'?'cc-red':k==='蓝波'?'cc-blue':'cc-green' }));
+        renderCards('seasonStatArea', ['春','夏','秋','冬'], r => getDetailInfo(r.num, r.datetime).season, k => ({ label:SEASON_STYLE_MAP[k].label, cls:SEASON_STYLE_MAP[k].cls }));
+        renderCards('statArea', ['金','木','水','火','土'], r => getDetailInfo(r.num, r.datetime).wx.t, k => ({ label:k, cls:'card-'+wxNameToKey[k] }));
+        renderCards('liuheStatArea', LIUHE_GROUPS.map(g=>g.key), r => getDetailInfo(r.num, r.datetime).liuhe, k => ({ label:LIUHE_KEY_TO_LABEL[k], cls:'card-lh' }));
+        renderCards('yyPairStatArea', YINYANG_PAIR_GROUPS.map(g=>g.key), r => getDetailInfo(r.num, r.datetime).yyPair, k => ({ label:k, cls:'card-yy' }));
+        renderCards('chongPairStatArea', CHONG_PAIR_GROUPS.map(g=>g.key), r => getDetailInfo(r.num, r.datetime).chongPair, k => ({ label:k, cls:'card-chong' }));
+        renderCards('qqshStatArea', QQSH_GROUPS.map(g=>g.key), r => ZODIAC_TO_QQSH[getDetailInfo(r.num, r.datetime).zodiac], k => ({ label:QQSH_GROUPS.find(g=>g.key===k).label, cls:QQSH_GROUPS.find(g=>g.key===k).cls }));
+        renderCards('tou5StatArea', ['0头','1头','2头','3头','4头'], r => Math.floor(r.num/10)+'头', k => ({ label:k, cls:'card-tou-'+k[0] }));
+        renderCards('wei10StatArea', ['0尾','1尾','2尾','3尾','4尾','5尾','6尾','7尾','8尾','9尾'], r => (r.num%10)+'尾', k => ({ label:k, cls:'card-wei' }));
+        renderCards('zodiac12StatArea', ZODIAC_CYCLE, r => getDetailInfo(r.num, r.datetime).zodiac, k => ({ label:k, cls:'card-duan-'+(ZODIAC_CYCLE.indexOf(k)%7) }));
+
+        const lxEl = document.getElementById('liuxiaoStatArea');
+        if (lxEl) {
+            lxEl.innerHTML = LIUXIAO_PAIRS.map(p => {
+                let cA = 0, cB = 0;
+                sample.forEach(r => { if (p.a.zodiacs.includes(getDetailInfo(r.num, r.datetime).zodiac)) cA++; else cB++; });
+                const pA = totalN ? ((cA/totalN)*100).toFixed(1) : '0.0', pB = totalN ? ((cB/totalN)*100).toFixed(1) : '0.0';
+                return `<div class="liuxiao-pair-card"><div class="liuxiao-pair-title"><span>${p.label}</span></div><div class="liuxiao-split-bar"><div class="liuxiao-half ${p.a.cls}">${p.a.name}<span class="lx-cnt">${cA}次</span><span class="lx-sub">${pA}%</span></div><div class="liuxiao-half ${p.b.cls}">${p.b.name}<span class="lx-cnt">${cB}次</span><span class="lx-sub">${pB}%</span></div></div></div>`;
+            }).join('');
+        }
+
+        const numEl = document.getElementById('numDimSummaryArea');
+        if (numEl) {
+            const buildDim = (title, keys, fn, clsArr) => {
+                const cnt = {}; keys.forEach(k => cnt[k] = 0);
+                sample.forEach(r => { const k = fn(parseInt(r.num,10)); if (cnt[k] !== undefined) cnt[k]++; });
+                const minC = Math.min(...keys.map(k => cnt[k]));
+                const colds = totalN ? keys.filter(k => cnt[k] === minC) : [];
+                return `<div class="num-dim-section-title"><span>${title}</span><span class="cold-summary-chip">最冷：${colds.join('、')||'-'}</span></div><div class="stat-container">${keys.map((k,i)=>`<div class="stat-card ${clsArr[i%clsArr.length]}">${k}<span class="stat-count">${cnt[k]} 次</span><span class="stat-sub">${totalN?((cnt[k]/totalN)*100).toFixed(1):'0.0'}%</span></div>`).join('')}</div>`;
+            };
+            numEl.innerHTML =
+                buildDim('门数 (1～5门)', ['1门','2门','3门','4门','5门'], n => (n<=9?'1':n<=19?'2':n<=29?'3':n<=39?'4':'5')+'门', ['card-men-0','card-men-1','card-men-2','card-men-3','card-men-4']) +
+                buildDim('段数 (1～7段)', ['1段','2段','3段','4段','5段','6段','7段'], n => Math.min(7,Math.floor((n-1)/7)+1)+'段', ['card-duan-0','card-duan-1','card-duan-2','card-duan-3','card-duan-4','card-duan-5','card-duan-6']) +
+                buildDim('合数 (01～13合)', Array.from({length:13},(_,i)=>String(i+1).padStart(2,'0')+'合'), n => String(Math.floor(n/10)+(n%10)).padStart(2,'0')+'合', ['card-he-a','card-he-b','card-he-c','card-he-d','card-he-e']);
+        }
+
+        const chipBox = document.getElementById('streakSummaryChips');
+        if (chipBox) {
+            const cur = document.getElementById('simStrategySelect')?.value || 'dxds_streak';
+            const defs = [
+                { key:'dxds_streak', label:'大小单双连开' },
+                { key:'color_streak', label:'波色连波' },
+                { key:'season_streak', label:'四季连季' },
+                { key:'wx_streak', label:'五行连行' },
+                { key:'liuhe_streak', label:'六合连组' }
+            ];
+            chipBox.innerHTML = defs.map(d => {
+                let target = '-', streak = 0;
+                if (analysisRecords.length) {
+                    const inf0 = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime);
+                    const getter = x => d.key==='dxds_streak'?x.dxds:d.key==='color_streak'?x.color.t:d.key==='season_streak'?x.season:d.key==='wx_streak'?x.wx.t:x.liuheLabel;
+                    target = getter(inf0);
+                    for (const r of analysisRecords) { if (getter(getDetailInfo(r.num, r.datetime)) === target) streak++; else break; }
+                }
+                return `<button type="button" onclick="document.getElementById('simStrategySelect').value='${d.key}';toggleThresholdUI();renderAll();" style="cursor:pointer;border:1.5px solid ${cur===d.key?'#2563eb':'#cbd5e1'};background:${cur===d.key?'#dbeafe':'#fff'};border-radius:8px;padding:6px 10px;text-align:left;font-size:12px;color:#0f172a;"><strong>${d.label}</strong> · 连开${streak}期<div style="font-size:11px;color:#475569;">目标：${target}</div></button>`;
+            }).join('');
+        }
+
+        // ==================== 完整版下期智能规律推导 ====================
+        const trendEl = document.getElementById('trendArea');
+        if (!analysisRecords.length) {
+            trendEl.innerHTML = `<div class="trend-box">暂无开奖数据，请录入${REGION_TAG}特码或导入历史数据后自动生成完整规律推导。</div>`;
+        } else {
+            const lat = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime);
+            const curDate = analysisRecords[0].datetime;
+            const sMap = getSeasonBallsForDate(curDate);
+            const lhMap = getLiuheBallsForDate(curDate);
+            const cBalls = lat.color.t === '红波' ? redBalls : (lat.color.t === '蓝波' ? blueBalls : greenBalls);
+            const nextSeason = SEASON_CYCLE_MAP[lat.season];
+            const sameSeasonBalls = sMap[lat.season] || [];
+            const nextSeasonBalls = sMap[nextSeason] || [];
+            const shengWx = wxShengMap[lat.wx.t], keWx = wxKeMap[lat.wx.t];
+            const sameWxBalls = nayinWuxingBalls[wxNameToKey[lat.wx.t]] || [];
+            const shengWxBalls = nayinWuxingBalls[wxNameToKey[shengWx]] || [];
+            const keWxBalls = nayinWuxingBalls[wxNameToKey[keWx]] || [];
+            const lhBalls = lhMap[lat.liuhe] || [];
+
+            // 连开计数
+            let sColor = 0, sSeason = 0, sWx = 0, sLh = 0, sDxds = 0;
+            for (const r of analysisRecords) { if (getDetailInfo(r.num, r.datetime).color.t === lat.color.t) sColor++; else break; }
+            for (const r of analysisRecords) { if (getDetailInfo(r.num, r.datetime).season === lat.season) sSeason++; else break; }
+            for (const r of analysisRecords) { if (getDetailInfo(r.num, r.datetime).wx.t === lat.wx.t) sWx++; else break; }
+            for (const r of analysisRecords) { if (getDetailInfo(r.num, r.datetime).liuhe === lat.liuhe) sLh++; else break; }
+            for (const r of analysisRecords) { if (getDetailInfo(r.num, r.datetime).dxds === lat.dxds) sDxds++; else break; }
+            const baseAmt = window.__currentSmartSuggestedBet || 50;
+
+            // Helper: compute hot (max count in sample) & cold (max omit in full analysisRecords)
+            const getHotCold = (keys, getKeyFn) => {
+                const cnt = {}, omit = {};
+                keys.forEach(k => { cnt[k] = 0; omit[k] = analysisRecords.length; });
+                sample.forEach(r => { const k = getKeyFn(r); if (cnt[k] !== undefined) cnt[k]++; });
+                keys.forEach(k => {
+                    for (let i = 0; i < analysisRecords.length; i++) {
+                        if (getKeyFn(analysisRecords[i]) === k) { omit[k] = i; break; }
+                    }
+                });
+                let hotKey = keys[0], hotCnt = -1, coldKey = keys[0], coldOmit = -1;
+                keys.forEach(k => {
+                    if (cnt[k] > hotCnt) { hotCnt = cnt[k]; hotKey = k; }
+                    if (omit[k] > coldOmit) { coldOmit = omit[k]; coldKey = k; }
+                });
+                return { hotKey, hotCnt, coldKey, coldOmit };
+            };
+
+            const getZodiacBallsForDate = (zodiacs, dt) => {
+                const li = getLunarYearInfo(dt);
+                const out = [];
+                for (let n = 1; n <= 49; n++) {
+                    if (zodiacs.includes(li.orderedZodiacs[(n - 1) % 12])) out.push(String(n).padStart(2, '0'));
+                }
+                return out;
+            };
+
+            const hcDxds = getHotCold(['大双','小双','大单','小单'], r => getDetailInfo(r.num, r.datetime).dxds);
+            const hcColor = getHotCold(['红波','蓝波','绿波'], r => getDetailInfo(r.num, r.datetime).color.t);
+            const colorBallsByName = { '红波': redBalls, '蓝波': blueBalls, '绿波': greenBalls };
+            const hcSeason = getHotCold(['春','夏','秋','冬'], r => getDetailInfo(r.num, r.datetime).season);
+            const hcWx = getHotCold(['金','木','水','火','土'], r => getDetailInfo(r.num, r.datetime).wx.t);
+            const hcLh = getHotCold(LIUHE_GROUPS.map(g => g.key), r => getDetailInfo(r.num, r.datetime).liuhe);
+
+            // 7️⃣ 六肖对六肖推导 rows (10 pairs)
+            const lxDeriveRowsHtml = LIUXIAO_PAIRS.map(p => {
+                const latSide = p.a.zodiacs.includes(lat.zodiac) ? p.a : p.b;
+                const oppSide = latSide === p.a ? p.b : p.a;
+                let streak = 0;
+                for (const r of analysisRecords) {
+                    const z = getDetailInfo(r.num, r.datetime).zodiac;
+                    if (latSide.zodiacs.includes(z)) streak++; else break;
+                }
+                const latBalls = getZodiacBallsForDate(latSide.zodiacs, curDate);
+                const oppBalls = getZodiacBallsForDate(oppSide.zodiacs, curDate);
+                return `<div class="lx-derive-row">• <strong>${p.label}：</strong>上期【<strong>${latSide.name}</strong>】（已连<strong>${streak}期</strong> · ${latBalls.length}码） | 反手【${oppSide.name}】（${oppBalls.length}码）<button type="button" class="btn-lx-chase" onclick="injectGroupToLedger('${latBalls.join(',')}','追${latSide.name}','')">追${latSide.name}</button><button type="button" class="btn-lx-defend" onclick="injectGroupToLedger('${oppBalls.join(',')}','防${oppSide.name}','')">防${oppSide.name}</button></div>`;
+            }).join('');
+
+            const lxAllKeys = [];
+            const lxKeyMeta = {};
+            LIUXIAO_PAIRS.forEach(p => {
+                lxAllKeys.push(p.a.key, p.b.key);
+                lxKeyMeta[p.a.key] = { name: p.a.name, zodiacs: p.a.zodiacs };
+                lxKeyMeta[p.b.key] = { name: p.b.name, zodiacs: p.b.zodiacs };
+            });
+            const lxCnt = {}, lxOmit = {};
+            lxAllKeys.forEach(k => { lxCnt[k] = 0; lxOmit[k] = analysisRecords.length; });
+            sample.forEach(r => {
+                const z = getDetailInfo(r.num, r.datetime).zodiac;
+                lxAllKeys.forEach(k => { if (lxKeyMeta[k].zodiacs.includes(z)) lxCnt[k]++; });
+            });
+            lxAllKeys.forEach(k => {
+                for (let i = 0; i < analysisRecords.length; i++) {
+                    if (lxKeyMeta[k].zodiacs.includes(getDetailInfo(analysisRecords[i].num, analysisRecords[i].datetime).zodiac)) { lxOmit[k] = i; break; }
+                }
+            });
+            let lxHotK = lxAllKeys[0], lxHotC = -1, lxColdK = lxAllKeys[0], lxColdO = -1;
+            lxAllKeys.forEach(k => {
+                if (lxCnt[k] > lxHotC) { lxHotC = lxCnt[k]; lxHotK = k; }
+                if (lxOmit[k] > lxColdO) { lxColdO = lxOmit[k]; lxColdK = k; }
+            });
+            const lxHotBalls = getZodiacBallsForDate(lxKeyMeta[lxHotK].zodiacs, curDate);
+            const lxColdBalls = getZodiacBallsForDate(lxKeyMeta[lxColdK].zodiacs, curDate);
+
+            trendEl.innerHTML = `<div class="trend-box">
+                <div>📌 <strong>${REGION_TAG}最新一期回顾：</strong>第 <strong style="color:#dc2626;">${lat.numStr}</strong> 号（生肖 <strong>${lat.zodiac}</strong> · <span style="color:${lat.color.h};font-weight:bold;">${lat.color.t}</span> · <span style="color:${SEASON_STYLE_MAP[lat.season].badgeBg};font-weight:bold;">${lat.season}季</span> · 五行 <strong>${lat.wx.t}</strong> · <span style="color:#7e22ce;font-weight:bold;">${lat.liuheLabel}</span> · <strong>${lat.dxds}</strong>）。当前：<strong>${lat.dxds}</strong>连${sDxds}期 · <strong>${lat.color.t}</strong>连${sColor}期 · <strong>${lat.season}季</strong>连${sSeason}期 · <strong>${lat.wx.t}</strong>连${sWx}期 · <strong>${lat.liuheLabel}</strong>连${sLh}期。</div>
+
+                <div class="shrink-row">
+                    <div style="font-weight:bold; color:#0369a1; margin-bottom:4px;">0️⃣ 🎲 大小单双形态推导与追连期注入（上期【${lat.dxds}】 · 权利权重 ${smartConfig.dxdsRights ? '已启用' : '已关闭'}）：</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>大双（12码 · 权重${smartConfig.w_ds.toFixed(1)}×）</strong>：${makeStakeHtml('grpAmt_dx_ds', DXDS_BALLS['大双'].join(','), '大双(12码)', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>小双（12码 · 权重${smartConfig.w_xs.toFixed(1)}×）</strong>：${makeStakeHtml('grpAmt_dx_xs', DXDS_BALLS['小双'].join(','), '小双(12码)', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>大单（13码 · 权重${smartConfig.w_dd.toFixed(1)}×）</strong>：${makeStakeHtml('grpAmt_dx_dd', DXDS_BALLS['大单'].join(','), '大单(13码)', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>小单（12码 · 权重${smartConfig.w_xd.toFixed(1)}×）</strong>：${makeStakeHtml('grpAmt_dx_xd', DXDS_BALLS['小单'].join(','), '小单(12码)', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>追连期【${lat.dxds}】(${DXDS_BALLS[lat.dxds].length}码)</strong>：${makeStakeHtml('grpAmt_dx_streak', DXDS_BALLS[lat.dxds].join(','), '追连'+lat.dxds, baseAmt)}</div>
+                    <div class="hc-ref-line">• <strong>近期热大小单双</strong>（【${hcDxds.hotKey}】·出现${hcDxds.hotCnt}次·${DXDS_BALLS[hcDxds.hotKey].length}码）：${renderBallChips(DXDS_BALLS[hcDxds.hotKey])}</div>
+                    <div class="hc-ref-line">• <strong>最冷遗漏大小单双</strong>（【${hcDxds.coldKey}】·已漏${hcDxds.coldOmit}期·${DXDS_BALLS[hcDxds.coldKey].length}码）：${renderBallChips(DXDS_BALLS[hcDxds.coldKey])}</div>
+                </div>
+
+                <div class="shrink-row">
+                    <div style="font-weight:bold; color:#1b5e20; margin-bottom:4px;">1️⃣ 🔴🔵🟢 三波推导：</div>
+                    <div>• <strong>追连波【${lat.color.t}】(${cBalls.length}码)</strong>：${renderBallChips(cBalls)} ${makeStakeHtml('grpAmt_color_streak', cBalls.join(','), '追连'+lat.color.t, baseAmt)}</div>
+                    <div class="hc-ref-line">• <strong>近期热波</strong>（【${hcColor.hotKey}】·出现${hcColor.hotCnt}次·${colorBallsByName[hcColor.hotKey].length}码）：${renderBallChips(colorBallsByName[hcColor.hotKey])}</div>
+                    <div class="hc-ref-line">• <strong>最冷遗漏波色</strong>（【${hcColor.coldKey}】·已漏${hcColor.coldOmit}期·${colorBallsByName[hcColor.coldKey].length}码）：${renderBallChips(colorBallsByName[hcColor.coldKey])}</div>
+                </div>
+
+                <div class="shrink-row">
+                    <div style="font-weight:bold; color:#0f766e; margin-bottom:4px;">2️⃣ 🌸☀️🍂❄️ 四季肖推导：</div>
+                    <div>• <strong>追连季【${lat.season}季】(${sameSeasonBalls.length}码)</strong>：${renderBallChips(sameSeasonBalls)} ${makeStakeHtml('grpAmt_s_same', sameSeasonBalls.join(','), lat.season+'季', baseAmt)}</div>
+                    <div style="margin-top:6px;">• <strong>顺季轮动【${lat.season}→${nextSeason}季】(${nextSeasonBalls.length}码)</strong>：${renderBallChips(nextSeasonBalls)} ${makeStakeHtml('grpAmt_s_next', nextSeasonBalls.join(','), '顺季'+nextSeason, baseAmt)}</div>
+                    <div class="hc-ref-line">• <strong>近期热季</strong>（【${hcSeason.hotKey}季】·出现${hcSeason.hotCnt}次·${(sMap[hcSeason.hotKey]||[]).length}码）：${renderBallChips(sMap[hcSeason.hotKey]||[])}</div>
+                    <div class="hc-ref-line">• <strong>最冷遗漏四季</strong>（【${hcSeason.coldKey}季】·已漏${hcSeason.coldOmit}期·${(sMap[hcSeason.coldKey]||[]).length}码）：${renderBallChips(sMap[hcSeason.coldKey]||[])}</div>
+                </div>
+
+                <div class="shrink-row">
+                    <div style="font-weight:bold; color:#b45309; margin-bottom:4px;">3️⃣ ☯️ 纳音五行推导（${lat.wx.t}生${shengWx} · ${lat.wx.t}克${keWx}）：</div>
+                    <div>• <strong>相生【${shengWx}】(${shengWxBalls.length}码)</strong>：${renderBallChips(shengWxBalls)} ${makeStakeHtml('grpAmt_wx_sheng', shengWxBalls.join(','), '五行生'+shengWx, baseAmt)}</div>
+                    <div style="margin-top:6px;">• <strong>相克【${keWx}】(${keWxBalls.length}码)</strong>：${renderBallChips(keWxBalls)} ${makeStakeHtml('grpAmt_wx_ke', keWxBalls.join(','), '五行克'+keWx, baseAmt)}</div>
+                    <div style="margin-top:6px;">• <strong>追连行【${lat.wx.t}】(${sameWxBalls.length}码)</strong>：${renderBallChips(sameWxBalls)} ${makeStakeHtml('grpAmt_wx_same', sameWxBalls.join(','), '五行'+lat.wx.t, baseAmt)}</div>
+                    <div class="hc-ref-line">• <strong>近期热行</strong>（【${hcWx.hotKey}】·出现${hcWx.hotCnt}次·${nayinWuxingBalls[wxNameToKey[hcWx.hotKey]].length}码）：${renderBallChips(nayinWuxingBalls[wxNameToKey[hcWx.hotKey]])}</div>
+                    <div class="hc-ref-line">• <strong>最冷遗漏五行</strong>（【${hcWx.coldKey}】·已漏${hcWx.coldOmit}期·${nayinWuxingBalls[wxNameToKey[hcWx.coldKey]].length}码）：${renderBallChips(nayinWuxingBalls[wxNameToKey[hcWx.coldKey]])}</div>
+                </div>
+
+                <div class="shrink-row">
+                    <div style="font-weight:bold; color:#6c3483; margin-bottom:4px;">4️⃣ 🤝 生肖六合双肖推导：</div>
+                    <div>• <strong>追六合【${lat.liuheLabel}】(${lhBalls.length}码)</strong>：${renderBallChips(lhBalls)} ${makeStakeHtml('grpAmt_lh_same', lhBalls.join(','), lat.liuheLabel, baseAmt)}</div>
+                    <div class="hc-ref-line">• <strong>近期热六合</strong>（【${LIUHE_KEY_TO_LABEL[hcLh.hotKey]}】·出现${hcLh.hotCnt}次·${(lhMap[hcLh.hotKey]||[]).length}码）：${renderBallChips(lhMap[hcLh.hotKey]||[])}</div>
+                    <div class="hc-ref-line">• <strong>最冷遗漏六合</strong>（【${LIUHE_KEY_TO_LABEL[hcLh.coldKey]}】·已漏${hcLh.coldOmit}期·${(lhMap[hcLh.coldKey]||[]).length}码）：${renderBallChips(lhMap[hcLh.coldKey]||[])}</div>
+                </div>
+
+                <div class="shrink-row">
+                    <div style="font-weight:bold; color:#0f4c81; margin-bottom:6px;"><span class="badge-num-box">7</span>⚖️ 六肖对六肖推导（基于上期生肖【${lat.zodiac}】）：</div>
+                    ${lxDeriveRowsHtml}
+                    <div class="hc-ref-line">• <strong>近期热六肖</strong>（【${lxKeyMeta[lxHotK].name}】·出现${lxHotC}次·${lxHotBalls.length}码）：${renderBallChips(lxHotBalls)}</div>
+                    <div class="hc-ref-line">• <strong>最冷遗漏六肖</strong>（【${lxKeyMeta[lxColdK].name}】·已漏${lxColdO}期·${lxColdBalls.length}码）：${renderBallChips(lxColdBalls)}</div>
+                </div>
+            </div>`;
+        }
+
+        const activeStrat = document.getElementById('simStrategySelect')?.value || 'dxds_streak';
+        const stratHlMap = {
+            dxds_streak:   { thId: 'thCol_dxds',   cls: 'col-hl-dxds' },
+            color_streak:  { thId: 'thCol_color',  cls: 'col-hl-color' },
+            season_streak: { thId: 'thCol_season', cls: 'col-hl-season' },
+            wx_streak:     { thId: 'thCol_wx',     cls: 'col-hl-wx' },
+            liuhe_streak:  { thId: 'thCol_liuhe',  cls: 'col-hl-liuhe' }
+        };
+        const activeHl = stratHlMap[activeStrat] || stratHlMap.color_streak;
+        const moveRight = !!document.getElementById('moveTargetColRight')?.checked;
+        const baseOrder = ['dxds_streak', 'color_streak', 'season_streak', 'wx_streak', 'liuhe_streak'];
+        const colOrder = moveRight
+            ? [...baseOrder.filter(k => k !== activeStrat), activeStrat]
+            : baseOrder;
+
+        const theadRow = document.getElementById('analysisTheadRow');
+        const colMeta = {
+            dxds_streak:   { thId: 'thCol_dxds',   label: '大小单双' },
+            color_streak:  { thId: 'thCol_color',  label: '波色' },
+            season_streak: { thId: 'thCol_season', label: '四季' },
+            wx_streak:     { thId: 'thCol_wx',     label: '五行' },
+            liuhe_streak:  { thId: 'thCol_liuhe',  label: '六合' }
+        };
+        if (theadRow) {
+            const profitLabel = document.getElementById('simProfitColHeader')?.innerText || '模拟盈亏';
+            const attrThs = colOrder.map(k => {
+                const m = colMeta[k];
+                const cls = k === activeStrat ? ` class="${activeHl.cls}"` : '';
+                return `<th id="${m.thId}"${cls}>${m.label}</th>`;
+            }).join('');
+            theadRow.innerHTML = `<th>开奖日期</th><th>特码</th><th>生肖</th>${attrThs}<th id="simProfitColHeader" class="${activeHl.cls}">${profitLabel}</th><th>操作</th>`;
+        }
+
+        const tdCls = (key) => activeStrat === key ? ` class="${activeHl.cls}"` : '';
+        const tbody = document.getElementById('analysisBody');
+        tbody.innerHTML = analysisRecords.map((r, i) => {
+            const inf = getDetailInfo(r.num, r.datetime);
+            const p = i === analysisRecords.length - 1 ? '<span style="color:#94a3b8;">首期</span>' : (sim.perRecordStatus[i]==='paused' ? '<span style="color:#1d4ed8;">⏸跳过</span>' : (sim.perRecordProfit[i]>0?`<span class="green">+${sim.perRecordProfit[i]}</span>`:`<span class="red">${sim.perRecordProfit[i]}</span>`));
+            const cellMap = {
+                dxds_streak:   `<td${tdCls('dxds_streak')}>${renderDxdsBadge(inf.dxds)}</td>`,
+                color_streak:  `<td${tdCls('color_streak')} style="color:${inf.color.h};font-weight:bold;">${inf.color.t}</td>`,
+                season_streak: `<td${tdCls('season_streak')}><span class="tag" style="background:${SEASON_STYLE_MAP[inf.season].badgeBg};">${inf.season}季</span></td>`,
+                wx_streak:     `<td${tdCls('wx_streak')}><span class="tag ${inf.wx.c}">${inf.wx.t}</span></td>`,
+                liuhe_streak:  `<td${tdCls('liuhe_streak')}>${renderLiuheBadge(inf.liuhe, inf.liuheLabel)}</td>`
+            };
+            const attrTds = colOrder.map(k => cellMap[k]).join('');
+            return `<tr><td>${r.datetime}</td><td><span class="m6-ball m6-ball-sm ${inf.color.c}">${inf.numStr}</span></td><td><strong>${inf.zodiac}</strong></td>${attrTds}<td class="${activeHl.cls}">${p}</td><td><button type="button" class="btn-danger" onclick="deleteAnalysisRec(${i})">删</button></td></tr>`;
+        }).join('');
+    }
+
+    function syncAccountingDynamicLabels() {}
+    function parseBetsToMap(str) {
+        const m = new Map();
+        (str || '').split(/[,，\s]+/).filter(Boolean).forEach(tok => {
+            const p = tok.split(/[-=]/);
+            if (p.length === 2) {
+                const n = parseInt(p[0],10), a = parseFloat(p[1]);
+                if (n >= 1 && n <= 49 && a > 0) { const k = String(n).padStart(2,'0'); m.set(k, (m.get(k)||0)+a); }
+            }
+        });
+        return m;
+    }
+    function formatBetsMap(map) { return Array.from(map.entries()).filter(([,a])=>a>0).sort((a,b)=>+a[0]-+b[0]).map(([n,a])=>`${n}=${a}`).join(', '); }
+    function handleManualBetsInput() { activeGroupBallMaps = {}; updatePreview(); }
+    function clearBetsDetail() {
+        document.querySelectorAll('.wave-chk').forEach(c => c.checked = false);
+        document.querySelectorAll('.amt-input').forEach(i => i.value = '');
+        activeGroupBallMaps = {};
+        const b = document.getElementById('betsDetail'); if (b) b.value = '';
+        updatePreview();
+    }
+    function copyBetsDetail(btn) {
+        const el = document.getElementById('betsDetail');
+        if (!el || !el.value.trim()) return;
+        navigator.clipboard?.writeText(el.value.trim());
+        btn.innerText = '✅ 已复制'; setTimeout(()=>btn.innerText='📋 复制明细', 1200);
+    }
+    function runCalculation() {
+        const dt = document.getElementById('recordDate')?.value || getTodayDateStr();
+        const sMap = getSeasonBallsForDate(dt), lhMap = getLiuheBallsForDate(dt);
+        const dyn = { season_spring:sMap['春'], season_summer:sMap['夏'], season_autumn:sMap['秋'], season_winter:sMap['冬'], 'lh_鼠牛':lhMap['鼠牛'], 'lh_虎猪':lhMap['虎猪'], 'lh_兔狗':lhMap['兔狗'], 'lh_龙鸡':lhMap['龙鸡'], 'lh_蛇猴':lhMap['蛇猴'], 'lh_马羊':lhMap['马羊'] };
+        const el = document.getElementById('betsDetail');
+        const cur = parseBetsToMap(el.value), nextGroups = {};
+        document.querySelectorAll('.wave-chk').forEach(chk => {
+            const k = chk.value, prev = activeGroupBallMaps[k] || {}, next = {};
+            if (chk.checked) {
+                const amt = parseFloat(document.getElementById('amt_'+k)?.value) || 0;
+                const grp = dyn[k] || waveGroups[k];
+                if (amt > 0 && grp) grp.forEach(n => next[n] = amt);
+            }
+            nextGroups[k] = next;
+            new Set([...Object.keys(prev), ...Object.keys(next)]).forEach(n => {
+                const d = (next[n]||0) - (prev[n]||0);
+                if (Math.abs(d) > 1e-6) { const v = (cur.get(n)||0)+d; if (v > 0) cur.set(n, v); else cur.delete(n); }
+            });
+        });
+        activeGroupBallMaps = nextGroups; el.value = formatBetsMap(cur); updatePreview();
+    }
+    function updateBallDisplay() {
+        const n = parseInt(document.getElementById('winBall').value, 10);
+        const c = document.getElementById('ballDisplayContainer');
+        c.innerHTML = (n>=1&&n<=49) ? `<div class="m6-ball ${getBallColor(n).c}">${String(n).padStart(2,'0')}</div>` : '';
+    }
+    function updatePreview() {
+        const bets = Array.from(parseBetsToMap(document.getElementById('betsDetail')?.value).entries());
+        const wb = parseInt(document.getElementById('winBall')?.value, 10);
+        const has = wb >= 1 && wb <= 49, wbStr = String(wb).padStart(2,'0');
+        let cost = 0, winAmt = 0;
+        bets.forEach(([n, a]) => { cost += a; if (has && n === wbStr) winAmt += a; });
+        const payout = has ? winAmt * 47 : 0, net = has ? payout - cost : 0;
+        document.getElementById('preCount').innerText = bets.length + ' 个';
+        document.getElementById('preCost').innerText = '$' + cost.toFixed(0);
+        document.getElementById('preWinBet').innerText = has ? '$'+winAmt.toFixed(0) : '待开奖';
+        document.getElementById('prePayout').innerText = has ? '$'+payout.toFixed(0) : '待开奖';
+        const netEl = document.getElementById('preNet');
+        netEl.innerText = has ? `${net>=0?'+':''}$${net.toFixed(0)}` : (bets.length ? `⏳ 待开奖` : '$0');
+        netEl.className = has ? (net>=0?'green':'red') : '';
+    }
+    function addRecord() {
+        const dt = document.getElementById('recordDate').value;
+        const betsStr = document.getElementById('betsDetail').value.trim();
+        const rawW = document.getElementById('winBall').value.trim();
+        const bets = Array.from(parseBetsToMap(betsStr).entries());
+        if (!dt || !bets.length) { alert('请选择日期并填写有效下注！'); return; }
+        let cost = 0, winAmt = 0; bets.forEach(([n,a]) => { cost += a; });
+        const isPend = rawW === '';
+        const wbStr = isPend ? '' : String(parseInt(rawW,10)).padStart(2,'0');
+        if (!isPend) bets.forEach(([n,a]) => { if (n === wbStr) winAmt += a; });
+        const payout = isPend ? 0 : winAmt * 47;
+        historyRecords.unshift({ id: Date.now(), date: dt, betsText: betsStr, winBall: wbStr, status: isPend?'pending':'settled', cost, payout, net: isPend?-cost:payout-cost });
+        localStorage.setItem(getKeys().historyKey, JSON.stringify(historyRecords)); scheduleAutoSync('history');
+        renderTable(); clearBetsDetail(); document.getElementById('winBall').value = ''; updateBallDisplay(); updatePreview();
+        showToast(`✅ 【${REGION_TAG}】记录已保存`);
+    }
+    function settlePendingRecord(id) {
+        const rec = historyRecords.find(r => r.id === id); if (!rec) return;
+        const n = parseInt(prompt(`请输入 ${rec.date}【${REGION_TAG}】开奖特码 (1-49)：`), 10);
+        if (isNaN(n) || n < 1 || n > 49) return;
+        const wb = String(n).padStart(2,'0');
+        let winAmt = 0; parseBetsToMap(rec.betsText).forEach((a, k) => { if (k === wb) winAmt += a; });
+        rec.winBall = wb; rec.status = 'settled'; rec.payout = winAmt * 47; rec.net = rec.payout - rec.cost;
+        localStorage.setItem(getKeys().historyKey, JSON.stringify(historyRecords)); scheduleAutoSync('history');
+        renderTable(); showToast(`✅ 已结算特码 ${wb}`);
+    }
+    function deleteRecord(id) {
+        if (confirm(`确定删除这条${REGION_TAG}投注记录吗？`)) {
+            historyRecords = historyRecords.filter(r => r.id !== id);
+            localStorage.setItem(getKeys().historyKey, JSON.stringify(historyRecords)); scheduleAutoSync('history');
+            renderTable();
+        }
+    }
+    function clearAllData() {
+        if (confirm(`确定清空所有【${REGION_TAG}】投注流水吗？`)) {
+            historyRecords = []; localStorage.removeItem(getKeys().historyKey); scheduleAutoSync('clear_history'); renderTable();
+        }
+    }
+    function exportBackupJSON() {
+        const payload = { version:'v7.1-unified', region:REGION_TAG, exportedAt:new Date().toISOString(), historyRecords, analysisRecords, simSnapshots, smartConfig };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)], {type:'application/json'}));
+        a.download = `${REGION_TAG}_六合彩全量备份_v6_4_${getTodayDateStr()}.json`;
+        a.click();
+    }
+    function importBackupJSON(e) {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+            try {
+                const p = JSON.parse(ev.target.result);
+                if (Array.isArray(p.historyRecords)) { historyRecords = p.historyRecords; localStorage.setItem(getKeys().historyKey, JSON.stringify(historyRecords)); scheduleAutoSync('history'); }
+                if (Array.isArray(p.analysisRecords)) { analysisRecords = normalizeAndSortAnalysisRecords(p.analysisRecords); localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords)); scheduleAutoSync('analysis'); }
+                renderAll(); renderTable(); showToast(`✅ 【${REGION_TAG}】备份已恢复`);
+            } catch { alert('备份格式错误'); }
+            e.target.value = '';
+        };
+        r.readAsText(f);
+    }
+    function exportToExcel() {
+        let csv = `\uFEFF地区,日期,下注组合,特码,状态,成本,派彩,净盈亏\n`;
+        historyRecords.forEach(r => { csv += `${REGION_TAG},${r.date},"${r.betsText}",${r.winBall||'待开'},${r.status},${r.cost},${r.payout},${r.net}\n`; });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'}));
+        a.download = `${REGION_TAG}_六合彩账本_${getTodayDateStr()}.csv`; a.click();
+    }
+    let allBetsExpanded = false;
+    function toggleBetsRow(btn) {
+        const cell = btn.closest('.bets-cell');
+        if (!cell) return;
+        const isOpen = cell.classList.toggle('is-open');
+        btn.innerText = isOpen ? '收起 ▲' : '展开 ▼';
+    }
+    function toggleAllBetsRows(btn) {
+        allBetsExpanded = !allBetsExpanded;
+        if (btn) btn.innerText = allBetsExpanded ? '全部收起' : '全部展开';
+        renderTable();
+    }
+    function escapeHtmlAttr(str) {
+        return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function renderTable() {
+        const tbody = document.getElementById('historyTableBody');
+        let cSum = 0, pSum = 0, nSum = 0;
+        tbody.innerHTML = historyRecords.map(r => {
+            const pend = r.status === 'pending';
+            cSum += r.cost || 0; if (!pend) { pSum += r.payout || 0; nSum += r.net || 0; }
+            const rawText = String(r.betsText || '');
+            const count = rawText.split(/[,，\s]+/).filter(s => s.includes('=') || s.includes('-')).length;
+            const safeText = escapeHtmlAttr(rawText);
+            const openCls = allBetsExpanded ? ' is-open' : '';
+            const btnLabel = allBetsExpanded ? '收起 ▲' : `展开${count ? ` (${count}码)` : ''} ▼`;
+            return `<tr><td>${r.date}</td><td class="bets-cell${openCls}"><div class="bets-collapsed">${safeText}</div><div class="bets-expanded-box">${safeText}</div><button type="button" class="bets-toggle-btn" onclick="toggleBetsRow(this)">${btnLabel}</button></td><td>${pend?'<span class="pending-badge">待开</span>':`<span class="m6-ball m6-ball-sm ${getBallColor(r.winBall).c}">${r.winBall}</span>`}</td><td>$${r.cost.toFixed(0)}</td><td>${pend?'-':'$'+r.payout.toFixed(0)}</td><td class="${pend?'':(r.net>=0?'green':'red')}">${pend?'待结':(r.net>=0?'+':'')+'$'+r.net.toFixed(0)}</td><td>${pend?`<button type="button" class="btn-settle" onclick="settlePendingRecord(${r.id})">结算</button>`:''}<button type="button" class="btn-danger" onclick="deleteRecord(${r.id})">删</button></td></tr>`;
+        }).join('');
+        document.getElementById('totalCostAll').innerText = '$' + cSum.toFixed(0);
+        document.getElementById('totalPayoutAll').innerText = '$' + pSum.toFixed(0);
+        const ne = document.getElementById('netProfitAll');
+        ne.innerText = `${nSum>=0?'+':''}$${nSum.toFixed(0)}`;
+        ne.className = 'stat-val ' + (nSum>=0?'green':'red');
+    }
+
+    // ==================== 云端两步备份 & 自动同步 ====================
+    function getSyncToken() {
+        let token = sessionStorage.getItem("m6_sync_token") || "";
+        if (!token) {
+            token = prompt("请输入云端同步口令（仅当前标签页会话保存）：") || "";
+            if (token) sessionStorage.setItem("m6_sync_token", token);
+        }
+        return token;
+    }
+    function getRegionParam() { return REGION_TAG === "澳门" ? "mo" : "hk"; }
+
+    async function cloudPushBackup() {
+        const token = getSyncToken(); if (!token) return;
+        const region = getRegionParam();
+        try {
+            const res = await fetch(`/api/sync?region=${region}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Sync-Token": token },
+                body: JSON.stringify({ historyRecords, analysisRecords, simSnapshots }),
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.ok) { sessionStorage.removeItem("m6_sync_token"); alert("上传失败：" + (out.error || res.status)); return; }
+            _lastSyncedDigest[region] = JSON.stringify(buildSyncPayloadForCurrentRegion());
+            setAutoSyncStatusText("自动同步：已同步", "#15803d");
+            showToast(`☁️ 已同步【${REGION_TAG}】备份 (${out.updatedAt})`);
+        } catch (err) { alert("上传失败：" + (err && err.message ? err.message : err)); }
+    }
+
+    async function cloudPullBackup() {
+        const token = getSyncToken(); if (!token) return;
+        const region = getRegionParam();
+        try {
+            const res = await fetch(`/api/sync?region=${region}`, { headers: { "X-Sync-Token": token } });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.ok) { sessionStorage.removeItem("m6_sync_token"); alert("拉取失败：" + (out.error || res.status)); return; }
+            if (!out.data) { alert(`云端暂无【${REGION_TAG}】备份`); return; }
+            const k = getKeys();
+            if (Array.isArray(out.data.historyRecords)) { historyRecords = out.data.historyRecords; localStorage.setItem(k.historyKey, JSON.stringify(historyRecords)); }
+            if (Array.isArray(out.data.analysisRecords)) { analysisRecords = normalizeAndSortAnalysisRecords(out.data.analysisRecords); localStorage.setItem(k.analysisKey, JSON.stringify(analysisRecords)); }
+            if (Array.isArray(out.data.simSnapshots)) { simSnapshots = out.data.simSnapshots; localStorage.setItem(k.snapKey, JSON.stringify(simSnapshots)); }
+            renderAll(); renderTable(); renderSnapshotsUI(); updatePreview();
+            _lastSyncedDigest[region] = JSON.stringify(buildSyncPayloadForCurrentRegion());
+            setAutoSyncStatusText("自动同步：已恢复", "#15803d");
+            showToast(`☁️ 已从云端恢复【${REGION_TAG}】数据`);
+        } catch (err) { alert("拉取失败：" + (err && err.message ? err.message : err)); }
+    }
+
+    async function cloudPushAnalysis() {
+        const token = getSyncToken(); if (!token) return;
+        const region = getRegionParam();
+        try {
+            let existingHistory = historyRecords, existingSnaps = simSnapshots;
+            try {
+                const getRes = await fetch(`/api/sync?region=${region}`, { headers: { "X-Sync-Token": token } });
+                if (getRes.ok) {
+                    const getOut = await getRes.json().catch(() => ({}));
+                    if (getOut && getOut.ok && getOut.data) {
+                        if (Array.isArray(getOut.data.historyRecords) && !existingHistory.length) existingHistory = getOut.data.historyRecords;
+                        if (Array.isArray(getOut.data.simSnapshots) && !existingSnaps.length) existingSnaps = getOut.data.simSnapshots;
+                    }
+                }
+            } catch (_) {}
+            const res = await fetch(`/api/sync?region=${region}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Sync-Token": token },
+                body: JSON.stringify({ historyRecords: existingHistory, analysisRecords, simSnapshots: existingSnaps }),
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.ok) { sessionStorage.removeItem("m6_sync_token"); alert("上传历史失败：" + (out.error || res.status)); return; }
+            showToast(`☁️ 已同步【${REGION_TAG}】开奖历史 (${out.updatedAt})`);
+        } catch (err) { alert("上传历史失败：" + (err && err.message ? err.message : err)); }
+    }
+
+    async function cloudPullAnalysis() {
+        const token = getSyncToken(); if (!token) return;
+        const region = getRegionParam();
+        try {
+            const res = await fetch(`/api/sync?region=${region}`, { headers: { "X-Sync-Token": token } });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.ok) { sessionStorage.removeItem("m6_sync_token"); alert("恢复历史失败：" + (out.error || res.status)); return; }
+            if (!out.data || !Array.isArray(out.data.analysisRecords)) { alert(`云端暂无【${REGION_TAG}】开奖历史`); return; }
+            analysisRecords = normalizeAndSortAnalysisRecords(out.data.analysisRecords);
+            localStorage.setItem(getKeys().analysisKey, JSON.stringify(analysisRecords));
+            renderAll();
+            showToast(`☁️ 已从云端恢复【${REGION_TAG}】开奖历史`);
+        } catch (err) { alert("恢复历史失败：" + (err && err.message ? err.message : err)); }
+    }
+
+    let autoSyncEnabled = localStorage.getItem("m6_auto_sync_enabled") !== "0";
+    let _autoSyncTimer = null, _autoSyncInFlight = false;
+    let _lastSyncedDigest = { hk: "", mo: "" };
+
+    function setAutoSyncStatusText(text, color) {
+        document.querySelectorAll(".auto-sync-status").forEach(el => { el.innerText = text; if (color) el.style.color = color; });
+    }
+    function toggleAutoSync() {
+        autoSyncEnabled = !autoSyncEnabled;
+        localStorage.setItem("m6_auto_sync_enabled", autoSyncEnabled ? "1" : "0");
+        updateAutoSyncButtons();
+        showToast(autoSyncEnabled ? "🔄 已开启自动云端同步（防抖2.5秒）" : "⏸️ 已暂停自动云端同步");
+        if (autoSyncEnabled) scheduleAutoSync("toggle");
+    }
+    function updateAutoSyncButtons() {
+        document.querySelectorAll(".btn-auto-sync-toggle").forEach(btn => {
+            btn.innerText = autoSyncEnabled ? "🔄 自动同步：开" : "⏸️ 自动同步：关";
+            btn.style.backgroundColor = autoSyncEnabled ? "#0f766e" : "#64748b";
+            btn.style.borderColor = autoSyncEnabled ? "#0f766e" : "#64748b";
+            btn.style.color = "#ffffff";
+        });
+    }
+    function buildSyncPayloadForCurrentRegion() { return { historyRecords, analysisRecords, simSnapshots }; }
+    function scheduleAutoSync(reason) {
+        if (!autoSyncEnabled) return;
+        const token = sessionStorage.getItem("m6_sync_token") || "";
+        if (!token) { setAutoSyncStatusText("自动同步：待输入口令", "#b45309"); return; }
+        clearTimeout(_autoSyncTimer);
+        setAutoSyncStatusText("自动同步：排队中...", "#0284c7");
+        _autoSyncTimer = setTimeout(() => runAutoSyncNow(reason || "change"), 2500);
+    }
+    async function runAutoSyncNow(reason) {
+        if (!autoSyncEnabled || _autoSyncInFlight) return;
+        const token = sessionStorage.getItem("m6_sync_token") || ""; if (!token) return;
+        const region = getRegionParam(), digest = JSON.stringify(buildSyncPayloadForCurrentRegion());
+        if (digest === _lastSyncedDigest[region]) { setAutoSyncStatusText("自动同步：已最新", "#15803d"); return; }
+        _autoSyncInFlight = true; setAutoSyncStatusText("自动同步：上传中...", "#0284c7");
+        try {
+            const res = await fetch(`/api/sync?region=${region}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Sync-Token": token },
+                body: digest,
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.ok) {
+                if (res.status === 401) { sessionStorage.removeItem("m6_sync_token"); setAutoSyncStatusText("自动同步：口令失效", "#dc2626"); }
+                else setAutoSyncStatusText("自动同步：失败", "#dc2626");
+                return;
+            }
+            _lastSyncedDigest[region] = digest;
+            setAutoSyncStatusText(`自动同步：已同步 ${new Date().toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}`, "#15803d");
+        } catch (_) { setAutoSyncStatusText("自动同步：网络重试待命", "#b45309"); }
+        finally { _autoSyncInFlight = false; }
+    }
+    async function silentPullOnLoad() {
+        if (!autoSyncEnabled) return;
+        const token = sessionStorage.getItem("m6_sync_token") || "";
+        if (!token) { setAutoSyncStatusText("自动同步：首次上传后自动记口令", "#475569"); return; }
+        const region = getRegionParam();
+        try {
+            const res = await fetch(`/api/sync?region=${region}`, { headers: { "X-Sync-Token": token } });
+            if (!res.ok) return;
+            const out = await res.json().catch(() => ({}));
+            if (!out || !out.ok || !out.data) return;
+            const k = getKeys(); let changed = false;
+            if (Array.isArray(out.data.historyRecords) && out.data.historyRecords.length) { historyRecords = out.data.historyRecords; localStorage.setItem(k.historyKey, JSON.stringify(historyRecords)); changed = true; }
+            if (Array.isArray(out.data.analysisRecords) && out.data.analysisRecords.length) { analysisRecords = normalizeAndSortAnalysisRecords(out.data.analysisRecords); localStorage.setItem(k.analysisKey, JSON.stringify(analysisRecords)); changed = true; }
+            if (Array.isArray(out.data.simSnapshots) && out.data.simSnapshots.length) { simSnapshots = out.data.simSnapshots; localStorage.setItem(k.snapKey, JSON.stringify(simSnapshots)); changed = true; }
+            if (changed) {
+                _lastSyncedDigest[region] = JSON.stringify(buildSyncPayloadForCurrentRegion());
+                renderAll(); renderTable(); renderSnapshotsUI(); updatePreview();
+                setAutoSyncStatusText("自动同步：启动已拉取最新", "#15803d");
+            }
+        } catch (_) {}
+    }
+
+    window.onload = function() {
+        const today = getTodayDateStr();
+        document.getElementById('recDate').value = today;
+        document.getElementById('recordDate').value = today;
+        loadRegionData();
+        updateRegionUI();
+        toggleThresholdUI();
+        renderAll();
+        renderTable();
+        renderSnapshotsUI();
+        updatePreview();
+        updateAutoSyncButtons();
+        silentPullOnLoad();
+    };
+</script>
+</body>
+</html>
