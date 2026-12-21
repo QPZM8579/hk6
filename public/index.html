@@ -1712,52 +1712,66 @@
                 <div>📌 <strong>${REGION_TAG}最新一期回顾：</strong>第 <strong style="color:#dc2626;">${lat.numStr}</strong> 号（生肖 <strong>${lat.zodiac}</strong> · <span style="color:${lat.color.h};font-weight:bold;">${lat.color.t}</span> · <span style="color:${SEASON_STYLE_MAP[lat.season].badgeBg};font-weight:bold;">${lat.season}季</span> · 五行 <strong>${lat.wx.t}</strong> · <span style="color:#7e22ce;font-weight:bold;">${lat.liuheLabel}</span> · <strong>${lat.dxds}</strong>）。当前：<strong>${lat.dxds}</strong>连${sDxds}期 · <strong>${lat.color.t}</strong>连${sColor}期 · <strong>${lat.season}季</strong>连${sSeason}期 · <strong>${lat.wx.t}</strong>连${sWx}期 · <strong>${lat.liuheLabel}</strong>连${sLh}期。</div>
 
                 <div class="shrink-row">
-                    <div style="font-weight:bold; color:#0369a1; margin-bottom:4px;">0️⃣ 🎲 大小单双形态推导与追连期注入（上期【${lat.dxds}】 · 权利权重 ${smartConfig.dxdsRights ? '已启用' : '已关闭'}）：</div>
+                    <div style="font-weight:bold; color:#0369a1; margin-bottom:4px;">1️⃣ 🎲 大小单双形态推导与追连期注入（上期【${lat.dxds}】 · 权利权重 ${smartConfig.dxdsRights ? '已启用' : '已关闭'}）：</div>
                     <div style="margin:4px 0; font-size:12px;">• <strong>大双（12码 · 权重${smartConfig.w_ds.toFixed(1)}×）</strong>：${makeStakeHtml('grpAmt_dx_ds', DXDS_BALLS['大双'].join(','), '大双(12码)', baseAmt)}</div>
                     <div style="margin:4px 0; font-size:12px;">• <strong>小双（12码 · 权重${smartConfig.w_xs.toFixed(1)}×）</strong>：${makeStakeHtml('grpAmt_dx_xs', DXDS_BALLS['小双'].join(','), '小双(12码)', baseAmt)}</div>
                     <div style="margin:4px 0; font-size:12px;">• <strong>大单（13码 · 权重${smartConfig.w_dd.toFixed(1)}×）</strong>：${makeStakeHtml('grpAmt_dx_dd', DXDS_BALLS['大单'].join(','), '大单(13码)', baseAmt)}</div>
                     <div style="margin:4px 0; font-size:12px;">• <strong>小单（12码 · 权重${smartConfig.w_xd.toFixed(1)}×）</strong>：${makeStakeHtml('grpAmt_dx_xd', DXDS_BALLS['小单'].join(','), '小单(12码)', baseAmt)}</div>
                     <div style="margin:4px 0; font-size:12px;">• <strong>追连期【${lat.dxds}】(${DXDS_BALLS[lat.dxds].length}码)</strong>：${makeStakeHtml('grpAmt_dx_streak', DXDS_BALLS[lat.dxds].join(','), '追连'+lat.dxds, baseAmt)}</div>
-                    <div class="hc-ref-line">• <strong>近期热大小单双</strong>（【${hcDxds.hotKey}】·出现${hcDxds.hotCnt}次·${DXDS_BALLS[hcDxds.hotKey].length}码）：${renderBallChips(DXDS_BALLS[hcDxds.hotKey])}</div>
-                    <div class="hc-ref-line">• <strong>最冷遗漏大小单双</strong>（【${hcDxds.coldKey}】·已漏${hcDxds.coldOmit}期·${DXDS_BALLS[hcDxds.coldKey].length}码）：${renderBallChips(DXDS_BALLS[hcDxds.coldKey])}</div>
+                    <div class="hc-ref-line">• <strong>近期热大小单双</strong>（【${hcDxds.hotKey}】·出现${hcDxds.hotCnt}次·${DXDS_BALLS[hcDxds.hotKey].length}码）：${renderBallChips(DXDS_BALLS[hcDxds.hotKey])} ${makeStakeHtml('grpAmt_dx_hot', DXDS_BALLS[hcDxds.hotKey].join(','), '热'+hcDxds.hotKey, baseAmt)}</div>
+                    <div class="hc-ref-line">• <strong>最冷遗漏大小单双</strong>（【${hcDxds.coldKey}】·已漏${hcDxds.coldOmit}期·${DXDS_BALLS[hcDxds.coldKey].length}码）：${renderBallChips(DXDS_BALLS[hcDxds.coldKey])} ${makeStakeHtml('grpAmt_dx_cold', DXDS_BALLS[hcDxds.coldKey].join(','), '冷'+hcDxds.coldKey, baseAmt)}</div>
                 </div>
-
                 <div class="shrink-row">
-                    <div style="font-weight:bold; color:#1b5e20; margin-bottom:4px;">1️⃣ 🔴🔵🟢 三波推导：</div>
+                    <div style="font-weight:bold; color:#1b5e20; margin-bottom:4px;">2️⃣ 🔴🔵🟢 三波推导与注入记账：</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>红波 (${redBalls.length}码)</strong>：${renderBallChips(redBalls)} ${makeStakeHtml('grpAmt_color_red', redBalls.join(','), '红波', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>蓝波 (${blueBalls.length}码)</strong>：${renderBallChips(blueBalls)} ${makeStakeHtml('grpAmt_color_blue', blueBalls.join(','), '蓝波', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>绿波 (${greenBalls.length}码)</strong>：${renderBallChips(greenBalls)} ${makeStakeHtml('grpAmt_color_green', greenBalls.join(','), '绿波', baseAmt)}</div>
                     <div>• <strong>追连波【${lat.color.t}】(${cBalls.length}码)</strong>：${renderBallChips(cBalls)} ${makeStakeHtml('grpAmt_color_streak', cBalls.join(','), '追连'+lat.color.t, baseAmt)}</div>
-                    <div class="hc-ref-line">• <strong>近期热波</strong>（【${hcColor.hotKey}】·出现${hcColor.hotCnt}次·${colorBallsByName[hcColor.hotKey].length}码）：${renderBallChips(colorBallsByName[hcColor.hotKey])}</div>
-                    <div class="hc-ref-line">• <strong>最冷遗漏波色</strong>（【${hcColor.coldKey}】·已漏${hcColor.coldOmit}期·${colorBallsByName[hcColor.coldKey].length}码）：${renderBallChips(colorBallsByName[hcColor.coldKey])}</div>
+                    <div class="hc-ref-line">• <strong>近期热波</strong>（【${hcColor.hotKey}】·出现${hcColor.hotCnt}次·${colorBallsByName[hcColor.hotKey].length}码）：${renderBallChips(colorBallsByName[hcColor.hotKey])} ${makeStakeHtml('grpAmt_color_hot', colorBallsByName[hcColor.hotKey].join(','), '热波'+hcColor.hotKey, baseAmt)}</div>
+                    <div class="hc-ref-line">• <strong>最冷遗漏波色</strong>（【${hcColor.coldKey}】·已漏${hcColor.coldOmit}期·${colorBallsByName[hcColor.coldKey].length}码）：${renderBallChips(colorBallsByName[hcColor.coldKey])} ${makeStakeHtml('grpAmt_color_cold', colorBallsByName[hcColor.coldKey].join(','), '冷波'+hcColor.coldKey, baseAmt)}</div>
                 </div>
-
                 <div class="shrink-row">
-                    <div style="font-weight:bold; color:#0f766e; margin-bottom:4px;">2️⃣ 🌸☀️🍂❄️ 四季肖推导：</div>
+                    <div style="font-weight:bold; color:#0f766e; margin-bottom:4px;">3️⃣ 🌸☀️🍂❄️ 四季肖推导与注入记账：</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>春季 (${(sMap['春']||[]).length}码)</strong>：${renderBallChips(sMap['春']||[])} ${makeStakeHtml('grpAmt_s_fix_0', (sMap['春']||[]).join(','), '春季', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>夏季 (${(sMap['夏']||[]).length}码)</strong>：${renderBallChips(sMap['夏']||[])} ${makeStakeHtml('grpAmt_s_fix_1', (sMap['夏']||[]).join(','), '夏季', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>秋季 (${(sMap['秋']||[]).length}码)</strong>：${renderBallChips(sMap['秋']||[])} ${makeStakeHtml('grpAmt_s_fix_2', (sMap['秋']||[]).join(','), '秋季', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>冬季 (${(sMap['冬']||[]).length}码)</strong>：${renderBallChips(sMap['冬']||[])} ${makeStakeHtml('grpAmt_s_fix_3', (sMap['冬']||[]).join(','), '冬季', baseAmt)}</div>
                     <div>• <strong>追连季【${lat.season}季】(${sameSeasonBalls.length}码)</strong>：${renderBallChips(sameSeasonBalls)} ${makeStakeHtml('grpAmt_s_same', sameSeasonBalls.join(','), lat.season+'季', baseAmt)}</div>
                     <div style="margin-top:6px;">• <strong>顺季轮动【${lat.season}→${nextSeason}季】(${nextSeasonBalls.length}码)</strong>：${renderBallChips(nextSeasonBalls)} ${makeStakeHtml('grpAmt_s_next', nextSeasonBalls.join(','), '顺季'+nextSeason, baseAmt)}</div>
-                    <div class="hc-ref-line">• <strong>近期热季</strong>（【${hcSeason.hotKey}季】·出现${hcSeason.hotCnt}次·${(sMap[hcSeason.hotKey]||[]).length}码）：${renderBallChips(sMap[hcSeason.hotKey]||[])}</div>
-                    <div class="hc-ref-line">• <strong>最冷遗漏四季</strong>（【${hcSeason.coldKey}季】·已漏${hcSeason.coldOmit}期·${(sMap[hcSeason.coldKey]||[]).length}码）：${renderBallChips(sMap[hcSeason.coldKey]||[])}</div>
+                    <div class="hc-ref-line">• <strong>近期热季</strong>（【${hcSeason.hotKey}季】·出现${hcSeason.hotCnt}次·${(sMap[hcSeason.hotKey]||[]).length}码）：${renderBallChips(sMap[hcSeason.hotKey]||[])} ${makeStakeHtml('grpAmt_s_hot', (sMap[hcSeason.hotKey]||[]).join(','), '热季'+hcSeason.hotKey, baseAmt)}</div>
+                    <div class="hc-ref-line">• <strong>最冷遗漏四季</strong>（【${hcSeason.coldKey}季】·已漏${hcSeason.coldOmit}期·${(sMap[hcSeason.coldKey]||[]).length}码）：${renderBallChips(sMap[hcSeason.coldKey]||[])} ${makeStakeHtml('grpAmt_s_cold', (sMap[hcSeason.coldKey]||[]).join(','), '冷季'+hcSeason.coldKey, baseAmt)}</div>
                 </div>
-
                 <div class="shrink-row">
-                    <div style="font-weight:bold; color:#b45309; margin-bottom:4px;">3️⃣ ☯️ 纳音五行推导（${lat.wx.t}生${shengWx} · ${lat.wx.t}克${keWx}）：</div>
+                    <div style="font-weight:bold; color:#b45309; margin-bottom:4px;">4️⃣ ☯️ 纳音五行推导与注入记账（${lat.wx.t}生${shengWx} · ${lat.wx.t}克${keWx}）：</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>金行 (${(nayinWuxingBalls.jin||[]).length}码)</strong>：${renderBallChips(nayinWuxingBalls.jin||[])} ${makeStakeHtml('grpAmt_wx_fix_0', (nayinWuxingBalls.jin||[]).join(','), '金行', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>木行 (${(nayinWuxingBalls.mu||[]).length}码)</strong>：${renderBallChips(nayinWuxingBalls.mu||[])} ${makeStakeHtml('grpAmt_wx_fix_1', (nayinWuxingBalls.mu||[]).join(','), '木行', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>水行 (${(nayinWuxingBalls.shui||[]).length}码)</strong>：${renderBallChips(nayinWuxingBalls.shui||[])} ${makeStakeHtml('grpAmt_wx_fix_2', (nayinWuxingBalls.shui||[]).join(','), '水行', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>火行 (${(nayinWuxingBalls.huo||[]).length}码)</strong>：${renderBallChips(nayinWuxingBalls.huo||[])} ${makeStakeHtml('grpAmt_wx_fix_3', (nayinWuxingBalls.huo||[]).join(','), '火行', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>土行 (${(nayinWuxingBalls.tu||[]).length}码)</strong>：${renderBallChips(nayinWuxingBalls.tu||[])} ${makeStakeHtml('grpAmt_wx_fix_4', (nayinWuxingBalls.tu||[]).join(','), '土行', baseAmt)}</div>
                     <div>• <strong>相生【${shengWx}】(${shengWxBalls.length}码)</strong>：${renderBallChips(shengWxBalls)} ${makeStakeHtml('grpAmt_wx_sheng', shengWxBalls.join(','), '五行生'+shengWx, baseAmt)}</div>
                     <div style="margin-top:6px;">• <strong>相克【${keWx}】(${keWxBalls.length}码)</strong>：${renderBallChips(keWxBalls)} ${makeStakeHtml('grpAmt_wx_ke', keWxBalls.join(','), '五行克'+keWx, baseAmt)}</div>
                     <div style="margin-top:6px;">• <strong>追连行【${lat.wx.t}】(${sameWxBalls.length}码)</strong>：${renderBallChips(sameWxBalls)} ${makeStakeHtml('grpAmt_wx_same', sameWxBalls.join(','), '五行'+lat.wx.t, baseAmt)}</div>
-                    <div class="hc-ref-line">• <strong>近期热行</strong>（【${hcWx.hotKey}】·出现${hcWx.hotCnt}次·${nayinWuxingBalls[wxNameToKey[hcWx.hotKey]].length}码）：${renderBallChips(nayinWuxingBalls[wxNameToKey[hcWx.hotKey]])}</div>
-                    <div class="hc-ref-line">• <strong>最冷遗漏五行</strong>（【${hcWx.coldKey}】·已漏${hcWx.coldOmit}期·${nayinWuxingBalls[wxNameToKey[hcWx.coldKey]].length}码）：${renderBallChips(nayinWuxingBalls[wxNameToKey[hcWx.coldKey]])}</div>
+                    <div class="hc-ref-line">• <strong>近期热行</strong>（【${hcWx.hotKey}】·出现${hcWx.hotCnt}次·${nayinWuxingBalls[wxNameToKey[hcWx.hotKey]].length}码）：${renderBallChips(nayinWuxingBalls[wxNameToKey[hcWx.hotKey]])} ${makeStakeHtml('grpAmt_wx_hot', nayinWuxingBalls[wxNameToKey[hcWx.hotKey]].join(','), '热行'+hcWx.hotKey, baseAmt)}</div>
+                    <div class="hc-ref-line">• <strong>最冷遗漏五行</strong>（【${hcWx.coldKey}】·已漏${hcWx.coldOmit}期·${nayinWuxingBalls[wxNameToKey[hcWx.coldKey]].length}码）：${renderBallChips(nayinWuxingBalls[wxNameToKey[hcWx.coldKey]])} ${makeStakeHtml('grpAmt_wx_cold', nayinWuxingBalls[wxNameToKey[hcWx.coldKey]].join(','), '冷行'+hcWx.coldKey, baseAmt)}</div>
                 </div>
-
                 <div class="shrink-row">
-                    <div style="font-weight:bold; color:#6c3483; margin-bottom:4px;">4️⃣ 🤝 生肖六合双肖推导：</div>
+                    <div style="font-weight:bold; color:#6c3483; margin-bottom:4px;">5️⃣ 🤝 生肖六合双肖推导与注入记账：</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>鼠合牛 (${(lhMap['鼠牛']||[]).length}码)</strong>：${renderBallChips(lhMap['鼠牛']||[])} ${makeStakeHtml('grpAmt_lh_fix_0', (lhMap['鼠牛']||[]).join(','), '鼠合牛', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>虎合猪 (${(lhMap['虎猪']||[]).length}码)</strong>：${renderBallChips(lhMap['虎猪']||[])} ${makeStakeHtml('grpAmt_lh_fix_1', (lhMap['虎猪']||[]).join(','), '虎合猪', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>兔合狗 (${(lhMap['兔狗']||[]).length}码)</strong>：${renderBallChips(lhMap['兔狗']||[])} ${makeStakeHtml('grpAmt_lh_fix_2', (lhMap['兔狗']||[]).join(','), '兔合狗', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>龙合鸡 (${(lhMap['龙鸡']||[]).length}码)</strong>：${renderBallChips(lhMap['龙鸡']||[])} ${makeStakeHtml('grpAmt_lh_fix_3', (lhMap['龙鸡']||[]).join(','), '龙合鸡', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>蛇合猴 (${(lhMap['蛇猴']||[]).length}码)</strong>：${renderBallChips(lhMap['蛇猴']||[])} ${makeStakeHtml('grpAmt_lh_fix_4', (lhMap['蛇猴']||[]).join(','), '蛇合猴', baseAmt)}</div>
+                    <div style="margin:4px 0; font-size:12px;">• <strong>马合羊 (${(lhMap['马羊']||[]).length}码)</strong>：${renderBallChips(lhMap['马羊']||[])} ${makeStakeHtml('grpAmt_lh_fix_5', (lhMap['马羊']||[]).join(','), '马合羊', baseAmt)}</div>
                     <div>• <strong>追六合【${lat.liuheLabel}】(${lhBalls.length}码)</strong>：${renderBallChips(lhBalls)} ${makeStakeHtml('grpAmt_lh_same', lhBalls.join(','), lat.liuheLabel, baseAmt)}</div>
-                    <div class="hc-ref-line">• <strong>近期热六合</strong>（【${LIUHE_KEY_TO_LABEL[hcLh.hotKey]}】·出现${hcLh.hotCnt}次·${(lhMap[hcLh.hotKey]||[]).length}码）：${renderBallChips(lhMap[hcLh.hotKey]||[])}</div>
-                    <div class="hc-ref-line">• <strong>最冷遗漏六合</strong>（【${LIUHE_KEY_TO_LABEL[hcLh.coldKey]}】·已漏${hcLh.coldOmit}期·${(lhMap[hcLh.coldKey]||[]).length}码）：${renderBallChips(lhMap[hcLh.coldKey]||[])}</div>
+                    <div class="hc-ref-line">• <strong>近期热六合</strong>（【${LIUHE_KEY_TO_LABEL[hcLh.hotKey]}】·出现${hcLh.hotCnt}次·${(lhMap[hcLh.hotKey]||[]).length}码）：${renderBallChips(lhMap[hcLh.hotKey]||[])} ${makeStakeHtml('grpAmt_lh_hot', (lhMap[hcLh.hotKey]||[]).join(','), '热六合'+LIUHE_KEY_TO_LABEL[hcLh.hotKey], baseAmt)}</div>
+                    <div class="hc-ref-line">• <strong>最冷遗漏六合</strong>（【${LIUHE_KEY_TO_LABEL[hcLh.coldKey]}】·已漏${hcLh.coldOmit}期·${(lhMap[hcLh.coldKey]||[]).length}码）：${renderBallChips(lhMap[hcLh.coldKey]||[])} ${makeStakeHtml('grpAmt_lh_cold', (lhMap[hcLh.coldKey]||[]).join(','), '冷六合'+LIUHE_KEY_TO_LABEL[hcLh.coldKey], baseAmt)}</div>
                 </div>
 
                 <div class="shrink-row">
                     <div style="font-weight:bold; color:#0f4c81; margin-bottom:6px;"><span class="badge-num-box">7</span>⚖️ 六肖对六肖推导（基于上期生肖【${lat.zodiac}】）：</div>
                     ${lxDeriveRowsHtml}
-                    <div class="hc-ref-line">• <strong>近期热六肖</strong>（【${lxKeyMeta[lxHotK].name}】·出现${lxHotC}次·${lxHotBalls.length}码）：${renderBallChips(lxHotBalls)}</div>
-                    <div class="hc-ref-line">• <strong>最冷遗漏六肖</strong>（【${lxKeyMeta[lxColdK].name}】·已漏${lxColdO}期·${lxColdBalls.length}码）：${renderBallChips(lxColdBalls)}</div>
+                    <div class="hc-ref-line">• <strong>近期热六肖</strong>（【${lxKeyMeta[lxHotK].name}】·出现${lxHotC}次·${lxHotBalls.length}码）：${renderBallChips(lxHotBalls)} ${makeStakeHtml('grpAmt_lx_hot', lxHotBalls.join(','), '热六肖'+lxKeyMeta[lxHotK].name, baseAmt)}</div>
+                    <div class="hc-ref-line">• <strong>最冷遗漏六肖</strong>（【${lxKeyMeta[lxColdK].name}】·已漏${lxColdO}期·${lxColdBalls.length}码）：${renderBallChips(lxColdBalls)} ${makeStakeHtml('grpAmt_lx_cold', lxColdBalls.join(','), '冷六肖'+lxKeyMeta[lxColdK].name, baseAmt)}</div>
                 </div>
             </div>`;
         }
