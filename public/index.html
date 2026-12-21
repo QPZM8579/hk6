@@ -793,7 +793,8 @@
                 <div id="autoInjectSummaryBox" class="auto-inject-summary-box">
                     <textarea id="autoInjectSummaryText" class="auto-inject-summary-text" placeholder="可在此直接输入或修改，如：&#10;04 05 06 11 12 16 17 18 21 23 24 28 42 48各50&#10;01 02 03 07 08 13 14 15 22 26 44 46各25"></textarea>
                     <div class="auto-inject-summary-actions">
-                        <button type="button" id="btnAutoInjectToLedger" class="btn-auto-inject" onclick="autoInjectSummaryToLedger()">⚡ 自动生成注入记账</button>
+                        <button type="button" id="btnAutoInjectToLedger" class="btn-auto-inject" onclick="autoInjectSummaryToLedger()">⚡ 累计注入记账</button>
+                        <button type="button" class="btn-clear-bets" onclick="clearManualInjectBatches()" title="仅清空已累计的手动注入批次">清空手动批次</button>
                         <button type="button" class="btn-copy-bets" onclick="copyAutoInjectSummary(this)">📋 复制汇总</button>
                     </div>
                 </div>
@@ -887,6 +888,8 @@
     let smartConfig = { autoWeight: true, dxdsRights: true, overheatShift: true, w_ds: 1.0, w_xs: 1.0, w_dd: 1.0, w_xd: 1.0 };
     let currentStatWindow = 0;
     let activeGroupBallMaps = {};
+    let manualInjectBatches = [];
+    let baseManualDetailMap = new Map();
 
     function getKeys() { return REGION_CONFIG[REGION_TAG]; }
 
@@ -972,6 +975,9 @@
         renderAll();
         renderTable();
         renderSnapshotsUI();
+        manualInjectBatches = [];
+        manualInjectBatches = [];
+        baseManualDetailMap = new Map();
         const s = document.getElementById('autoInjectSummaryText'); if (s) s.value = '';
         updatePreview();
         showToast(`已切换至 ${REGION_CONFIG[REGION_TAG].flag} ${REGION_TAG}盘独立空间`);
@@ -1899,7 +1905,26 @@
         return m;
     }
     function formatBetsMap(map) { return Array.from(map.entries()).filter(([,a])=>a>0).sort((a,b)=>+a[0]-+b[0]).map(([n,a])=>`${n}=${a}`).join(', '); }
-    function handleManualBetsInput() { activeGroupBallMaps = {}; updateAutoInjectSummaryUI(parseBetsToMap(document.getElementById('betsDetail')?.value || '')); updatePreview(); }
+    function handleManualBetsInput() {
+        const cur = parseBetsToMap(document.getElementById('betsDetail')?.value || '');
+        const base = new Map(cur);
+        Object.values(activeGroupBallMaps).forEach(subMap => {
+            if (!subMap) return;
+            Object.entries(subMap).forEach(([num, amt]) => {
+                const v = (base.get(num) || 0) - amt;
+                if (v > 0) base.set(num, v); else base.delete(num);
+            });
+        });
+        manualInjectBatches.forEach(batchMap => {
+            if (!batchMap) return;
+            batchMap.forEach((amt, num) => {
+                const v = (base.get(num) || 0) - amt;
+                if (v > 0) base.set(num, v); else base.delete(num);
+            });
+        });
+        baseManualDetailMap = base;
+        updatePreview();
+    }
     function buildGroupedSummaryLinesFromMap(map) {
         if (!map || !map.size) return [];
         const byAmt = new Map();
@@ -1917,15 +1942,15 @@
         const m = new Map();
         const text = String(rawText || '').trim();
         if (!text) return m;
-        const lines = text.split(/\r?\n/);
+        const lines = text.split(/[\r\n]+/);
         lines.forEach(line => {
             const trimmed = line.trim();
             if (!trimmed) return;
-            const match = trimmed.match(/^(.+?)(?:各|每码|每号|x|X|\*)\s*(\d+(?:\.\d+)?)\s*$/);
+            const match = trimmed.match(/^(.+?)(?:各|每码|每号|每|x|X|\*|@|=)\s*(\d+(?:\.\d+)?)\s*$/);
             if (match) {
                 const amt = parseFloat(match[2]);
                 if (amt > 0) {
-                    const nums = match[1].match(/\b\d{1,2}\b/g) || [];
+                    const nums = match[1].match(/(?<!\d)\d{1,2}(?!\d)/g) || [];
                     nums.forEach(rawN => {
                         const n = parseInt(rawN, 10);
                         if (n >= 1 && n <= 49) {
@@ -1957,20 +1982,41 @@
         navigator.clipboard?.writeText(txt);
         if (btn) { const orig = btn.innerText; btn.innerText = '✅ 已复制'; setTimeout(() => btn.innerText = orig, 1200); }
     }
+    function syncManualBetsFromBox() {
+        const box = document.getElementById('autoInjectSummaryText');
+        const rawText = box ? box.value.trim() : '';
+        manualBetsMap = parseGroupedSummaryTextToMap(rawText);
+        return manualBetsMap;
+    }
+    function buildGroupBetsMap() {
+        const m = new Map();
+        Object.values(activeGroupBallMaps).forEach(subMap => {
+            if (!subMap) return;
+            subMap.forEach((amt, num) => {
+                m.set(num, (m.get(num) || 0) + amt);
+            });
+        });
+        return m;
+    }
+    function clearManualInjectBatches() {
+        manualInjectBatches = [];
+        runCalculation();
+        showToast(`已清空【${REGION_TAG}】手动累计注入批次`);
+    }
     function autoInjectSummaryToLedger() {
         const box = document.getElementById('autoInjectSummaryText');
         const rawText = box ? box.value.trim() : '';
-        let map = parseGroupedSummaryTextToMap(rawText);
-        if (!map.size) {
-            map = parseBetsToMap(document.getElementById('betsDetail')?.value || '');
+        const parsedManual = parseGroupedSummaryTextToMap(rawText);
+        if (!parsedManual.size) {
+            alert('请在手动框填写如“04 05 06各50”或“01 02 03各25”后再注入！');
+            return;
         }
-        if (!map.size) { alert('请在输入框填写如“04 05 06各50”或勾选玩法并填写金额！'); return; }
-        const el = document.getElementById('betsDetail');
-        el.value = formatBetsMap(map);
-        updatePreview();
+        manualInjectBatches.push(parsedManual);
+        runCalculation();
+        const totalCount = parseBetsToMap(document.getElementById('betsDetail')?.value || '').size;
         const detailArea = document.getElementById('betsDetail');
         if (detailArea) detailArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        showToast(`⚡ 已生成并注入【${REGION_TAG}】记账明细（${map.size}码）`);
+        showToast(`⚡ 第${manualInjectBatches.length}次累计注入成功（本次${parsedManual.size}码 → 合计${totalCount}码）`);
     }
     function clearBetsDetail() {
         document.querySelectorAll('.wave-chk').forEach(c => c.checked = false);
@@ -1991,21 +2037,33 @@
         const sMap = getSeasonBallsForDate(dt), lhMap = getLiuheBallsForDate(dt);
         const dyn = { season_spring:sMap['春'], season_summer:sMap['夏'], season_autumn:sMap['秋'], season_winter:sMap['冬'], 'lh_鼠牛':lhMap['鼠牛'], 'lh_虎猪':lhMap['虎猪'], 'lh_兔狗':lhMap['兔狗'], 'lh_龙鸡':lhMap['龙鸡'], 'lh_蛇猴':lhMap['蛇猴'], 'lh_马羊':lhMap['马羊'] };
         const el = document.getElementById('betsDetail');
-        const cur = parseBetsToMap(el.value), nextGroups = {};
+        const nextGroups = {};
         document.querySelectorAll('.wave-chk').forEach(chk => {
-            const k = chk.value, prev = activeGroupBallMaps[k] || {}, next = {};
+            const k = chk.value, next = {};
             if (chk.checked) {
                 const amt = parseFloat(document.getElementById('amt_'+k)?.value) || 0;
                 const grp = dyn[k] || waveGroups[k];
                 if (amt > 0 && grp) grp.forEach(n => next[n] = amt);
             }
             nextGroups[k] = next;
-            new Set([...Object.keys(prev), ...Object.keys(next)]).forEach(n => {
-                const d = (next[n]||0) - (prev[n]||0);
-                if (Math.abs(d) > 1e-6) { const v = (cur.get(n)||0)+d; if (v > 0) cur.set(n, v); else cur.delete(n); }
+        });
+        activeGroupBallMaps = nextGroups;
+        const combined = new Map();
+        baseManualDetailMap.forEach((amt, num) => combined.set(num, (combined.get(num) || 0) + amt));
+        Object.values(activeGroupBallMaps).forEach(subMap => {
+            if (!subMap) return;
+            Object.entries(subMap).forEach(([num, amt]) => {
+                if (amt > 0) combined.set(num, (combined.get(num) || 0) + amt);
             });
         });
-        activeGroupBallMaps = nextGroups; el.value = formatBetsMap(cur); updateAutoInjectSummaryUI(cur); updatePreview();
+        manualInjectBatches.forEach(batchMap => {
+            if (!batchMap) return;
+            batchMap.forEach((amt, num) => {
+                if (amt > 0) combined.set(num, (combined.get(num) || 0) + amt);
+            });
+        });
+        el.value = formatBetsMap(combined);
+        updatePreview();
     }
     function updateBallDisplay() {
         const n = parseInt(document.getElementById('winBall').value, 10);
