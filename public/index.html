@@ -457,11 +457,33 @@
                     <div class="martingale-field">
                         <span>回测策略：</span>
                         <select id="simStrategySelect" onchange="toggleThresholdUI(); renderAll();">
-                            <option value="dxds_streak" selected>1. 追上期大小单双连开 (12~13码)</option>
-                            <option value="color_streak">2. 追波色连波 (16~17码)</option>
-                            <option value="season_streak">3. 追四季连季 (12~13码)</option>
-                            <option value="wx_streak">4. 追纳音五行连行 (8~12码)</option>
-                            <option value="liuhe_streak">5. 追六合连组 (双肖连开·8~9码)</option>
+                            <option value="dxds_chase_xd" selected>1A. 死追小单直到开出 (12码)</option>
+                            <option value="dxds_chase_dd">1B. 死追大单直到开出 (13码)</option>
+                            <option value="dxds_chase_xs">1C. 死追小双直到开出 (12码)</option>
+                            <option value="dxds_chase_ds">1D. 死追大双直到开出 (12码)</option>
+                            <option value="dxds_streak">1E. 追大小单双连期 (12~13码)</option>
+                            <option value="color_chase_red">2A. 死追红波直到开出 (17码)</option>
+                            <option value="color_chase_blue">2B. 死追蓝波直到开出 (16码)</option>
+                            <option value="color_chase_green">2C. 死追绿波直到开出 (16码)</option>
+                            <option value="color_streak">2D. 追波色连期 (16~17码)</option>
+                            <option value="season_chase_spring">3A. 死追春季直到开出</option>
+                            <option value="season_chase_summer">3B. 死追夏季直到开出</option>
+                            <option value="season_chase_autumn">3C. 死追秋季直到开出</option>
+                            <option value="season_chase_winter">3D. 死追冬季直到开出</option>
+                            <option value="season_streak">3E. 追四季连期</option>
+                            <option value="wx_chase_jin">4A. 死追金行直到开出 (10码)</option>
+                            <option value="wx_chase_mu">4B. 死追木行直到开出 (10码)</option>
+                            <option value="wx_chase_shui">4C. 死追水行直到开出 (9码)</option>
+                            <option value="wx_chase_huo">4D. 死追火行直到开出 (12码)</option>
+                            <option value="wx_chase_tu">4E. 死追土行直到开出 (8码)</option>
+                            <option value="wx_streak">4F. 追五行连期 (8~12码)</option>
+                            <option value="liuhe_chase_鼠牛">5A. 死追鼠合牛直到开出</option>
+                            <option value="liuhe_chase_虎猪">5B. 死追虎合猪直到开出</option>
+                            <option value="liuhe_chase_兔狗">5C. 死追兔合狗直到开出</option>
+                            <option value="liuhe_chase_龙鸡">5D. 死追龙合鸡直到开出</option>
+                            <option value="liuhe_chase_蛇猴">5E. 死追蛇合猴直到开出</option>
+                            <option value="liuhe_chase_马羊">5F. 死追马合羊直到开出</option>
+                            <option value="liuhe_streak">5G. 追六合连期</option>
                         </select>
                     </div>
                     <div class="martingale-field">
@@ -952,11 +974,33 @@
         classic6: { name: "1-2-4-8-8-8 (经典翻倍)", steps: [1,2,4,8,8,8] }
     };
     const STRATEGY_COL_HEADERS = {
-        dxds_streak: "模拟大小单双连开盈亏",
-        color_streak: "模拟波色连波盈亏",
-        season_streak: "模拟四季连季盈亏",
-        wx_streak: "模拟五行连行盈亏",
-        liuhe_streak: "模拟六合连组盈亏"
+        dxds_chase_xd: "模拟死追小单盈亏",
+        dxds_chase_dd: "模拟死追大单盈亏",
+        dxds_chase_xs: "模拟死追小双盈亏",
+        dxds_chase_ds: "模拟死追大双盈亏",
+        dxds_streak: "模拟大小单双连期盈亏",
+        color_chase_red: "模拟死追红波盈亏",
+        color_chase_blue: "模拟死追蓝波盈亏",
+        color_chase_green: "模拟死追绿波盈亏",
+        color_streak: "模拟波色连期盈亏",
+        season_chase_spring: "模拟死追春季盈亏",
+        season_chase_summer: "模拟死追夏季盈亏",
+        season_chase_autumn: "模拟死追秋季盈亏",
+        season_chase_winter: "模拟死追冬季盈亏",
+        season_streak: "模拟四季连期盈亏",
+        wx_chase_jin: "模拟死追金行盈亏",
+        wx_chase_mu: "模拟死追木行盈亏",
+        wx_chase_shui: "模拟死追水行盈亏",
+        wx_chase_huo: "模拟死追火行盈亏",
+        wx_chase_tu: "模拟死追土行盈亏",
+        wx_streak: "模拟五行连期盈亏",
+        liuhe_chase_鼠牛: "模拟死追鼠合牛盈亏",
+        liuhe_chase_虎猪: "模拟死追虎合猪盈亏",
+        liuhe_chase_兔狗: "模拟死追兔合狗盈亏",
+        liuhe_chase_龙鸡: "模拟死追龙合鸡盈亏",
+        liuhe_chase_蛇猴: "模拟死追蛇合猴盈亏",
+        liuhe_chase_马羊: "模拟死追马合羊盈亏",
+        liuhe_streak: "模拟六合连期盈亏"
     };
     const LUNAR_NEW_YEAR_DATES = {
         2020:"2020-01-25",2021:"2021-02-12",2022:"2022-02-01",2023:"2023-01-22",
@@ -1176,16 +1220,57 @@
         let peak = 0, maxDD = 0, betCnt = 0, hitCnt = 0, isPaused = false, pausedDone = 0;
         const perRecordProfit = new Array(analysisRecords.length).fill(0);
         const perRecordStatus = new Array(analysisRecords.length).fill('bet');
+        const getHotColdLocal = (keys, getKeyFn, uptoIdx) => {
+            const slice = analysisRecords.slice(uptoIdx);
+            const cnt = {}, omit = {};
+            keys.forEach(k => { cnt[k] = 0; omit[k] = slice.length; });
+            slice.forEach(r => { const k = getKeyFn(r); if (cnt[k] !== undefined) cnt[k]++; });
+            keys.forEach(k => {
+                for (let i = 0; i < slice.length; i++) {
+                    if (getKeyFn(slice[i]) === k) { omit[k] = i; break; }
+                }
+            });
+            let hotKey = keys[0], hotCnt = -1, coldKey = keys[0], coldOmit = -1;
+            keys.forEach(k => {
+                if (cnt[k] > hotCnt) { hotCnt = cnt[k]; hotKey = k; }
+                if (omit[k] > coldOmit) { coldOmit = omit[k]; coldKey = k; }
+            });
+            return { hotKey, coldKey };
+        };
         for (let step = analysisRecords.length - 1; step >= 0; step--) {
             if (step < analysisRecords.length - 1) {
                 const prev = getDetailInfo(analysisRecords[step + 1].num, analysisRecords[step + 1].datetime);
                 const curr = getDetailInfo(analysisRecords[step].num, analysisRecords[step].datetime);
-                let isHit = false, ballCount = 12;
-                if (strategy === 'dxds_streak') { ballCount = prev.dxds === '大单' ? 13 : 12; isHit = curr.dxds === prev.dxds; }
+                const sMapStep = getSeasonBallsForDate(analysisRecords[step].datetime);
+                const lhMapStep = getLiuheBallsForDate(analysisRecords[step].datetime);
+                let isHit = false, ballCount = 12, isDxdsMode = false;
+                if (strategy === 'dxds_chase_xd') { isDxdsMode = true; ballCount = DXDS_BALLS['小单'].length; isHit = curr.dxds === '小单'; }
+                else if (strategy === 'dxds_chase_dd') { isDxdsMode = true; ballCount = DXDS_BALLS['大单'].length; isHit = curr.dxds === '大单'; }
+                else if (strategy === 'dxds_chase_xs') { isDxdsMode = true; ballCount = DXDS_BALLS['小双'].length; isHit = curr.dxds === '小双'; }
+                else if (strategy === 'dxds_chase_ds') { isDxdsMode = true; ballCount = DXDS_BALLS['大双'].length; isHit = curr.dxds === '大双'; }
+                else if (strategy === 'dxds_streak') { isDxdsMode = true; ballCount = prev.dxds === '大单' ? 13 : 12; isHit = curr.dxds === prev.dxds; }
+                else if (strategy === 'color_chase_red') { ballCount = waveCountsByColor['红波'] || 17; isHit = curr.color.t === '红波'; }
+                else if (strategy === 'color_chase_blue') { ballCount = waveCountsByColor['蓝波'] || 16; isHit = curr.color.t === '蓝波'; }
+                else if (strategy === 'color_chase_green') { ballCount = waveCountsByColor['绿波'] || 16; isHit = curr.color.t === '绿波'; }
                 else if (strategy === 'color_streak') { ballCount = waveCountsByColor[prev.color.t] || 16; isHit = curr.color.t === prev.color.t; }
-                else if (strategy === 'season_streak') { ballCount = (getSeasonBallsForDate(analysisRecords[step].datetime)[prev.season] || []).length || 12; isHit = curr.season === prev.season; }
+                else if (strategy === 'season_chase_spring') { ballCount = (sMapStep['春']||[]).length || 12; isHit = curr.season === '春'; }
+                else if (strategy === 'season_chase_summer') { ballCount = (sMapStep['夏']||[]).length || 12; isHit = curr.season === '夏'; }
+                else if (strategy === 'season_chase_autumn') { ballCount = (sMapStep['秋']||[]).length || 12; isHit = curr.season === '秋'; }
+                else if (strategy === 'season_chase_winter') { ballCount = (sMapStep['冬']||[]).length || 12; isHit = curr.season === '冬'; }
+                else if (strategy === 'season_streak') { ballCount = (sMapStep[prev.season] || []).length || 12; isHit = curr.season === prev.season; }
+                else if (strategy === 'wx_chase_jin') { ballCount = nayinWuxingBalls.jin.length; isHit = curr.wx.t === '金'; }
+                else if (strategy === 'wx_chase_mu') { ballCount = nayinWuxingBalls.mu.length; isHit = curr.wx.t === '木'; }
+                else if (strategy === 'wx_chase_shui') { ballCount = nayinWuxingBalls.shui.length; isHit = curr.wx.t === '水'; }
+                else if (strategy === 'wx_chase_huo') { ballCount = nayinWuxingBalls.huo.length; isHit = curr.wx.t === '火'; }
+                else if (strategy === 'wx_chase_tu') { ballCount = nayinWuxingBalls.tu.length; isHit = curr.wx.t === '土'; }
                 else if (strategy === 'wx_streak') { ballCount = nayinWuxingBalls[wxNameToKey[prev.wx.t]].length; isHit = curr.wx.t === prev.wx.t; }
-                else if (strategy === 'liuhe_streak') { ballCount = (getLiuheBallsForDate(analysisRecords[step].datetime)[prev.liuhe] || []).length || 8; isHit = curr.liuhe === prev.liuhe; }
+                else if (strategy === 'liuhe_chase_鼠牛') { ballCount = (lhMapStep['鼠牛']||[]).length || 8; isHit = curr.liuhe === '鼠牛'; }
+                else if (strategy === 'liuhe_chase_虎猪') { ballCount = (lhMapStep['虎猪']||[]).length || 8; isHit = curr.liuhe === '虎猪'; }
+                else if (strategy === 'liuhe_chase_兔狗') { ballCount = (lhMapStep['兔狗']||[]).length || 8; isHit = curr.liuhe === '兔狗'; }
+                else if (strategy === 'liuhe_chase_龙鸡') { ballCount = (lhMapStep['龙鸡']||[]).length || 8; isHit = curr.liuhe === '龙鸡'; }
+                else if (strategy === 'liuhe_chase_蛇猴') { ballCount = (lhMapStep['蛇猴']||[]).length || 8; isHit = curr.liuhe === '蛇猴'; }
+                else if (strategy === 'liuhe_chase_马羊') { ballCount = (lhMapStep['马羊']||[]).length || 8; isHit = curr.liuhe === '马羊'; }
+                else if (strategy === 'liuhe_streak') { ballCount = (lhMapStep[prev.liuhe] || []).length || 8; isHit = curr.liuhe === prev.liuhe; }
                 if (isPaused) {
                     perRecordStatus[step] = 'paused'; pausedDone++; skipped++;
                     if (pausedDone >= pauseSkip) { isPaused = false; pausedDone = 0; missStreak = 0; }
@@ -1194,7 +1279,7 @@
                     const unit = baseBet * mults[ladderIdx], cost = unit * ballCount;
                     if (isHit) {
                         hitCnt++;
-                        const payout = strategy === 'dxds_streak' ? cost * 3.85 : unit * 47;
+                        const payout = isDxdsMode ? cost * 3.85 : unit * 47;
                         const net = Math.round(payout - cost);
                         perRecordProfit[step] = net; perRecordStatus[step] = 'hit';
                         simProfit += net; missStreak = 0; ladderIdx = 0;
@@ -1677,7 +1762,12 @@
             </div>`;
         }
 
-        const activeStrat = document.getElementById('simStrategySelect')?.value || 'dxds_streak';
+        const rawStrat = document.getElementById('simStrategySelect')?.value || 'dxds_chase_xd';
+        const activeStrat = rawStrat.startsWith('dxds_') ? 'dxds_streak'
+            : rawStrat.startsWith('color_') ? 'color_streak'
+            : rawStrat.startsWith('season_') ? 'season_streak'
+            : rawStrat.startsWith('wx_') ? 'wx_streak'
+            : 'liuhe_streak';
         const stratHlMap = {
             dxds_streak:   { thId: 'thCol_dxds',   cls: 'col-hl-dxds' },
             color_streak:  { thId: 'thCol_color',  cls: 'col-hl-color' },
