@@ -344,6 +344,75 @@
             .bets-collapsed { -webkit-line-clamp: 2; font-size: 11px; }
             .martingale-row { flex-direction: column; align-items: stretch; }
         }
+    
+        .streak-matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .streak-dim-card {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 8px 10px;
+            transition: all 0.15s ease;
+        }
+        .streak-dim-card.is-active {
+            border-color: #2563eb;
+            background: #eff6ff;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
+        }
+        .streak-dim-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+        .streak-dim-title {
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .streak-dim-meta {
+            font-size: 11px;
+            color: #475569;
+            white-space: nowrap;
+        }
+        .streak-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .streak-mini-btn {
+            cursor: pointer;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #1e293b;
+            border-radius: 6px;
+            padding: 3px 7px;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.2;
+            transition: all 0.15s ease;
+        }
+        .streak-mini-btn:hover {
+            border-color: #2563eb;
+            background: #dbeafe;
+            color: #1e3a8a;
+        }
+        .streak-mini-btn.active {
+            border-color: #1d4ed8;
+            background: #2563eb;
+            color: #ffffff;
+        }
+        .streak-mini-btn.chase-btn.active {
+            border-color: #b45309;
+            background: #d97706;
+            color: #ffffff;
+        }
+
     </style>
 </head>
 <body>
@@ -1363,23 +1432,92 @@
 
         const chipBox = document.getElementById('streakSummaryChips');
         if (chipBox) {
-            const cur = document.getElementById('simStrategySelect')?.value || 'dxds_streak';
-            const defs = [
-                { key:'dxds_streak', label:'大小单双连开' },
-                { key:'color_streak', label:'波色连波' },
-                { key:'season_streak', label:'四季连季' },
-                { key:'wx_streak', label:'五行连行' },
-                { key:'liuhe_streak', label:'六合连组' }
+            const cur = document.getElementById('simStrategySelect')?.value || 'dxds_chase_xd';
+            const dims = [
+                {
+                    prefix: 'dxds_',
+                    title: '大小单双',
+                    getter: x => x.dxds,
+                    items: [
+                        { key: 'dxds_chase_xd', label: '追小单', chase: true },
+                        { key: 'dxds_chase_dd', label: '追大单', chase: true },
+                        { key: 'dxds_chase_xs', label: '追小双', chase: true },
+                        { key: 'dxds_chase_ds', label: '追大双', chase: true },
+                        { key: 'dxds_streak',   label: '连期',   chase: false }
+                    ]
+                },
+                {
+                    prefix: 'color_',
+                    title: '三波',
+                    getter: x => x.color.t,
+                    items: [
+                        { key: 'color_chase_red',   label: '追红波', chase: true },
+                        { key: 'color_chase_blue',  label: '追蓝波', chase: true },
+                        { key: 'color_chase_green', label: '追绿波', chase: true },
+                        { key: 'color_streak',      label: '连期',   chase: false }
+                    ]
+                },
+                {
+                    prefix: 'season_',
+                    title: '四季',
+                    getter: x => x.season,
+                    items: [
+                        { key: 'season_chase_spring', label: '追春季', chase: true },
+                        { key: 'season_chase_summer', label: '追夏季', chase: true },
+                        { key: 'season_chase_autumn', label: '追秋季', chase: true },
+                        { key: 'season_chase_winter', label: '追冬季', chase: true },
+                        { key: 'season_streak',         label: '连期',   chase: false }
+                    ]
+                },
+                {
+                    prefix: 'wx_',
+                    title: '五行',
+                    getter: x => x.wx.t,
+                    items: [
+                        { key: 'wx_chase_jin',  label: '追金行', chase: true },
+                        { key: 'wx_chase_mu',   label: '追木行', chase: true },
+                        { key: 'wx_chase_shui', label: '追水行', chase: true },
+                        { key: 'wx_chase_huo',  label: '追火行', chase: true },
+                        { key: 'wx_chase_tu',   label: '追土行', chase: true },
+                        { key: 'wx_streak',     label: '连期',   chase: false }
+                    ]
+                },
+                {
+                    prefix: 'liuhe_',
+                    title: '六合',
+                    getter: x => x.liuheLabel,
+                    items: [
+                        { key: 'liuhe_chase_鼠牛', label: '追鼠合牛', chase: true },
+                        { key: 'liuhe_chase_虎猪', label: '追虎合猪', chase: true },
+                        { key: 'liuhe_chase_兔狗', label: '追兔合狗', chase: true },
+                        { key: 'liuhe_chase_龙鸡', label: '追龙合鸡', chase: true },
+                        { key: 'liuhe_chase_蛇猴', label: '追蛇合猴', chase: true },
+                        { key: 'liuhe_chase_马羊', label: '追马合羊', chase: true },
+                        { key: 'liuhe_streak',     label: '连期',     chase: false }
+                    ]
+                }
             ];
-            chipBox.innerHTML = defs.map(d => {
+            chipBox.className = 'streak-matrix-grid';
+            chipBox.innerHTML = dims.map(d => {
                 let target = '-', streak = 0;
                 if (analysisRecords.length) {
                     const inf0 = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime);
-                    const getter = x => d.key==='dxds_streak'?x.dxds:d.key==='color_streak'?x.color.t:d.key==='season_streak'?x.season:d.key==='wx_streak'?x.wx.t:x.liuheLabel;
-                    target = getter(inf0);
-                    for (const r of analysisRecords) { if (getter(getDetailInfo(r.num, r.datetime)) === target) streak++; else break; }
+                    target = d.getter(inf0);
+                    for (const r of analysisRecords) {
+                        if (d.getter(getDetailInfo(r.num, r.datetime)) === target) streak++;
+                        else break;
+                    }
                 }
-                return `<button type="button" onclick="document.getElementById('simStrategySelect').value='${d.key}';toggleThresholdUI();renderAll();" style="cursor:pointer;border:1.5px solid ${cur===d.key?'#2563eb':'#cbd5e1'};background:${cur===d.key?'#dbeafe':'#fff'};border-radius:8px;padding:6px 10px;text-align:left;font-size:12px;color:#0f172a;"><strong>${d.label}</strong> · 连开${streak}期<div style="font-size:11px;color:#475569;">目标：${target}</div></button>`;
+                const isCardActive = cur.startsWith(d.prefix);
+                const btnsHtml = d.items.map(it => {
+                    const act = cur === it.key ? ' active' : '';
+                    const chaseCls = it.chase ? ' chase-btn' : '';
+                    return `<button type="button" class="streak-mini-btn${chaseCls}${act}" onclick="document.getElementById('simStrategySelect').value='${it.key}';toggleThresholdUI();renderAll();">${it.label}</button>`;
+                }).join('');
+                return `<div class="streak-dim-card${isCardActive ? ' is-active' : ''}">` +
+                    `<div class="streak-dim-head"><span class="streak-dim-title">${d.title}</span><span class="streak-dim-meta">上期：<strong>${target}</strong> · 连${streak}期</span></div>` +
+                    `<div class="streak-btn-group">${btnsHtml}</div>` +
+                `</div>`;
             }).join('');
         }
 
