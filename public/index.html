@@ -475,6 +475,56 @@
             color: #ffffff;
         }
 
+        .console-smart-header {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            gap: 8px; margin-bottom: 10px; padding: 8px 12px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #f8fafc; border-radius: 9px; font-size: 12.5px;
+        }
+        .console-active-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #fef08a; color: #0f172a; padding: 3px 10px;
+            border-radius: 999px; font-weight: 800; font-size: 12px;
+        }
+        .console-streak-section {
+            margin-top: 12px; padding-top: 10px; border-top: 1px dashed #93c5fd;
+        }
+        .console-streak-head {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            gap: 8px; margin-bottom: 6px; font-size: 12.5px; font-weight: 700; color: #1e293b;
+        }
+        .console-quick-pills {
+            display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center;
+        }
+        .console-quick-btn {
+            background: #ffffff; color: #0f172a; border: 1px solid #94a3b8;
+            border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+        }
+        .console-quick-btn:hover { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+        .history-range-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .history-range-btn {
+            padding: 5px 10px;
+            font-size: 12px;
+            background: #e2e8f0;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .history-range-btn:hover {
+            background: #cbd5e1;
+        }
+        .history-range-btn.active {
+            background: #2e6f56;
+            color: #ffffff;
+            border-color: #2e6f56;
+        }
     </style>
 </head>
 <body>
@@ -513,44 +563,17 @@
         </div>
 
         <div class="card">
-            <h3>💰 多策略模拟回测与连错熔断冷静控制台</h3>
+            <h3>💰 多策略模拟回测 · 连错熔断冷静 · 五连期智能调度台</h3>
+            <input type="hidden" id="simStrategySelect" value="dxds_chase_xd">
             <div class="martingale-box">
+                <div class="console-smart-header">
+                    <span>⚡ 当前生效策略：<span id="activeStrategyBadge" class="console-active-pill">1A. 死追小单直到开出 (12码)</span></span>
+                    <span style="font-size:11.5px; color:#cbd5e1;">目标列已默认置右 · 点击下方五连期按钮一键切换回测</span>
+                </div>
                 <div class="martingale-row">
-                    <div class="martingale-field">
-                        <span>回测策略：</span>
-                        <select id="simStrategySelect" onchange="toggleThresholdUI(); renderAll();">
-                            <option value="dxds_chase_xd" selected>1A. 死追小单直到开出 (12码)</option>
-                            <option value="dxds_chase_dd">1B. 死追大单直到开出 (13码)</option>
-                            <option value="dxds_chase_xs">1C. 死追小双直到开出 (12码)</option>
-                            <option value="dxds_chase_ds">1D. 死追大双直到开出 (12码)</option>
-                            <option value="dxds_streak">1E. 追大小单双连期 (12~13码)</option>
-                            <option value="color_chase_red">2A. 死追红波直到开出 (17码)</option>
-                            <option value="color_chase_blue">2B. 死追蓝波直到开出 (16码)</option>
-                            <option value="color_chase_green">2C. 死追绿波直到开出 (16码)</option>
-                            <option value="color_streak">2D. 追波色连期 (16~17码)</option>
-                            <option value="season_chase_spring">3A. 死追春季直到开出</option>
-                            <option value="season_chase_summer">3B. 死追夏季直到开出</option>
-                            <option value="season_chase_autumn">3C. 死追秋季直到开出</option>
-                            <option value="season_chase_winter">3D. 死追冬季直到开出</option>
-                            <option value="season_streak">3E. 追四季连期</option>
-                            <option value="wx_chase_jin">4A. 死追金行直到开出 (10码)</option>
-                            <option value="wx_chase_mu">4B. 死追木行直到开出 (10码)</option>
-                            <option value="wx_chase_shui">4C. 死追水行直到开出 (9码)</option>
-                            <option value="wx_chase_huo">4D. 死追火行直到开出 (12码)</option>
-                            <option value="wx_chase_tu">4E. 死追土行直到开出 (8码)</option>
-                            <option value="wx_streak">4F. 追五行连期 (8~12码)</option>
-                            <option value="liuhe_chase_鼠牛">5A. 死追鼠合牛直到开出</option>
-                            <option value="liuhe_chase_虎猪">5B. 死追虎合猪直到开出</option>
-                            <option value="liuhe_chase_兔狗">5C. 死追兔合狗直到开出</option>
-                            <option value="liuhe_chase_龙鸡">5D. 死追龙合鸡直到开出</option>
-                            <option value="liuhe_chase_蛇猴">5E. 死追蛇合猴直到开出</option>
-                            <option value="liuhe_chase_马羊">5F. 死追马合羊直到开出</option>
-                            <option value="liuhe_streak">5G. 追六合连期</option>
-                        </select>
-                    </div>
-                    <div class="martingale-field">
+                    <div class="martingale-field" style="display:none;">
                         <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:12.5px;font-weight:bold;color:#1e40af;">
-                            <input type="checkbox" id="moveTargetColRight" onchange="renderAll();" style="width:15px;height:15px;cursor:pointer;">
+                            <input type="checkbox" id="moveTargetColRight" checked onchange="renderAll();" style="width:15px;height:15px;cursor:pointer;">
                             目标列置右（紧挨模拟盈亏）
                         </label>
                     </div>
@@ -605,6 +628,18 @@
                 <div id="circuitBreakerPause" class="circuit-breaker-pause"></div>
                 <div id="circuitBreakerAlert" class="circuit-breaker-alert"></div>
                 <div id="circuitBreakerWarn" class="circuit-breaker-warn"></div>
+                <div class="console-streak-section">
+                    <div class="console-streak-head">
+                        <span>⚡ 五连期状态摘要（点击一键切换回测）</span>
+                        <div class="console-quick-pills">
+                            <span style="font-size:11px; color:#475569; font-weight:600;">智能快捷：</span>
+                            <button type="button" class="console-quick-btn" onclick="smartSwitchBestStreak('chase')">🔥 最冷/连期追号</button>
+                            <button type="button" class="console-quick-btn" onclick="smartSwitchBestStreak('streak')">🔁 顺势追连期</button>
+                            <span style="font-size:11px; color:#64748b; font-weight:500;">自动同步当前盘面连开/遗漏</span>
+                        </div>
+                    </div>
+                    <div id="streakSummaryChips" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                </div>
                 <div class="snapshot-panel">
                     <div class="snapshot-toolbar">
                         <strong style="color:#1e293b;">📸 参数快照与历史回测对比</strong>
@@ -627,17 +662,16 @@
                     <button type="button" id="btnCloudPullAnalysis" class="btn-action btn-import-orange" onclick="cloudPullAnalysis()">☁️ 从云端恢复历史</button>
                     <button type="button" id="btnExportAnalysis" class="btn-action btn-export-blue" onclick="exportAnalysisCSV()">📥 导出澳门历史 (CSV)</button>
                     <button type="button" class="btn-danger" onclick="clearAllAnalysis()">清空开奖纪录</button>
+                    <span class="history-range-group" id="historyRangeBar">
+                        <button type="button" class="history-range-btn active" data-days="0" onclick="setHistoryDays(0, this)">全部</button>
+                        <button type="button" class="history-range-btn" data-days="30" onclick="setHistoryDays(30, this)">近30期</button>
+                        <button type="button" class="history-range-btn" data-days="15" onclick="setHistoryDays(15, this)">近15期</button>
+                        <button type="button" class="history-range-btn" data-days="10" onclick="setHistoryDays(10, this)">近10期</button>
+                        <button type="button" class="history-range-btn" data-days="5" onclick="setHistoryDays(5, this)">近5期</button>
+                    </span>
                     <button type="button" class="btn-action btn-auto-sync-toggle" onclick="toggleAutoSync()">🔄 自动同步：开</button>
                     <span class="auto-sync-status" style="font-size:11px;font-weight:bold;color:#475569;align-self:center;">自动同步：就绪</span>
                 </div>
-            </div>
-
-            <div style="padding:10px 14px; margin-bottom:12px; background:linear-gradient(135deg,#f8fafc,#eef2ff); border:1px solid #c7d2fe; border-radius:10px;">
-                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-                    <span style="font-size:13px; font-weight:700; color:#1e293b;">⚡ 五连期状态摘要（点击一键切换回测）</span>
-                    <span style="font-size:11px; color:#64748b;">自动同步当前盘面连开/遗漏</span>
-                </div>
-                <div id="streakSummaryChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;"></div>
             </div>
 
             <div style="overflow-x:auto;">
@@ -657,43 +691,7 @@
             <h3>💡 下期智能规律推导（大双/小双/大单/小单 · 三波 · 四季 · 五行 · 六合）</h3>
 
             <!-- 智能适应度雷达 & 大小单双权利模块 -->
-            <div class="smart-radar-card">
-                <div class="smart-radar-header">
-                    <strong style="font-size:13.5px; color:#0f172a;">🧭 五维智能适应度与大小单双权利模块</strong>
-                    <span id="dxdsRightsBadge" class="ladder-pill" style="background:#ffe4e6; color:#be123c; border-color:#fda4af;">大小单双权重：启用中</span>
-                </div>
-                <div class="dim-weight-grid" id="fiveDimWeightGrid">
-                    <div class="dim-weight-pill dxds-pill">🌓 大小单双<strong id="wDxdsVal">1.00×</strong><span class="w-sub" id="wDxdsSub">命中率 --%</span></div>
-                    <div class="dim-weight-pill">🎨 三波<strong id="wColorVal">1.00×</strong><span class="w-sub" id="wColorSub">命中率 --%</span></div>
-                    <div class="dim-weight-pill">🌸 四季<strong id="wSeasonVal">1.00×</strong><span class="w-sub" id="wSeasonSub">命中率 --%</span></div>
-                    <div class="dim-weight-pill">☯️ 五行<strong id="wWxVal">1.00×</strong><span class="w-sub" id="wWxSub">命中率 --%</span></div>
-                    <div class="dim-weight-pill">🤝 六合<strong id="wLhVal">1.00×</strong><span class="w-sub" id="wLhSub">命中率 --%</span></div>
-                </div>
-                <div class="rights-bar">
-                    <label><input type="checkbox" id="chkAutoWeight" checked onchange="saveSmartConfig()"> 自动适应度加权</label>
-                    <label><input type="checkbox" id="chkDxdsRights" checked onchange="saveSmartConfig()"> 启用大小单双权利模块</label>
-                    <label><input type="checkbox" id="chkOverheatShift" checked onchange="saveSmartConfig()"> 连开过热降温</label>
-                    <span style="color:#9a3412; margin-left:auto; font-size:11.5px;">独立调节各项大小单双权重：</span>
-                </div>
-                <div class="rights-slider-grid" id="dxdsRightsSliders">
-                    <div class="rights-slider-card">
-                        <div><strong>大双(12码)</strong> <span id="lbl_w_ds">1.0×</span></div>
-                        <input type="range" id="rng_w_ds" min="0.5" max="2.0" step="0.1" value="1.0" oninput="saveSmartConfig()">
-                    </div>
-                    <div class="rights-slider-card">
-                        <div><strong>小双(12码)</strong> <span id="lbl_w_xs">1.0×</span></div>
-                        <input type="range" id="rng_w_xs" min="0.5" max="2.0" step="0.1" value="1.0" oninput="saveSmartConfig()">
-                    </div>
-                    <div class="rights-slider-card">
-                        <div><strong>大单(13码)</strong> <span id="lbl_w_dd">1.0×</span></div>
-                        <input type="range" id="rng_w_dd" min="0.5" max="2.0" step="0.1" value="1.0" oninput="saveSmartConfig()">
-                    </div>
-                    <div class="rights-slider-card">
-                        <div><strong>小单(12码)</strong> <span id="lbl_w_xd">1.0×</span></div>
-                        <input type="range" id="rng_w_xd" min="0.5" max="2.0" step="0.1" value="1.0" oninput="saveSmartConfig()">
-                    </div>
-                </div>
-            </div>
+            
 
             <div id="trendArea"></div>
         </div>
@@ -902,6 +900,7 @@
     let simSnapshots = [];
     let smartConfig = { autoWeight: true, dxdsRights: true, overheatShift: true, w_ds: 1.0, w_xs: 1.0, w_dd: 1.0, w_xd: 1.0 };
     let currentStatWindow = 0;
+    let currentHistoryDays = 0;
     let activeGroupBallMaps = {};
     let manualInjectBatches = [];
     let baseManualDetailMap = new Map();
@@ -1248,9 +1247,66 @@
         if (btnEl) btnEl.classList.add('active');
         renderAll();
     }
+    const STRATEGY_LABELS = {
+        dxds_chase_xd: "1A. 死追小单直到开出 (12码)",
+        dxds_chase_dd: "1B. 死追大单直到开出 (13码)",
+        dxds_chase_xs: "1C. 死追小双直到开出 (12码)",
+        dxds_chase_ds: "1D. 死追大双直到开出 (12码)",
+        dxds_streak: "1E. 追大小单双连期 (12~13码)",
+        color_chase_red: "2A. 死追红波直到开出 (17码)",
+        color_chase_blue: "2B. 死追蓝波直到开出 (16码)",
+        color_chase_green: "2C. 死追绿波直到开出 (16码)",
+        color_streak: "2D. 追波色连期 (16~17码)",
+        season_chase_spring: "3A. 死追春季直到开出",
+        season_chase_summer: "3B. 死追夏季直到开出",
+        season_chase_autumn: "3C. 死追秋季直到开出",
+        season_chase_winter: "3D. 死追冬季直到开出",
+        season_streak: "3E. 追四季连期",
+        wx_chase_jin: "4A. 死追金行直到开出 (10码)",
+        wx_chase_mu: "4B. 死追木行直到开出 (10码)",
+        wx_chase_shui: "4C. 死追水行直到开出 (9码)",
+        wx_chase_huo: "4D. 死追火行直到开出 (12码)",
+        wx_chase_tu: "4E. 死追土行直到开出 (8码)",
+        wx_streak: "4F. 追五行连期 (8~12码)",
+        liuhe_chase_鼠牛: "5A. 死追鼠合牛直到开出",
+        liuhe_chase_虎猪: "5B. 死追虎合猪直到开出",
+        liuhe_chase_兔狗: "5C. 死追兔合狗直到开出",
+        liuhe_chase_龙鸡: "5D. 死追龙合鸡直到开出",
+        liuhe_chase_蛇猴: "5E. 死追蛇合猴直到开出",
+        liuhe_chase_马羊: "5F. 死追马合羊直到开出",
+        liuhe_streak: "5G. 追六合连期"
+    };
     function toggleThresholdUI() {
-        const s = document.getElementById('simStrategySelect').value;
-        document.getElementById('simProfitColHeader').innerText = STRATEGY_COL_HEADERS[s] || '模拟盈亏';
+        const s = document.getElementById('simStrategySelect')?.value || 'dxds_chase_xd';
+        const hdr = document.getElementById('simProfitColHeader');
+        if (hdr) hdr.innerText = STRATEGY_COL_HEADERS[s] || '模拟盈亏';
+        const badge = document.getElementById('activeStrategyBadge');
+        if (badge) badge.innerText = STRATEGY_LABELS[s] || s;
+    }
+    function smartSwitchBestStreak(mode) {
+        if (!analysisRecords.length) { showToast('暂无开奖记录，无法自动判断'); return; }
+        const inf0 = getDetailInfo(analysisRecords[0].num, analysisRecords[0].datetime);
+        const candidates = mode === 'streak'
+            ? ['dxds_streak', 'color_streak', 'season_streak', 'wx_streak', 'liuhe_streak']
+            : [
+                inf0.dxds === '小单' ? 'dxds_chase_xd' : inf0.dxds === '大单' ? 'dxds_chase_dd' : inf0.dxds === '小双' ? 'dxds_chase_xs' : 'dxds_chase_ds',
+                inf0.color.t === '红波' ? 'color_chase_red' : inf0.color.t === '蓝波' ? 'color_chase_blue' : 'color_chase_green',
+                inf0.season === '春' ? 'season_chase_spring' : inf0.season === '夏' ? 'season_chase_summer' : inf0.season === '秋' ? 'season_chase_autumn' : 'season_chase_winter',
+                inf0.wx.t === '金' ? 'wx_chase_jin' : inf0.wx.t === '木' ? 'wx_chase_mu' : inf0.wx.t === '水' ? 'wx_chase_shui' : inf0.wx.t === '火' ? 'wx_chase_huo' : 'wx_chase_tu',
+                'liuhe_chase_' + inf0.liuhe
+            ];
+        const sel = document.getElementById('simStrategySelect');
+        const orig = sel.value;
+        let bestKey = candidates[0], bestProfit = -Infinity;
+        for (const k of candidates) {
+            sel.value = k;
+            const sim = computeSimulationSeries();
+            if (sim.simProfit > bestProfit) { bestProfit = sim.simProfit; bestKey = k; }
+        }
+        sel.value = bestKey;
+        toggleThresholdUI();
+        renderAll();
+        showToast(`⚡ 已自动切换到历史最优：${STRATEGY_LABELS[bestKey] || bestKey} (${bestProfit >= 0 ? '+' : ''}${bestProfit}元)`);
     }
 
     function computeDimensionWeights(subChrono, winN) {
@@ -1380,6 +1436,14 @@
         };
     }
 
+        function getFilteredAnalysisIndices() {
+        if (!currentHistoryDays || currentHistoryDays <= 0) {
+            return analysisRecords.map((r, i) => i);
+        }
+        const count = Math.min(Number(currentHistoryDays) || 0, analysisRecords.length);
+        return Array.from({ length: count }, (_, i) => i);
+    }
+
     function updateMartingaleConsole() {
         const sim = computeSimulationSeries();
         window.__currentSmartSuggestedBet = sim.suggestedBet > 0 ? sim.suggestedBet : sim.baseBet;
@@ -1389,8 +1453,30 @@
         document.getElementById('suggestedBetAmount').innerText = sim.suggestedBet;
         document.getElementById('suggestedMultiplierText').innerText = sim.isPaused ? '(熔断冷静期·空仓观望)' : `(第${sim.currentStep+1}步·${sim.nextMult}倍)`;
         const pEl = document.getElementById('simTotalProfit');
-        pEl.innerText = `${sim.simProfit >= 0 ? '+' : '-'}${Math.abs(sim.simProfit)} 元${sim.maxDrawdown ? ` · 最大回撤 -${sim.maxDrawdown}元` : ''}`;
-        pEl.style.color = sim.simProfit >= 0 ? '#16a34a' : '#dc2626';
+        if (pEl) {
+            let displayProfit = sim.simProfit;
+            let displayDD = sim.maxDrawdown;
+            let rangeTag = '';
+            if (currentHistoryDays > 0 && analysisRecords.length > 0) {
+                const idxs = getFilteredAnalysisIndices();
+                const idxSet = new Set(idxs);
+                let sumP = 0, runEq = 0, peakEq = 0, maxWinDD = 0;
+                for (let i = analysisRecords.length - 1; i >= 0; i--) {
+                    if (!idxSet.has(i)) continue;
+                    const st = sim.perRecordStatus ? sim.perRecordStatus[i] : '';
+                    const val = (i === analysisRecords.length - 1 || st === 'paused') ? 0 : (Number(sim.perRecordProfit && sim.perRecordProfit[i]) || 0);
+                    sumP += val;
+                    runEq += val;
+                    if (runEq > peakEq) peakEq = runEq;
+                    maxWinDD = Math.max(maxWinDD, peakEq - runEq);
+                }
+                displayProfit = Math.round(sumP);
+                displayDD = Math.round(maxWinDD);
+                rangeTag = ` [近${currentHistoryDays}期]`;
+            }
+            pEl.innerText = `${displayProfit >= 0 ? '+' : '-'}${Math.abs(displayProfit)} 元${displayDD ? ` · 最大回撤 -${displayDD}元` : ''}${rangeTag}`;
+            pEl.style.color = displayProfit >= 0 ? '#16a34a' : '#dc2626';
+        }
         document.getElementById('pauseCountBadge').innerText = `累计避险跳过：${sim.totalSkippedPeriods} 期`;
         document.getElementById('breakerCountBadge').innerText = `阶梯熔断重置：${sim.breakerTriggers} 次`;
         const pauseEl = document.getElementById('circuitBreakerPause');
@@ -1405,7 +1491,7 @@
         const sel = document.getElementById('simStrategySelect');
         simSnapshots.unshift({
             id: Date.now(), time: new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),
-            strategy: sel.options[sel.selectedIndex].text.split('(')[0].trim(),
+            strategy: (STRATEGY_LABELS[sel.value] || sel.value).split('(')[0].trim(),
             ladder: sim.ladderName.split(' ')[0], baseBet: sim.baseBet, profit: sim.simProfit,
             dd: sim.maxDrawdown, rate: sim.betCount ? ((sim.hitCount/sim.betCount)*100).toFixed(1)+'%' : '0%', maxMiss: sim.maxMissCount
         });
@@ -1525,16 +1611,16 @@
         const chrono = [...analysisRecords].reverse();
         const winN = currentStatWindow > 0 ? currentStatWindow : 15;
         const dw = computeDimensionWeights(chrono, winN);
-        document.getElementById('wDxdsVal').innerText = dw.dxds.toFixed(2) + '×';
-        document.getElementById('wDxdsSub').innerText = `命中率 ${dw.rates.dxds}%`;
-        document.getElementById('wColorVal').innerText = dw.color.toFixed(2) + '×';
-        document.getElementById('wColorSub').innerText = `命中率 ${dw.rates.color}%`;
-        document.getElementById('wSeasonVal').innerText = dw.season.toFixed(2) + '×';
-        document.getElementById('wSeasonSub').innerText = `命中率 ${dw.rates.season}%`;
-        document.getElementById('wWxVal').innerText = dw.wx.toFixed(2) + '×';
-        document.getElementById('wWxSub').innerText = `命中率 ${dw.rates.wx}%`;
-        document.getElementById('wLhVal').innerText = dw.liuhe.toFixed(2) + '×';
-        document.getElementById('wLhSub').innerText = `命中率 ${dw.rates.liuhe}%`;
+        const _wDxdsVal = document.getElementById('wDxdsVal'); if (_wDxdsVal) _wDxdsVal.innerText = dw.dxds.toFixed(2) + '×';
+        const _wDxdsSub = document.getElementById('wDxdsSub'); if (_wDxdsSub) _wDxdsSub.innerText = `命中率 ${dw.rates.dxds}%`;
+        const _wColorVal = document.getElementById('wColorVal'); if (_wColorVal) _wColorVal.innerText = dw.color.toFixed(2) + '×';
+        const _wColorSub = document.getElementById('wColorSub'); if (_wColorSub) _wColorSub.innerText = `命中率 ${dw.rates.color}%`;
+        const _wSeasonVal = document.getElementById('wSeasonVal'); if (_wSeasonVal) _wSeasonVal.innerText = dw.season.toFixed(2) + '×';
+        const _wSeasonSub = document.getElementById('wSeasonSub'); if (_wSeasonSub) _wSeasonSub.innerText = `命中率 ${dw.rates.season}%`;
+        const _wWxVal = document.getElementById('wWxVal'); if (_wWxVal) _wWxVal.innerText = dw.wx.toFixed(2) + '×';
+        const _wWxSub = document.getElementById('wWxSub'); if (_wWxSub) _wWxSub.innerText = `命中率 ${dw.rates.wx}%`;
+        const _wLhVal = document.getElementById('wLhVal'); if (_wLhVal) _wLhVal.innerText = dw.liuhe.toFixed(2) + '×';
+        const _wLhSub = document.getElementById('wLhSub'); if (_wLhSub) _wLhSub.innerText = `命中率 ${dw.rates.liuhe}%`;
 
         const renderCards = (id, keys, getKeyFn, metaFn) => {
             const el = document.getElementById(id); if (!el) return;
@@ -1890,8 +1976,23 @@
         }
 
         const tdCls = (key) => activeStrat === key ? ` class="${activeHl.cls}"` : '';
+    window.setHistoryDays = function(days, btnEl) {
+        currentHistoryDays = Number(days) || 0;
+        try {
+            document.querySelectorAll('#historyRangeBar .history-range-btn').forEach(b => b.classList.remove('active'));
+            const target = btnEl || document.querySelector(`#historyRangeBar .history-range-btn[data-days="${currentHistoryDays}"]`);
+            if (target) target.classList.add('active');
+        } catch (e) {}
+        try {
+            if (typeof renderAll === 'function') renderAll();
+        } catch (e) {
+            console.error('renderAll error:', e);
+        }
+    };
         const tbody = document.getElementById('analysisBody');
-        tbody.innerHTML = analysisRecords.map((r, i) => {
+        const visibleIndices = getFilteredAnalysisIndices();
+        const visibleRows = visibleIndices.map(i => ({ r: analysisRecords[i], i }));
+        tbody.innerHTML = visibleRows.map(({ r, i }) => {
             const inf = getDetailInfo(r.num, r.datetime);
             const p = i === analysisRecords.length - 1 ? '<span style="color:#94a3b8;">首期</span>' : (sim.perRecordStatus[i]==='paused' ? '<span style="color:#1d4ed8;">⏸跳过</span>' : (sim.perRecordProfit[i]>0?`<span class="green">+${sim.perRecordProfit[i]}</span>`:`<span class="red">${sim.perRecordProfit[i]}</span>`));
             const cellMap = {
