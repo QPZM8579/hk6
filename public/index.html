@@ -1340,7 +1340,8 @@
         };
     }
 
-    function computeSimulationSeries() {
+    function computeSimulationForRecords(records) {
+        const recs = Array.isArray(records) ? records : analysisRecords;
         let baseBet = Math.max(1, parseFloat(document.getElementById('baseBetInput')?.value || 50) || 50);
         const strategy = document.getElementById('simStrategySelect')?.value || 'dxds_streak';
         const preset = LADDER_PRESETS[document.getElementById('ladderSelect')?.value || 'fib6'] || LADDER_PRESETS.fib6;
@@ -1349,10 +1350,10 @@
         let pauseSkip = Math.max(1, parseInt(document.getElementById('pauseSkipPeriodsInput')?.value || 2, 10) || 2);
         let ladderIdx = 0, missStreak = 0, maxMiss = 0, breakers = 0, skipped = 0, simProfit = 0;
         let peak = 0, maxDD = 0, betCnt = 0, hitCnt = 0, isPaused = false, pausedDone = 0;
-        const perRecordProfit = new Array(analysisRecords.length).fill(0);
-        const perRecordStatus = new Array(analysisRecords.length).fill('bet');
+        const perRecordProfit = new Array(recs.length).fill(0);
+        const perRecordStatus = new Array(recs.length).fill('bet');
         const getHotColdLocal = (keys, getKeyFn, uptoIdx) => {
-            const slice = analysisRecords.slice(uptoIdx);
+            const slice = recs.slice(uptoIdx);
             const cnt = {}, omit = {};
             keys.forEach(k => { cnt[k] = 0; omit[k] = slice.length; });
             slice.forEach(r => { const k = getKeyFn(r); if (cnt[k] !== undefined) cnt[k]++; });
@@ -1368,12 +1369,12 @@
             });
             return { hotKey, coldKey };
         };
-        for (let step = analysisRecords.length - 1; step >= 0; step--) {
-            if (step < analysisRecords.length - 1) {
-                const prev = getDetailInfo(analysisRecords[step + 1].num, analysisRecords[step + 1].datetime);
-                const curr = getDetailInfo(analysisRecords[step].num, analysisRecords[step].datetime);
-                const sMapStep = getSeasonBallsForDate(analysisRecords[step].datetime);
-                const lhMapStep = getLiuheBallsForDate(analysisRecords[step].datetime);
+        for (let step = recs.length - 1; step >= 0; step--) {
+            if (step < recs.length - 1) {
+                const prev = getDetailInfo(recs[step + 1].num, recs[step + 1].datetime);
+                const curr = getDetailInfo(recs[step].num, recs[step].datetime);
+                const sMapStep = getSeasonBallsForDate(recs[step].datetime);
+                const lhMapStep = getLiuheBallsForDate(recs[step].datetime);
                 let isHit = false, ballCount = 12, isDxdsMode = false;
                 if (strategy === 'dxds_chase_xd') { isDxdsMode = true; ballCount = DXDS_BALLS['小单'].length; isHit = curr.dxds === '小单'; }
                 else if (strategy === 'dxds_chase_dd') { isDxdsMode = true; ballCount = DXDS_BALLS['大单'].length; isHit = curr.dxds === '大单'; }
@@ -1436,6 +1437,10 @@
         };
     }
 
+    function computeSimulationSeries() {
+        return computeSimulationForRecords(analysisRecords);
+    }
+
         function getFilteredAnalysisIndices() {
         if (!currentHistoryDays || currentHistoryDays <= 0) {
             return analysisRecords.map((r, i) => i);
@@ -1445,44 +1450,47 @@
     }
 
     function updateMartingaleConsole() {
-        const sim = computeSimulationSeries();
-        window.__currentSmartSuggestedBet = sim.suggestedBet > 0 ? sim.suggestedBet : sim.baseBet;
-        document.getElementById('noStreakPeriods').innerText = sim.currentStep;
-        document.getElementById('maxLadderStepsDisplay').innerText = sim.maxSteps;
-        document.getElementById('maxMissPeriods').innerText = sim.maxMissCount;
-        document.getElementById('suggestedBetAmount').innerText = sim.suggestedBet;
-        document.getElementById('suggestedMultiplierText').innerText = sim.isPaused ? '(熔断冷静期·空仓观望)' : `(第${sim.currentStep+1}步·${sim.nextMult}倍)`;
+        const fullSim = computeSimulationForRecords(analysisRecords);
+        let activeSim = fullSim;
+        let windowIndices = null;
+        if (currentHistoryDays > 0 && analysisRecords.length > 0) {
+            windowIndices = getFilteredAnalysisIndices();
+            const subRecords = windowIndices.map(i => analysisRecords[i]);
+            activeSim = computeSimulationForRecords(subRecords);
+        }
+        window.__currentActiveSim = activeSim;
+        window.__currentWindowIndices = windowIndices;
+        window.__currentSmartSuggestedBet = activeSim.suggestedBet > 0 ? activeSim.suggestedBet : activeSim.baseBet;
+
+        document.getElementById('noStreakPeriods').innerText = activeSim.currentStep;
+        document.getElementById('maxLadderStepsDisplay').innerText = activeSim.maxSteps;
+        document.getElementById('maxMissPeriods').innerText = activeSim.maxMissCount;
+        document.getElementById('suggestedBetAmount').innerText = activeSim.suggestedBet;
+        document.getElementById('suggestedMultiplierText').innerText = activeSim.isPaused
+            ? '(熔断冷静期·空仓观望)'
+            : `(第${activeSim.currentStep+1}步·${activeSim.nextMult}倍)`;
+
         const pEl = document.getElementById('simTotalProfit');
         if (pEl) {
-            let displayProfit = sim.simProfit;
-            let displayDD = sim.maxDrawdown;
-            let rangeTag = '';
-            if (currentHistoryDays > 0 && analysisRecords.length > 0) {
-                const idxs = getFilteredAnalysisIndices();
-                const idxSet = new Set(idxs);
-                let sumP = 0, runEq = 0, peakEq = 0, maxWinDD = 0;
-                for (let i = analysisRecords.length - 1; i >= 0; i--) {
-                    if (!idxSet.has(i)) continue;
-                    const st = sim.perRecordStatus ? sim.perRecordStatus[i] : '';
-                    const val = (i === analysisRecords.length - 1 || st === 'paused') ? 0 : (Number(sim.perRecordProfit && sim.perRecordProfit[i]) || 0);
-                    sumP += val;
-                    runEq += val;
-                    if (runEq > peakEq) peakEq = runEq;
-                    maxWinDD = Math.max(maxWinDD, peakEq - runEq);
-                }
-                displayProfit = Math.round(sumP);
-                displayDD = Math.round(maxWinDD);
-                rangeTag = ` [近${currentHistoryDays}期]`;
-            }
+            const displayProfit = activeSim.simProfit;
+            const displayDD = activeSim.maxDrawdown;
+            const rangeTag = (currentHistoryDays > 0 && analysisRecords.length > 0)
+                ? ` [近${windowIndices.length}期独立重算]`
+                : '';
             pEl.innerText = `${displayProfit >= 0 ? '+' : '-'}${Math.abs(displayProfit)} 元${displayDD ? ` · 最大回撤 -${displayDD}元` : ''}${rangeTag}`;
             pEl.style.color = displayProfit >= 0 ? '#16a34a' : '#dc2626';
         }
-        document.getElementById('pauseCountBadge').innerText = `累计避险跳过：${sim.totalSkippedPeriods} 期`;
-        document.getElementById('breakerCountBadge').innerText = `阶梯熔断重置：${sim.breakerTriggers} 次`;
+        document.getElementById('pauseCountBadge').innerText = `累计避险跳过：${activeSim.totalSkippedPeriods} 期`;
+        document.getElementById('breakerCountBadge').innerText = `阶梯熔断重置：${activeSim.breakerTriggers} 次`;
+
         const pauseEl = document.getElementById('circuitBreakerPause');
-        if (sim.isPaused) { pauseEl.style.display = 'block'; pauseEl.innerHTML = `🧊 【连错熔断冷静期已激活】已跳过 ${sim.pausedPeriodsDone}/${sim.pauseSkip} 期，建议空仓观望。`; }
-        else pauseEl.style.display = 'none';
-        return sim;
+        if (activeSim.isPaused) {
+            pauseEl.style.display = 'block';
+            pauseEl.innerHTML = `🧊 【连错熔断冷静期已激活】已跳过 ${activeSim.pausedPeriodsDone}/${activeSim.pauseSkip} 期，建议空仓观望。`;
+        } else {
+            pauseEl.style.display = 'none';
+        }
+        return activeSim;
     }
 
     function saveSimulationSnapshot() {
@@ -1991,10 +1999,20 @@
     };
         const tbody = document.getElementById('analysisBody');
         const visibleIndices = getFilteredAnalysisIndices();
-        const visibleRows = visibleIndices.map(i => ({ r: analysisRecords[i], i }));
-        tbody.innerHTML = visibleRows.map(({ r, i }) => {
+        const useWindowSim = currentHistoryDays > 0 && window.__currentActiveSim && Array.isArray(window.__currentWindowIndices);
+        const rowSim = useWindowSim ? window.__currentActiveSim : sim;
+        const visibleRows = visibleIndices.map((i, winIdx) => ({ r: analysisRecords[i], i, winIdx }));
+        tbody.innerHTML = visibleRows.map(({ r, i, winIdx }) => {
             const inf = getDetailInfo(r.num, r.datetime);
-            const p = i === analysisRecords.length - 1 ? '<span style="color:#94a3b8;">首期</span>' : (sim.perRecordStatus[i]==='paused' ? '<span style="color:#1d4ed8;">⏸跳过</span>' : (sim.perRecordProfit[i]>0?`<span class="green">+${sim.perRecordProfit[i]}</span>`:`<span class="red">${sim.perRecordProfit[i]}</span>`));
+            const simIdx = useWindowSim ? winIdx : i;
+            const simLen = useWindowSim ? visibleIndices.length : analysisRecords.length;
+            const p = simIdx === simLen - 1
+                ? '<span style="color:#94a3b8;">首期</span>'
+                : (rowSim.perRecordStatus[simIdx]==='paused'
+                    ? '<span style="color:#1d4ed8;">⏸跳过</span>'
+                    : (rowSim.perRecordProfit[simIdx]>0
+                        ? `<span class="green">+${rowSim.perRecordProfit[simIdx]}</span>`
+                        : `<span class="red">${rowSim.perRecordProfit[simIdx]}</span>`));
             const cellMap = {
                 dxds_streak:   `<td${tdCls('dxds_streak')}>${renderDxdsBadge(inf.dxds)}</td>`,
                 color_streak:  `<td${tdCls('color_streak')} style="color:${inf.color.h};font-weight:bold;">${inf.color.t}</td>`,
