@@ -629,7 +629,7 @@
         { label: '阴肖 vs 阳肖', a: { name: '阴肖', zodiacs: ['鼠','龙','蛇','马','狗','猪'] }, b: { name: '阳肖', zodiacs: ['牛','虎','兔','羊','猴','鸡'] } },
         { label: '白肖 vs 黑肖', a: { name: '白肖', zodiacs: ['鼠','牛','虎','鸡','狗','猪'] }, b: { name: '黑肖', zodiacs: ['兔','龙','蛇','马','羊','猴'] } },
         { label: '吉肖 vs 凶肖', a: { name: '吉肖', zodiacs: ['兔','龙','蛇','马','羊','鸡'] }, b: { name: '凶肖', zodiacs: ['鼠','牛','虎','猴','狗','猪'] } },
-        { label: '有边 vs 无边', a: { name: '有边', zodiacs: ['虎','兔','马','羊','鸡','猪'] }, b: { name: '无边', zodiacs: ['鼠','牛','龙','蛇','猴','狗'] } },
+        { label: '有边 vs 无边', a: { name: '有边', zodiacs: ['龙','蛇','猴','鸡','狗','猪'] }, b: { name: '无边', zodiacs: ['鼠','牛','虎','兔','马','羊'] } },
         { label: '前肖 vs 后肖', a: { name: '前肖', zodiacs: ['鼠','牛','虎','兔','龙','蛇'] }, b: { name: '后肖', zodiacs: ['马','羊','猴','鸡','狗','猪'] } },
         { label: '单笔 vs 双笔', a: { name: '单笔', zodiacs: ['鼠','龙','马','蛇','鸡','猪'] }, b: { name: '双笔', zodiacs: ['虎','猴','狗','兔','羊','牛'] } },
         { label: '日肖 vs 夜肖', a: { name: '日肖', zodiacs: ['兔','龙','蛇','马','羊','猴'] }, b: { name: '夜肖', zodiacs: ['鼠','牛','虎','鸡','狗','猪'] } },
@@ -645,7 +645,7 @@
 
     let regionMode = '通用';
     let manualBalls = new Set();
-    let activeGroupFilter = { type: null, key: null }; // type: 'he' | 'men' | 'duan'
+    let activeGroupFilter = { type: null, key: null };
 
     function getTodayStr() {
         const d = new Date();
