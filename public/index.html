@@ -991,7 +991,6 @@
         renderTable();
         renderSnapshotsUI();
         manualInjectBatches = [];
-        manualInjectBatches = [];
         baseManualDetailMap = new Map();
         const s = document.getElementById('autoInjectSummaryText'); if (s) s.value = '';
         updatePreview();
@@ -1130,7 +1129,7 @@
         { id:'yin_yang',label:'阴肖 vs 阳肖',a:{key:'阴肖',name:'阴肖',cls:'lx-yin',zodiacs:['鼠','龙','蛇','马','狗','猪']},b:{key:'阳肖',name:'阳肖',cls:'lx-yang',zodiacs:['牛','虎','兔','羊','猴','鸡']} },
         { id:'bai_hei',label:'白肖 vs 黑肖',a:{key:'白肖',name:'白肖',cls:'lx-bai',zodiacs:['鼠','牛','虎','鸡','狗','猪']},b:{key:'黑肖',name:'黑肖',cls:'lx-hei',zodiacs:['兔','龙','蛇','马','羊','猴']} },
         { id:'ji_xiong',label:'吉肖 vs 凶肖',a:{key:'吉肖',name:'吉肖',cls:'lx-ji',zodiacs:['兔','龙','蛇','马','羊','鸡']},b:{key:'凶肖',name:'凶肖',cls:'lx-xiong',zodiacs:['鼠','牛','虎','猴','狗','猪']} },
-        { id:'you_wu',label:'有边 vs 无边',a:{key:'有边',name:'有边',cls:'lx-jq',zodiacs:['龙','虎','马','兔','猴','鼠']},b:{key:'无边',name:'无边',cls:'lx-ys',zodiacs:['牛','蛇','羊','鸡','狗','猪']} },
+        { id:'you_wu',label:'有边 vs 无边',a:{key:'有边',name:'有边',cls:'lx-jq',zodiacs:['龙','蛇','猴','鸡','狗','猪']},b:{key:'无边',name:'无边',cls:'lx-ys',zodiacs:['鼠','牛','虎','兔','马','羊']} },
         { id:'qian_hou',label:'前肖 vs 后肖',a:{key:'前肖',name:'前肖',cls:'lx-tian',zodiacs:['鼠','牛','虎','兔','龙','蛇']},b:{key:'后肖',name:'后肖',cls:'lx-di',zodiacs:['马','羊','猴','鸡','狗','猪']} },
         { id:'dan_shuang_bi',label:'单笔 vs 双笔',a:{key:'单笔',name:'单笔',cls:'lx-yin',zodiacs:['鼠','龙','马','蛇','鸡','猪']},b:{key:'双笔',name:'双笔',cls:'lx-yang',zodiacs:['虎','狗','兔','羊','猴','牛']} },
         { id:'ri_ye',label:'日肖 vs 夜肖',a:{key:'日肖',name:'日肖',cls:'lx-bai',zodiacs:['兔','龙','蛇','马','羊','猴']},b:{key:'夜肖',name:'夜肖',cls:'lx-hei',zodiacs:['鼠','牛','虎','鸡','狗','猪']} },
@@ -2000,7 +1999,7 @@
     function syncManualBetsFromBox() {
         const box = document.getElementById('autoInjectSummaryText');
         const rawText = box ? box.value.trim() : '';
-        manualBetsMap = parseGroupedSummaryTextToMap(rawText);
+        const manualBetsMap = parseGroupedSummaryTextToMap(rawText);
         return manualBetsMap;
     }
     function buildGroupBetsMap() {
