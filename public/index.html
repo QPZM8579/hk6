@@ -1594,15 +1594,15 @@
             amt = parseFloat(prompt(`请输入【${label}】单码金额 ($)：`, window.__currentSmartSuggestedBet || '50'));
         }
         if (isNaN(amt) || amt <= 0) return;
-        const map = parseBetsToMap(document.getElementById('betsDetail').value);
+        const batch = new Map();
         csvBalls.split(',').filter(Boolean).forEach(n => {
             const k = String(n).padStart(2, '0');
-            map.set(k, (map.get(k) || 0) + amt);
+            batch.set(k, (batch.get(k) || 0) + amt);
         });
-        document.getElementById('betsDetail').value = formatBetsMap(map);
+        manualInjectBatches.push(batch);
+        runCalculation();
         switchTab('accounting', document.querySelectorAll('.tab-btn')[1]);
-        updatePreview();
-        showToast(`⚡ 已注入【${label}】单码 $${amt}`);
+        showToast(`⚡ 已累计注入【${label}】单码 $${amt}（第${manualInjectBatches.length}批）`);
     }
 
     function makeStakeHtml(id, csvBalls, label, defaultAmt) {
@@ -2155,6 +2155,8 @@
         document.querySelectorAll('.wave-chk').forEach(c => c.checked = false);
         document.querySelectorAll('.amt-input').forEach(i => i.value = '');
         activeGroupBallMaps = {};
+        manualInjectBatches = [];
+        baseManualDetailMap = new Map();
         const b = document.getElementById('betsDetail'); if (b) b.value = '';
         const s = document.getElementById('autoInjectSummaryText'); if (s) s.value = '';
         updatePreview();
