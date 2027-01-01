@@ -1,8 +1,8 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>精选视频展示</title>
   <style>
     * {
@@ -141,7 +141,7 @@
       overflow: hidden;
     }
 
-    /* 满屏沉浸式播放器（无弹窗边框，铺满整个浏览器屏幕） */
+    /* 满屏沉浸式播放器（无弹窗边框，支持手势双指缩放） */
     .fullscreen-player {
       position: fixed;
       inset: 0;
@@ -153,10 +153,22 @@
       display: none;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+      touch-action: none; /* 接管触控手势以实现顺滑双指捏合缩放与单指拖动 */
     }
 
     .fullscreen-player.active {
       display: flex;
+    }
+
+    #mediaContainer {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      will-change: transform;
     }
 
     .fullscreen-player video,
@@ -169,13 +181,19 @@
       background: #000000;
     }
 
-    /* 右上角悬浮退出按钮 */
-    .exit-fullscreen-btn {
+    /* 顶部控制栏（缩放比例提示 + 复位按钮 + 退出按钮） */
+    .player-top-bar {
       position: fixed;
       top: 20px;
       right: 24px;
       z-index: 10000;
-      background: rgba(30, 30, 30, 0.65);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-pill {
+      background: rgba(30, 30, 30, 0.68);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 999px;
@@ -190,9 +208,21 @@
       transition: background 0.2s ease, transform 0.2s ease;
     }
 
+    .control-pill:hover {
+      background: rgba(60, 60, 60, 0.85);
+    }
+
     .exit-fullscreen-btn:hover {
       background: rgba(220, 53, 69, 0.85);
       transform: scale(1.04);
+    }
+
+    .reset-zoom-btn {
+      display: none;
+    }
+
+    .reset-zoom-btn.visible {
+      display: flex;
     }
 
     @media (max-width: 1024px) {
@@ -223,9 +253,12 @@
       .card-title {
         font-size: 14px;
       }
-      .exit-fullscreen-btn {
+      .player-top-bar {
         top: 14px;
         right: 14px;
+        gap: 8px;
+      }
+      .control-pill {
         padding: 6px 14px;
         font-size: 13px;
       }
@@ -237,7 +270,7 @@
   <div class="container">
     <header class="header">
       <h1>精选视频合集</h1>
-      <p>点击任意封面即可进入全屏播放</p>
+      <p>点击任意封面进入全屏播放（支持双指捏合缩放查看细节）</p>
     </header>
 
     <main class="video-grid" id="videoGrid"></main>
@@ -245,8 +278,11 @@
 
   <!-- 满屏沉浸式播放器容器 -->
   <div class="fullscreen-player" id="fullscreenPlayer">
-    <button class="exit-fullscreen-btn" id="exitBtn" title="退出全屏播放 (ESC)">✕ 退出播放</button>
-    <div id="mediaContainer" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"></div>
+    <div class="player-top-bar">
+      <button class="control-pill reset-zoom-btn" id="resetZoomBtn" title="恢复原始大小">↺ 还原比例 (<span id="zoomLevelText">1.0x</span>)</button>
+      <button class="control-pill exit-fullscreen-btn" id="exitBtn" title="退出全屏播放 (ESC)">✕ 退出播放</button>
+    </div>
+    <div id="mediaContainer"></div>
   </div>
 
   <script>
@@ -302,12 +338,14 @@
     ];
 
     // ==========================================
-    // 2. 自动渲染网格与全屏播放逻辑
+    // 2. 自动渲染网格与全屏播放 + 双指缩放逻辑
     // ==========================================
     const grid = document.getElementById("videoGrid");
     const fullscreenPlayer = document.getElementById("fullscreenPlayer");
     const mediaContainer = document.getElementById("mediaContainer");
     const exitBtn = document.getElementById("exitBtn");
+    const resetZoomBtn = document.getElementById("resetZoomBtn");
+    const zoomLevelText = document.getElementById("zoomLevelText");
 
     const fallbackCover = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="600" height="800" fill="#cfd6d1"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#636e67" font-family="sans-serif" font-size="28">暂无封面图</text></svg>`
@@ -328,6 +366,117 @@
       card.addEventListener("click", () => startFullscreenPlay(item));
       grid.appendChild(card);
     });
+
+    // --- 双指捏合缩放与单指拖动状态变量 ---
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let initialPinchDistance = 0;
+    let initialScale = 1;
+    let isDragging = false;
+    let startPanX = 0;
+    let startPanY = 0;
+    let lastTapTime = 0;
+
+    function updateTransform() {
+      // 限制缩放范围在 1 倍到 4 倍之间
+      scale = Math.min(Math.max(1, scale), 4);
+      if (scale === 1) {
+        translateX = 0;
+        translateY = 0;
+        resetZoomBtn.classList.remove("visible");
+      } else {
+        resetZoomBtn.classList.add("visible");
+        zoomLevelText.textContent = scale.toFixed(1) + "x";
+      }
+      mediaContainer.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+    }
+
+    function resetZoom() {
+      scale = 1;
+      translateX = 0;
+      translateY = 0;
+      mediaContainer.style.transition = "transform 0.25s ease";
+      updateTransform();
+      setTimeout(() => {
+        mediaContainer.style.transition = "";
+      }, 250);
+    }
+
+    resetZoomBtn.addEventListener("click", resetZoom);
+
+    function getTouchDistance(touches) {
+      const dx = touches[0].clientX - touches[1].clientX;
+      const dy = touches[0].clientY - touches[1].clientY;
+      return Math.hypot(dx, dy);
+    }
+
+    fullscreenPlayer.addEventListener("touchstart", (e) => {
+      if (e.target.closest(".player-top-bar")) return;
+
+      if (e.touches.length === 2) {
+        isDragging = false;
+        initialPinchDistance = getTouchDistance(e.touches);
+        initialScale = scale;
+      } else if (e.touches.length === 1) {
+        // 支持双击快速放大/还原
+        const now = Date.now();
+        if (now - lastTapTime < 280) {
+          if (scale > 1) {
+            resetZoom();
+          } else {
+            scale = 2;
+            mediaContainer.style.transition = "transform 0.25s ease";
+            updateTransform();
+            setTimeout(() => { mediaContainer.style.transition = ""; }, 250);
+          }
+          lastTapTime = 0;
+          return;
+        }
+        lastTapTime = now;
+
+        // 放大状态下允许单指拖动画面查看不同角落
+        if (scale > 1) {
+          isDragging = true;
+          startPanX = e.touches[0].clientX - translateX;
+          startPanY = e.touches[0].clientY - translateY;
+        }
+      }
+    }, { passive: false });
+
+    fullscreenPlayer.addEventListener("touchmove", (e) => {
+      if (e.target.closest(".player-top-bar")) return;
+
+      if (e.touches.length === 2 && initialPinchDistance > 0) {
+        e.preventDefault();
+        const currentDistance = getTouchDistance(e.touches);
+        scale = initialScale * (currentDistance / initialPinchDistance);
+        updateTransform();
+      } else if (e.touches.length === 1 && isDragging && scale > 1) {
+        e.preventDefault();
+        translateX = e.touches[0].clientX - startPanX;
+        translateY = e.touches[0].clientY - startPanY;
+        updateTransform();
+      }
+    }, { passive: false });
+
+    fullscreenPlayer.addEventListener("touchend", (e) => {
+      if (e.touches.length < 2) {
+        initialPinchDistance = 0;
+      }
+      if (e.touches.length === 0) {
+        isDragging = false;
+      }
+    });
+
+    // 电脑端支持按住 Ctrl + 鼠标滚轮缩放，方便桌面端测试体验
+    fullscreenPlayer.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || scale > 1) {
+        e.preventDefault();
+        scale += e.deltaY * -0.002;
+        updateTransform();
+      }
+    }, { passive: false });
 
     function requestBrowserFullscreen(el) {
       if (el.requestFullscreen) {
@@ -350,6 +499,7 @@
     }
 
     function startFullscreenPlay(item) {
+      resetZoom();
       mediaContainer.innerHTML = "";
       const url = item.videoUrl.trim();
       const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(url);
@@ -360,7 +510,7 @@
         mediaEl.src = url;
         mediaEl.controls = true;
         mediaEl.autoplay = true;
-        mediaEl.playsInline = true;
+        mediaEl.playsInline = true; // 保持在自定义全屏层内播放，防止系统原生播放器接管导致无法双指缩放
         mediaEl.setAttribute("controlsList", "nodownload");
         mediaContainer.appendChild(mediaEl);
       } else {
@@ -371,17 +521,9 @@
         mediaContainer.appendChild(mediaEl);
       }
 
-      // 立即铺满屏幕并尝试触发系统级全屏
       fullscreenPlayer.classList.add("active");
       document.body.style.overflow = "hidden";
       requestBrowserFullscreen(fullscreenPlayer);
-
-      // 兼容 iOS Safari 视频原生全屏
-      if (isDirectVideo && mediaEl.webkitEnterFullscreen) {
-        mediaEl.addEventListener("loadedmetadata", () => {
-          try { mediaEl.webkitEnterFullscreen(); } catch (e) {}
-        }, { once: true });
-      }
     }
 
     function stopFullscreenPlay() {
@@ -389,11 +531,11 @@
       fullscreenPlayer.classList.remove("active");
       document.body.style.overflow = "";
       mediaContainer.innerHTML = "";
+      resetZoom();
     }
 
     exitBtn.addEventListener("click", stopFullscreenPlay);
 
-    // 监听用户按 ESC 退出浏览器系统全屏时，同步关闭满屏播放器回到九宫格
     document.addEventListener("fullscreenchange", () => {
       if (!document.fullscreenElement && fullscreenPlayer.classList.contains("active")) {
         stopFullscreenPlay();
