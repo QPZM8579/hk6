@@ -1,0 +1,414 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>精选视频展示</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #eef1ee;
+      color: #2f3632;
+      padding: 40px 24px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #262c28;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 15px;
+      color: #636e67;
+    }
+
+    /* 电脑端 4 列网格 */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+    }
+
+    .video-card {
+      cursor: pointer;
+      background: #f9faf9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      box-shadow: 0 4px 14px rgba(38, 44, 40, 0.05);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .video-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 24px rgba(38, 44, 40, 0.1);
+    }
+
+    /* 3:4 竖屏比例封面 */
+    .thumbnail-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background-color: #dfe4e0;
+      overflow: hidden;
+    }
+
+    .thumbnail-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .video-card:hover .thumbnail-wrapper img {
+      transform: scale(1.05);
+    }
+
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 25, 22, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.85;
+      transition: background 0.25s ease, opacity 0.25s ease;
+    }
+
+    .video-card:hover .play-overlay {
+      background: rgba(20, 25, 22, 0.35);
+      opacity: 1;
+    }
+
+    .play-icon {
+      width: 46px;
+      height: 46px;
+      background: rgba(249, 250, 249, 0.88);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: transform 0.25s ease;
+    }
+
+    .video-card:hover .play-icon {
+      transform: scale(1.1);
+    }
+
+    .play-icon::after {
+      content: "";
+      display: block;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 8px 0 8px 14px;
+      border-color: transparent transparent transparent #2f3632;
+      margin-left: 3px;
+    }
+
+    .card-info {
+      padding: 13px 15px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #2f3632;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 满屏沉浸式播放器（无弹窗边框，铺满整个浏览器屏幕） */
+    .fullscreen-player {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: #000000;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fullscreen-player.active {
+      display: flex;
+    }
+
+    .fullscreen-player video,
+    .fullscreen-player iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      object-fit: contain;
+      display: block;
+      background: #000000;
+    }
+
+    /* 右上角悬浮退出按钮 */
+    .exit-fullscreen-btn {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      z-index: 10000;
+      background: rgba(30, 30, 30, 0.65);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .exit-fullscreen-btn:hover {
+      background: rgba(220, 53, 69, 0.85);
+      transform: scale(1.04);
+    }
+
+    @media (max-width: 1024px) {
+      .video-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .video-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 24px 12px;
+      }
+      .video-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .card-info {
+        padding: 10px 12px;
+      }
+      .card-title {
+        font-size: 14px;
+      }
+      .exit-fullscreen-btn {
+        top: 14px;
+        right: 14px;
+        padding: 6px 14px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header class="header">
+      <h1>精选视频合集</h1>
+      <p>点击任意封面即可进入全屏播放</p>
+    </header>
+
+    <main class="video-grid" id="videoGrid"></main>
+  </div>
+
+  <!-- 满屏沉浸式播放器容器 -->
+  <div class="fullscreen-player" id="fullscreenPlayer">
+    <button class="exit-fullscreen-btn" id="exitBtn" title="退出全屏播放 (ESC)">✕ 退出播放</button>
+    <div id="mediaContainer" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"></div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 视频配置列表（直接替换双引号内的图片链接和视频链接）
+    // ==========================================
+    const videoList = [
+      {
+        title: "视频标题 1：在这里填写你的视频名称",
+        cover: "https://picsum.photos/id/10/600/800",
+        videoUrl: "https://520xxx.4everbucket.com/Po1.mp4"
+      },
+      {
+        title: "视频标题 2：自然风光延时摄影精选",
+        cover: "https://picsum.photos/id/11/600/800",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+      },
+      {
+        title: "视频标题 3：零基础前端网页设计入门教程",
+        cover: "https://picsum.photos/id/12/600/800",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
+      },
+      {
+        title: "视频标题 4：城市夜景航拍大片合集",
+        cover: "https://picsum.photos/id/13/600/800",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4"
+      },
+      {
+        title: "视频标题 5：周末居家手冲咖啡制作指南",
+        cover: "https://picsum.photos/id/14/600/800",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4"
+      },
+      {
+        title: "视频标题 6：高效工作流与桌面好物分享",
+        cover: "https://picsum.photos/id/15/600/800",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4"
+      },
+      {
+        title: "视频标题 7：经典电影配乐纯享版",
+        cover: "https://picsum.photos/id/16/600/800",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4"
+      },
+      {
+        title: "视频标题 8：户外徒步露营装备清单解析",
+        cover: "https://picsum.photos/id/17/600/800",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
+      },
+      {
+        title: "视频标题 9：十分钟快手早餐食谱合集",
+        cover: "https://picsum.photos/id/18/600/800",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+      }
+    ];
+
+    // ==========================================
+    // 2. 自动渲染网格与全屏播放逻辑
+    // ==========================================
+    const grid = document.getElementById("videoGrid");
+    const fullscreenPlayer = document.getElementById("fullscreenPlayer");
+    const mediaContainer = document.getElementById("mediaContainer");
+    const exitBtn = document.getElementById("exitBtn");
+
+    const fallbackCover = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="600" height="800" fill="#cfd6d1"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#636e67" font-family="sans-serif" font-size="28">暂无封面图</text></svg>`
+    );
+
+    videoList.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "video-card";
+      card.innerHTML = `
+        <div class="thumbnail-wrapper">
+          <img src="${item.cover}" alt="${item.title}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackCover}';">
+          <div class="play-overlay"><div class="play-icon"></div></div>
+        </div>
+        <div class="card-info">
+          <h2 class="card-title">${item.title}</h2>
+        </div>
+      `;
+      card.addEventListener("click", () => startFullscreenPlay(item));
+      grid.appendChild(card);
+    });
+
+    function requestBrowserFullscreen(el) {
+      if (el.requestFullscreen) {
+        el.requestFullscreen().catch(() => {});
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      } else if (el.msRequestFullscreen) {
+        el.msRequestFullscreen();
+      }
+    }
+
+    function exitBrowserFullscreen() {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    }
+
+    function startFullscreenPlay(item) {
+      mediaContainer.innerHTML = "";
+      const url = item.videoUrl.trim();
+      const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(url);
+
+      let mediaEl;
+      if (isDirectVideo) {
+        mediaEl = document.createElement("video");
+        mediaEl.src = url;
+        mediaEl.controls = true;
+        mediaEl.autoplay = true;
+        mediaEl.playsInline = true;
+        mediaEl.setAttribute("controlsList", "nodownload");
+        mediaContainer.appendChild(mediaEl);
+      } else {
+        mediaEl = document.createElement("iframe");
+        mediaEl.src = url;
+        mediaEl.allow = "autoplay; fullscreen; picture-in-picture";
+        mediaEl.allowFullscreen = true;
+        mediaContainer.appendChild(mediaEl);
+      }
+
+      // 立即铺满屏幕并尝试触发系统级全屏
+      fullscreenPlayer.classList.add("active");
+      document.body.style.overflow = "hidden";
+      requestBrowserFullscreen(fullscreenPlayer);
+
+      // 兼容 iOS Safari 视频原生全屏
+      if (isDirectVideo && mediaEl.webkitEnterFullscreen) {
+        mediaEl.addEventListener("loadedmetadata", () => {
+          try { mediaEl.webkitEnterFullscreen(); } catch (e) {}
+        }, { once: true });
+      }
+    }
+
+    function stopFullscreenPlay() {
+      exitBrowserFullscreen();
+      fullscreenPlayer.classList.remove("active");
+      document.body.style.overflow = "";
+      mediaContainer.innerHTML = "";
+    }
+
+    exitBtn.addEventListener("click", stopFullscreenPlay);
+
+    // 监听用户按 ESC 退出浏览器系统全屏时，同步关闭满屏播放器回到九宫格
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && fullscreenPlayer.classList.contains("active")) {
+        stopFullscreenPlay();
+      }
+    });
+    document.addEventListener("webkitfullscreenchange", () => {
+      if (!document.webkitFullscreenElement && fullscreenPlayer.classList.contains("active")) {
+        stopFullscreenPlay();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && fullscreenPlayer.classList.contains("active")) {
+        stopFullscreenPlay();
+      }
+    });
+  </script>
+</body>
+</html>
