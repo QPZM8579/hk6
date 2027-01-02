@@ -2,16 +2,14 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>精选视频展示</title>
-  <!-- 提前建立与 Cloudflare R2 域名的 DNS 与 TLS 连接（请将下方示例域名替换为你自己的 R2 自定义域名或 pub-xxx.r2.dev） -->
-  <link rel="dns-prefetch" href="https://pub-your-bucket.r2.dev">
-  <link rel="preconnect" href="https://pub-your-bucket.r2.dev" crossorigin>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -43,13 +41,14 @@
       color: #636e67;
     }
 
-    /* 电脑端 4 列网格 */
+    /* 网格核心布局：电脑端 4 列 */
     .video-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 22px;
     }
 
+    /* 单个视频卡片 */
     .video-card {
       cursor: pointer;
       background: #f9faf9;
@@ -65,27 +64,27 @@
       box-shadow: 0 12px 24px rgba(38, 44, 40, 0.1);
     }
 
-    /* 3:4 竖屏比例封面 + 骨架屏扫光动画 */
+    /* 封面图容器（3:4 竖屏比例） */
     .thumbnail-wrapper {
       position: relative;
       width: 100%;
       aspect-ratio: 3 / 4;
-      background-color: #dde3df;
+      background-color: #dfe4e0;
       overflow: hidden;
     }
 
-    /* 骨架屏闪烁扫光层 */
+    /* 骨架屏扫光动画 */
     .skeleton-shimmer {
       position: absolute;
       inset: 0;
       background: linear-gradient(
         110deg,
-        #dde3df 25%,
-        #eaf0ec 45%,
-        #dde3df 65%
+        #dfe4e0 25%,
+        #ebefec 37%,
+        #dfe4e0 63%
       );
       background-size: 200% 100%;
-      animation: shimmer 1.4s infinite linear;
+      animation: shimmer 1.4s ease-in-out infinite;
       z-index: 1;
       transition: opacity 0.35s ease;
     }
@@ -106,9 +105,8 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
       opacity: 0;
-      transition: transform 0.35s ease, opacity 0.35s ease;
+      transition: transform 0.35s ease, opacity 0.4s ease;
     }
 
     .thumbnail-wrapper.loaded img {
@@ -119,11 +117,36 @@
       transform: scale(1.05);
     }
 
+    /* 预缓冲就绪徽标 */
+    .preload-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 4;
+      background: rgba(20, 26, 23, 0.72);
+      backdrop-filter: blur(4px);
+      color: #a7f3d0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    .video-card.preloaded .preload-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 半透明播放按钮遮罩 */
     .play-overlay {
       position: absolute;
       inset: 0;
       z-index: 3;
-      background: rgba(20, 25, 22, 0.18);
+      background: rgba(20, 25, 22, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -139,7 +162,7 @@
     .play-icon {
       width: 46px;
       height: 46px;
-      background: rgba(249, 250, 249, 0.88);
+      background: rgba(249, 250, 249, 0.9);
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -163,29 +186,7 @@
       margin-left: 3px;
     }
 
-    /* 预缓冲就绪微标（悬停预加载完成后显示） */
-    .preload-badge {
-      position: absolute;
-      bottom: 10px;
-      right: 10px;
-      z-index: 4;
-      background: rgba(20, 25, 22, 0.65);
-      color: #eef1ee;
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      backdrop-filter: blur(4px);
-      opacity: 0;
-      transform: translateY(4px);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      pointer-events: none;
-    }
-
-    .video-card.preloaded .preload-badge {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
+    /* 卡片底部标题区 */
     .card-info {
       padding: 13px 15px;
     }
@@ -201,27 +202,174 @@
       overflow: hidden;
     }
 
-    /* 满屏沉浸式播放器（无弹窗边框，支持手势双指缩放） */
+    /* 全屏沉浸式播放层（无边框，满屏黑底） */
     .fullscreen-player {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
-      height: 100dvh;
-      background: #000000;
+      background: #000;
       z-index: 9999;
       display: none;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       touch-action: none;
+      user-select: none;
     }
 
     .fullscreen-player.active {
       display: flex;
     }
 
-    #mediaContainer {
+    /* 仅保留还原比例按钮（放大后才显示） */
+    .reset-zoom-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 10002;
+      background: rgba(25, 25, 25, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      transition: background 0.2s ease;
+    }
+
+    .reset-zoom-btn.visible {
+      display: flex;
+    }
+
+    .reset-zoom-btn:hover {
+      background: rgba(65, 65, 65, 0.88);
+    }
+
+    /* 画面中央手势调整提示胶囊（亮度 / 音量） */
+    .gesture-hud {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10003;
+      background: rgba(18, 22, 20, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 14px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 148px;
+      pointer-events: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .gesture-hud.visible {
+      display: flex;
+    }
+
+    .gesture-hud-label {
+      font-size: 13px;
+      color: #cbd5e1;
+      letter-spacing: 0.5px;
+    }
+
+    .gesture-hud-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .gesture-hud-bar {
+      width: 110px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .gesture-hud-fill {
+      height: 100%;
+      background: #34d399;
+      border-radius: 999px;
+      width: 100%;
+      transition: width 0.06s linear;
+    }
+
+    /* 缓冲进度提示面板 */
+    .buffer-indicator {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10001;
+      background: rgba(15, 20, 17, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 16px 24px;
+      border-radius: 14px;
+      color: #f1f5f9;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      min-width: 210px;
+    }
+
+    .buffer-indicator.visible {
+      display: flex;
+    }
+
+    .buffer-spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #34d399;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .buffer-text {
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    .buffer-bar-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .buffer-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #34d399;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* 缩放手势容器与播放器元素 */
+    .zoom-stage {
       width: 100%;
       height: 100%;
       display: flex;
@@ -231,117 +379,15 @@
       will-change: transform;
     }
 
-    .fullscreen-player video,
-    .fullscreen-player iframe {
+    .zoom-stage video,
+    .zoom-stage iframe {
       width: 100%;
       height: 100%;
       border: none;
-      object-fit: contain;
       display: block;
-      background: #000000;
-    }
-
-    /* 缓冲加载进度提示层 */
-    .buffering-indicator {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 10001;
-      background: rgba(20, 24, 22, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      padding: 16px 24px;
-      border-radius: 16px;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      backdrop-filter: blur(8px);
-      pointer-events: none;
-      min-width: 160px;
-    }
-
-    .buffering-indicator.visible {
-      display: flex;
-    }
-
-    .spinner {
-      width: 30px;
-      height: 30px;
-      border: 3px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #ffffff;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .buffering-text {
-      font-size: 13px;
-      color: #e6ebe8;
-      letter-spacing: 0.3px;
-    }
-
-    .buffer-bar-track {
-      width: 100%;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .buffer-bar-fill {
-      width: 0%;
-      height: 100%;
-      background: #7cd992;
-      transition: width 0.25s ease;
-    }
-
-    /* 顶部控制栏 */
-    .player-top-bar {
-      position: fixed;
-      top: 20px;
-      right: 24px;
-      z-index: 10002;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .control-pill {
-      background: rgba(30, 30, 30, 0.68);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 999px;
-      padding: 8px 16px;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      backdrop-filter: blur(6px);
-      transition: background 0.2s ease, transform 0.2s ease;
-    }
-
-    .control-pill:hover {
-      background: rgba(60, 60, 60, 0.85);
-    }
-
-    .exit-fullscreen-btn:hover {
-      background: rgba(220, 53, 69, 0.85);
-      transform: scale(1.04);
-    }
-
-    .reset-zoom-btn {
-      display: none;
-    }
-
-    .reset-zoom-btn.visible {
-      display: flex;
+      outline: none;
+      background: #000;
+      object-fit: contain;
     }
 
     @media (max-width: 1024px) {
@@ -372,14 +418,11 @@
       .card-title {
         font-size: 14px;
       }
-      .player-top-bar {
+      .reset-zoom-btn {
         top: 14px;
         right: 14px;
-        gap: 8px;
-      }
-      .control-pill {
-        padding: 6px 14px;
-        font-size: 13px;
+        padding: 7px 12px;
+        font-size: 12px;
       }
     }
   </style>
@@ -389,34 +432,41 @@
   <div class="container">
     <header class="header">
       <h1>精选视频合集</h1>
-      <p>点击任意封面进入全屏播放（支持双指捏合缩放查看细节）</p>
+      <p>点击任意封面进入全屏播放</p>
     </header>
 
     <main class="video-grid" id="videoGrid"></main>
   </div>
 
-  <!-- 满屏沉浸式播放器容器 -->
+  <!-- 全屏沉浸式播放容器 -->
   <div class="fullscreen-player" id="fullscreenPlayer">
-    <div class="player-top-bar">
-      <button class="control-pill reset-zoom-btn" id="resetZoomBtn" title="恢复原始大小">↺ 还原比例 (<span id="zoomLevelText">1.0x</span>)</button>
-      <button class="control-pill exit-fullscreen-btn" id="exitBtn" title="退出全屏播放 (ESC)">✕</button>
+    <!-- 仅在画面放大后显示还原按钮，无退出播放按钮及退屏提示 -->
+    <button class="reset-zoom-btn" id="resetZoomBtn" title="还原画面比例">↺ 还原比例 (<span id="zoomBadge">1.0x</span>)</button>
+
+    <!-- 左侧亮度 / 右侧音量调节提示浮层 -->
+    <div class="gesture-hud" id="gestureHud">
+      <div class="gesture-hud-label" id="hudLabel">亮度</div>
+      <div class="gesture-hud-value" id="hudValue">100%</div>
+      <div class="gesture-hud-bar">
+        <div class="gesture-hud-fill" id="hudFill"></div>
+      </div>
     </div>
 
-    <!-- 缓冲进度提示框 -->
-    <div class="buffering-indicator" id="bufferingIndicator">
-      <div class="spinner"></div>
-      <div class="buffering-text" id="bufferingText">正在高速连接 R2 视频...</div>
+    <!-- 缓冲进度提示 -->
+    <div class="buffer-indicator" id="bufferIndicator">
+      <div class="buffer-spinner"></div>
+      <div class="buffer-text" id="bufferText">正在连接视频...</div>
       <div class="buffer-bar-track">
         <div class="buffer-bar-fill" id="bufferBarFill"></div>
       </div>
     </div>
 
-    <div id="mediaContainer"></div>
+    <div class="zoom-stage" id="zoomStage"></div>
   </div>
 
   <script>
     // ==========================================
-    // 1. 视频配置列表（请替换为你的 Cloudflare R2 公开访问链接）
+    // 1. 视频配置列表（请替换为你的实际封面图与 R2 视频链接）
     // ==========================================
     const videoList = [
       {
@@ -455,161 +505,231 @@
         videoUrl: "https://520xxx.4everbucket.com/Po7.mp4"
       },
       {
+        title: "视频标题 7：经典电影配乐纯享版",
+        cover: "",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4"
+      },
+      {
         title: "视频标题 8：户外徒步露营装备清单解析",
-        cover: "https://picsum.photos/id/17/600/800",
+        cover: "",
         videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
       },
       {
         title: "视频标题 9：十分钟快手早餐食谱合集",
-        cover: "https://picsum.photos/id/18/600/800",
-        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+        cover: "",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4"
       }
     ];
 
     // ==========================================
-    // 2. 自动渲染网格 + 骨架屏加载 + R2 悬停预缓冲引擎
+    // 2. 自动为 R2 域名添加 DNS 预解析与预连接
     // ==========================================
-    const grid = document.getElementById("videoGrid");
-    const fullscreenPlayer = document.getElementById("fullscreenPlayer");
-    const mediaContainer = document.getElementById("mediaContainer");
-    const exitBtn = document.getElementById("exitBtn");
-    const resetZoomBtn = document.getElementById("resetZoomBtn");
-    const zoomLevelText = document.getElementById("zoomLevelText");
-    const bufferingIndicator = document.getElementById("bufferingIndicator");
-    const bufferingText = document.getElementById("bufferingText");
-    const bufferBarFill = document.getElementById("bufferBarFill");
+    (function setupPreconnect() {
+      const origins = new Set();
+      videoList.forEach(item => {
+        [item.cover, item.videoUrl].forEach(u => {
+          if (u && u.startsWith("http")) {
+            try { origins.add(new URL(u).origin); } catch (e) {}
+          }
+        });
+      });
+      origins.forEach(origin => {
+        const preconnect = document.createElement("link");
+        preconnect.rel = "preconnect";
+        preconnect.href = origin;
+        preconnect.crossOrigin = "anonymous";
+        document.head.appendChild(preconnect);
+      });
+    })();
 
-    const fallbackCover = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800"><rect width="600" height="800" fill="#cfd6d1"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#636e67" font-family="sans-serif" font-size="28">暂无封面图</text></svg>`
-    );
-
-    // 记录已预缓冲过的视频链接，避免重复消耗流量
-    const preloadedUrls = new Set();
-    let activePreloadVideo = null;
-
-    function prebufferVideo(url, cardEl) {
-      const cleanUrl = url.trim();
-      const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(cleanUrl);
-      if (!isDirectVideo || preloadedUrls.has(cleanUrl)) return;
-
-      preloadedUrls.add(cleanUrl);
-
-      // 动态注入 preconnect 提前打通 R2 域名 TLS 握手
-      try {
-        const origin = new URL(cleanUrl).origin;
-        if (!document.querySelector(`link[rel="preconnect"][href="${origin}"]`)) {
-          const link = document.createElement("link");
-          link.rel = "preconnect";
-          link.href = origin;
-          link.crossOrigin = "anonymous";
-          document.head.appendChild(link);
-        }
-      } catch (e) {}
-
-      // 创建后台静默 video 标签拉取视频头部元数据与首段缓冲（Range 分片请求）
-      if (activePreloadVideo) {
-        activePreloadVideo.src = "";
-        activePreloadVideo.load();
-      }
-      const tempVideo = document.createElement("video");
-      tempVideo.preload = "auto";
-      tempVideo.muted = true;
-      tempVideo.src = cleanUrl;
-      activePreloadVideo = tempVideo;
-
-      tempVideo.addEventListener("loadeddata", () => {
-        cardEl.classList.add("preloaded");
-      }, { once: true });
+    // 离线内置 SVG 兜底封面生成器
+    function buildFallbackCover(index) {
+      const palettes = [
+        ["#8fa399", "#697d73"], ["#97a9b4", "#6b808e"], ["#b4a697", "#8a7a6b"],
+        ["#9ba4b5", "#717b8e"], ["#a89fb4", "#7e738c"], ["#8ea8a3", "#647e79"]
+      ];
+      const [c1, c2] = palettes[index % palettes.length];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+        <rect width="600" height="800" fill="url(#g)"/>
+        <circle cx="300" cy="360" r="56" fill="rgba(255,255,255,0.2)"/>
+        <polygon points="286,336 286,384 326,360" fill="#ffffff"/>
+        <text x="300" y="465" font-family="sans-serif" font-size="26" font-weight="bold" fill="#ffffff" text-anchor="middle">VIDEO 0${index + 1}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
-    videoList.forEach((item, index) => {
+    // ==========================================
+    // 3. 悬停 / 触碰智能预缓冲引擎
+    // ==========================================
+    const preloadedUrls = new Set();
+    let hoverTimer = null;
+
+    function triggerVideoPreload(url, cardEl) {
+      if (!url || preloadedUrls.has(url)) return;
+      if (!/\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(url)) return;
+
+      preloadedUrls.add(url);
+      fetch(url, {
+        method: "GET",
+        headers: { "Range": "bytes=0-1048575" },
+        mode: "cors"
+      }).then(() => {
+        if (cardEl) cardEl.classList.add("preloaded");
+      }).catch(() => {
+        const tempVideo = document.createElement("video");
+        tempVideo.preload = "metadata";
+        tempVideo.src = url;
+        if (cardEl) cardEl.classList.add("preloaded");
+      });
+    }
+
+    // ==========================================
+    // 4. 渲染网格卡片与全屏播放控制
+    // ==========================================
+    const grid = document.getElementById("videoGrid");
+    const player = document.getElementById("fullscreenPlayer");
+    const zoomStage = document.getElementById("zoomStage");
+    const resetZoomBtn = document.getElementById("resetZoomBtn");
+    const zoomBadge = document.getElementById("zoomBadge");
+    const bufferIndicator = document.getElementById("bufferIndicator");
+    const bufferText = document.getElementById("bufferText");
+    const bufferBarFill = document.getElementById("bufferBarFill");
+    const gestureHud = document.getElementById("gestureHud");
+    const hudLabel = document.getElementById("hudLabel");
+    const hudValue = document.getElementById("hudValue");
+    const hudFill = document.getElementById("hudFill");
+
+    let activeVideoEl = null;
+
+    videoList.forEach((item, idx) => {
       const card = document.createElement("div");
       card.className = "video-card";
 
-      // 前 4 张（首屏）立即高优先级加载，第 5 张及以后采用原生懒加载
-      const loadingAttr = index < 4 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+      const isPriority = idx < 4;
+      const coverSrc = item.cover && item.cover.trim() !== "" ? item.cover.trim() : buildFallbackCover(idx);
 
       card.innerHTML = `
         <div class="thumbnail-wrapper">
           <div class="skeleton-shimmer"></div>
-          <img src="${item.cover}" alt="${item.title}" ${loadingAttr}>
-          <div class="play-overlay"><div class="play-icon"></div></div>
+          <img
+            src="${coverSrc}"
+            alt="${item.title}"
+            loading="${isPriority ? "eager" : "lazy"}"
+            fetchpriority="${isPriority ? "high" : "auto"}"
+          >
           <span class="preload-badge">⚡ 已就绪</span>
+          <div class="play-overlay"><div class="play-icon"></div></div>
         </div>
         <div class="card-info">
           <h2 class="card-title">${item.title}</h2>
         </div>
       `;
 
-      const thumbWrapper = card.querySelector(".thumbnail-wrapper");
+      const thumbWrap = card.querySelector(".thumbnail-wrapper");
       const imgEl = card.querySelector("img");
 
-      // 图片加载完成或失败后隐藏骨架屏动画
-      const markLoaded = () => thumbWrapper.classList.add("loaded");
-      if (imgEl.complete) {
+      const markLoaded = () => thumbWrap.classList.add("loaded");
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
         markLoaded();
       } else {
-        imgEl.addEventListener("load", markLoaded, { once: true });
+        imgEl.addEventListener("load", markLoaded);
         imgEl.addEventListener("error", () => {
-          imgEl.src = fallbackCover;
+          imgEl.src = buildFallbackCover(idx);
           markLoaded();
-        }, { once: true });
+        });
       }
 
-      // 桌面端鼠标悬停 120ms 后触发预缓冲；手机端手指按下瞬间立即触发预缓冲
-      let hoverTimer = null;
       card.addEventListener("mouseenter", () => {
-        hoverTimer = setTimeout(() => prebufferVideo(item.videoUrl, card), 120);
+        hoverTimer = setTimeout(() => triggerVideoPreload(item.videoUrl.trim(), card), 150);
       });
       card.addEventListener("mouseleave", () => {
         if (hoverTimer) clearTimeout(hoverTimer);
       });
       card.addEventListener("touchstart", () => {
-        prebufferVideo(item.videoUrl, card);
+        triggerVideoPreload(item.videoUrl.trim(), card);
       }, { passive: true });
 
-      card.addEventListener("click", () => startFullscreenPlay(item));
+      card.addEventListener("click", () => openFullscreenPlayer(item));
       grid.appendChild(card);
     });
 
     // ==========================================
-    // 3. 双指捏合缩放与单指拖动逻辑
+    // 5. 手势状态变量（双指缩放 + 单指拖动 + 左右上下滑动调亮度/音量）
     // ==========================================
     let scale = 1;
     let translateX = 0;
     let translateY = 0;
+    let currentBrightness = 1.0; // 亮度范围: 0.25 ~ 1.80 (默认 1.0 = 100%)
+    let currentVolume = 1.0;     // 音量范围: 0.00 ~ 1.00 (默认 1.0 = 100%)
+    let hudHideTimer = null;
+
+    let isPinching = false;
     let initialPinchDistance = 0;
     let initialScale = 1;
-    let isDragging = false;
-    let startPanX = 0;
-    let startPanY = 0;
-    let lastTapTime = 0;
 
-    function updateTransform() {
-      scale = Math.min(Math.max(1, scale), 4);
-      if (scale === 1) {
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let startTranslateX = 0;
+    let startTranslateY = 0;
+
+    // 滑动调亮度/音量状态
+    let gestureMode = null; // null | "brightness" | "volume" | "pan"
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartBrightness = 1.0;
+    let touchStartVolume = 1.0;
+
+    let lastTapTime = 0;
+    const MIN_SCALE = 1;
+    const MAX_SCALE = 4;
+
+    function showGestureHud(label, percent) {
+      hudLabel.textContent = label;
+      hudValue.textContent = Math.round(percent) + "%";
+      hudFill.style.width = Math.max(0, Math.min(100, percent)) + "%";
+      gestureHud.classList.add("visible");
+      if (hudHideTimer) clearTimeout(hudHideTimer);
+      hudHideTimer = setTimeout(() => {
+        gestureHud.classList.remove("visible");
+      }, 900);
+    }
+
+    function applyVideoBrightness() {
+      if (activeVideoEl) {
+        activeVideoEl.style.filter = `brightness(${currentBrightness.toFixed(2)})`;
+      }
+    }
+
+    function applyTransform() {
+      if (scale <= 1) {
+        scale = 1;
         translateX = 0;
         translateY = 0;
         resetZoomBtn.classList.remove("visible");
       } else {
+        const maxOffsetX = (window.innerWidth * (scale - 1)) / 2;
+        const maxOffsetY = (window.innerHeight * (scale - 1)) / 2;
+        translateX = Math.max(-maxOffsetX, Math.min(maxOffsetX, translateX));
+        translateY = Math.max(-maxOffsetY, Math.min(maxOffsetY, translateY));
+        zoomBadge.textContent = scale.toFixed(1) + "x";
         resetZoomBtn.classList.add("visible");
-        zoomLevelText.textContent = scale.toFixed(1) + "x";
       }
-      mediaContainer.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+      zoomStage.style.transform = `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale})`;
     }
 
     function resetZoom() {
       scale = 1;
       translateX = 0;
       translateY = 0;
-      mediaContainer.style.transition = "transform 0.25s ease";
-      updateTransform();
-      setTimeout(() => {
-        mediaContainer.style.transition = "";
-      }, 250);
+      applyTransform();
     }
 
-    resetZoomBtn.addEventListener("click", resetZoom);
+    resetZoomBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      resetZoom();
+    });
 
     function getTouchDistance(touches) {
       const dx = touches[0].clientX - touches[1].clientX;
@@ -617,84 +737,202 @@
       return Math.hypot(dx, dy);
     }
 
-    fullscreenPlayer.addEventListener("touchstart", (e) => {
-      if (e.target.closest(".player-top-bar")) return;
-
+    zoomStage.addEventListener("touchstart", (e) => {
       if (e.touches.length === 2) {
+        isPinching = true;
         isDragging = false;
+        gestureMode = null;
         initialPinchDistance = getTouchDistance(e.touches);
         initialScale = scale;
       } else if (e.touches.length === 1) {
         const now = Date.now();
         if (now - lastTapTime < 280) {
+          e.preventDefault();
           if (scale > 1) {
             resetZoom();
           } else {
-            scale = 2;
-            mediaContainer.style.transition = "transform 0.25s ease";
-            updateTransform();
-            setTimeout(() => { mediaContainer.style.transition = ""; }, 250);
+            scale = 2.2;
+            applyTransform();
           }
           lastTapTime = 0;
           return;
         }
         lastTapTime = now;
 
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+
         if (scale > 1) {
+          // 放大状态下：单指拖动查看画面细节
+          gestureMode = "pan";
           isDragging = true;
-          startPanX = e.touches[0].clientX - translateX;
-          startPanY = e.touches[0].clientY - translateY;
+          dragStartX = touchStartX;
+          dragStartY = touchStartY;
+          startTranslateX = translateX;
+          startTranslateY = translateY;
+        } else {
+          // 正常 1.0x 比例下：左侧上下滑调亮度，右侧上下滑调音量
+          gestureMode = null; // 等滑动方向明确后再锁定
+          touchStartBrightness = currentBrightness;
+          touchStartVolume = activeVideoEl ? activeVideoEl.volume : currentVolume;
         }
       }
     }, { passive: false });
 
-    fullscreenPlayer.addEventListener("touchmove", (e) => {
-      if (e.target.closest(".player-top-bar")) return;
+    zoomStage.addEventListener("touchmove", (e) => {
+      if (isPinching && e.touches.length === 2) {
+        e.preventDefault();
+        const currentDist = getTouchDistance(e.touches);
+        scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, initialScale * (currentDist / initialPinchDistance)));
+        applyTransform();
+        return;
+      }
 
-      if (e.touches.length === 2 && initialPinchDistance > 0) {
-        e.preventDefault();
-        const currentDistance = getTouchDistance(e.touches);
-        scale = initialScale * (currentDistance / initialPinchDistance);
-        updateTransform();
-      } else if (e.touches.length === 1 && isDragging && scale > 1) {
-        e.preventDefault();
-        translateX = e.touches[0].clientX - startPanX;
-        translateY = e.touches[0].clientY - startPanY;
-        updateTransform();
+      if (e.touches.length === 1) {
+        const curX = e.touches[0].clientX;
+        const curY = e.touches[0].clientY;
+        const dx = curX - touchStartX;
+        const dy = curY - touchStartY;
+
+        if (gestureMode === "pan" && isDragging && scale > 1) {
+          e.preventDefault();
+          translateX = startTranslateX + (curX - dragStartX);
+          translateY = startTranslateY + (curY - dragStartY);
+          applyTransform();
+          return;
+        }
+
+        // 在未放大状态下，判定是否为垂直滑动以调节亮度或音量
+        if (scale === 1 && !isPinching) {
+          if (!gestureMode && (Math.abs(dy) > 10 || Math.abs(dx) > 10)) {
+            if (Math.abs(dy) > Math.abs(dx)) {
+              gestureMode = touchStartX < window.innerWidth / 2 ? "brightness" : "volume";
+            } else {
+              gestureMode = "horizontal"; // 横向滑动交给原生进度条
+            }
+          }
+
+          if (gestureMode === "brightness") {
+            e.preventDefault();
+            // 向上滑动 (dy < 0) 增加亮度，向下滑动减少亮度
+            const deltaRatio = -dy / (window.innerHeight * 0.55);
+            currentBrightness = Math.max(0.25, Math.min(1.80, touchStartBrightness + deltaRatio * 1.55));
+            applyVideoBrightness();
+            // 映射 0.25~1.80 为 10%~100% 直观显示（默认 1.0 显示为 60% 左右或直接显示相对百分比）
+            const displayPercent = ((currentBrightness - 0.25) / (1.80 - 0.25)) * 100;
+            showGestureHud("☀ 屏幕亮度", displayPercent);
+          } else if (gestureMode === "volume") {
+            e.preventDefault();
+            // 向上滑动 (dy < 0) 增大音量，向下滑动减小音量
+            const deltaRatio = -dy / (window.innerHeight * 0.55);
+            currentVolume = Math.max(0, Math.min(1, touchStartVolume + deltaRatio));
+            if (activeVideoEl) {
+              activeVideoEl.muted = false;
+              activeVideoEl.volume = currentVolume;
+            }
+            showGestureHud(currentVolume === 0 ? "🔇 静音" : "🔊 音量", currentVolume * 100);
+          }
+        }
       }
     }, { passive: false });
 
-    fullscreenPlayer.addEventListener("touchend", (e) => {
-      if (e.touches.length < 2) {
-        initialPinchDistance = 0;
-      }
+    zoomStage.addEventListener("touchend", (e) => {
+      if (e.touches.length < 2) isPinching = false;
       if (e.touches.length === 0) {
         isDragging = false;
+        gestureMode = null;
       }
     });
 
-    fullscreenPlayer.addEventListener("wheel", (e) => {
+    // 电脑端支持 Ctrl + 滚轮缩放
+    zoomStage.addEventListener("wheel", (e) => {
+      if (!player.classList.contains("active")) return;
       if (e.ctrlKey || scale > 1) {
         e.preventDefault();
-        scale += e.deltaY * -0.002;
-        updateTransform();
+        const delta = e.deltaY < 0 ? 0.2 : -0.2;
+        scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale + delta));
+        applyTransform();
       }
     }, { passive: false });
 
-    // ==========================================
-    // 4. 全屏播放与实时缓冲进度反馈
-    // ==========================================
-    function requestBrowserFullscreen(el) {
-      if (el.requestFullscreen) {
-        el.requestFullscreen().catch(() => {});
-      } else if (el.webkitRequestFullscreen) {
-        el.webkitRequestFullscreen();
-      } else if (el.msRequestFullscreen) {
-        el.msRequestFullscreen();
+    // 缓冲进度 UI 更新
+    function showBufferUI(text, percent) {
+      bufferText.textContent = text;
+      if (typeof percent === "number") {
+        bufferBarFill.style.width = Math.min(100, Math.max(0, percent)) + "%";
+      }
+      bufferIndicator.classList.add("visible");
+    }
+
+    function hideBufferUI() {
+      bufferIndicator.classList.remove("visible");
+    }
+
+    // 打开全屏播放
+    function openFullscreenPlayer(item) {
+      resetZoom();
+      zoomStage.innerHTML = "";
+      activeVideoEl = null;
+      currentBrightness = 1.0;
+
+      const url = item.videoUrl.trim();
+      const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(url);
+
+      if (isDirectVideo) {
+        showBufferUI("正在高速连接 R2 视频...", 8);
+
+        const video = document.createElement("video");
+        video.src = url;
+        video.controls = true;
+        video.autoplay = true;
+        video.preload = "auto";
+        video.playsInline = true;
+        video.setAttribute("webkit-playsinline", "true");
+        video.setAttribute("controlsList", "nodownload");
+        video.volume = currentVolume;
+        activeVideoEl = video;
+
+        video.addEventListener("progress", () => {
+          if (video.duration > 0 && video.buffered.length > 0) {
+            const bufferedEnd = video.buffered.end(video.buffered.length - 1);
+            const percent = Math.round((bufferedEnd / video.duration) * 100);
+            if (bufferIndicator.classList.contains("visible")) {
+              showBufferUI(`已缓冲 ${percent}%...`, percent);
+            }
+          }
+        });
+
+        video.addEventListener("waiting", () => {
+          showBufferUI("网络波动，正在缓冲中...", null);
+        });
+
+        video.addEventListener("canplay", hideBufferUI);
+        video.addEventListener("playing", hideBufferUI);
+
+        video.addEventListener("error", () => {
+          showBufferUI("视频加载失败，请检查 R2 链接或跨域设置", 0);
+        });
+
+        zoomStage.appendChild(video);
+      } else {
+        hideBufferUI();
+        const iframe = document.createElement("iframe");
+        iframe.src = url;
+        iframe.allow = "autoplay; fullscreen; picture-in-picture";
+        iframe.allowFullscreen = true;
+        zoomStage.appendChild(iframe);
+      }
+
+      player.classList.add("active");
+
+      if (player.requestFullscreen) {
+        player.requestFullscreen().catch(() => {});
+      } else if (player.webkitRequestFullscreen) {
+        player.webkitRequestFullscreen();
       }
     }
 
-    function exitBrowserFullscreen() {
+    function closeFullscreenPlayer() {
       if (document.fullscreenElement || document.webkitFullscreenElement) {
         if (document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
@@ -702,100 +940,31 @@
           document.webkitExitFullscreen();
         }
       }
-    }
-
-    function showBuffering(text, percent) {
-      bufferingText.textContent = text;
-      if (typeof percent === "number") {
-        bufferBarFill.style.width = Math.min(100, Math.max(5, percent)) + "%";
-      }
-      bufferingIndicator.classList.add("visible");
-    }
-
-    function hideBuffering() {
-      bufferingIndicator.classList.remove("visible");
-    }
-
-    function startFullscreenPlay(item) {
+      player.classList.remove("active");
+      hideBufferUI();
+      gestureHud.classList.remove("visible");
       resetZoom();
-      mediaContainer.innerHTML = "";
-      const url = item.videoUrl.trim();
-      const isDirectVideo = /\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(url);
-
-      if (isDirectVideo) {
-        const video = document.createElement("video");
-        video.src = url;
-        video.controls = true;
-        video.autoplay = true;
-        video.preload = "auto";
-        video.playsInline = true;
-        video.setAttribute("controlsList", "nodownload");
-
-        showBuffering("正在连接视频流...", 15);
-
-        // 实时计算已缓冲百分比并更新进度条
-        const updateBufferProgress = () => {
-          if (video.duration > 0 && video.buffered.length > 0) {
-            const bufferedEnd = video.buffered.end(video.buffered.length - 1);
-            const percent = Math.round((bufferedEnd / video.duration) * 100);
-            if (video.readyState < 3) {
-              showBuffering(`正在缓冲视频 (${percent}%)...`, percent);
-            }
-          }
-        };
-
-        video.addEventListener("loadstart", () => showBuffering("正在请求视频数据...", 10));
-        video.addEventListener("loadedmetadata", () => showBuffering("已获取视频信息，准备播放...", 30));
-        video.addEventListener("progress", updateBufferProgress);
-        video.addEventListener("waiting", () => showBuffering("网络缓冲中，请稍候...", 45));
-        video.addEventListener("canplay", hideBuffering);
-        video.addEventListener("playing", hideBuffering);
-        video.addEventListener("error", () => {
-          showBuffering("视频加载失败，请刷新", 100);
-        });
-
-        mediaContainer.appendChild(video);
-      } else {
-        showBuffering("正在加载嵌入播放器...", 50);
-        const iframe = document.createElement("iframe");
-        iframe.src = url;
-        iframe.allow = "autoplay; fullscreen; picture-in-picture";
-        iframe.allowFullscreen = true;
-        iframe.addEventListener("load", hideBuffering);
-        mediaContainer.appendChild(iframe);
-      }
-
-      fullscreenPlayer.classList.add("active");
-      document.body.style.overflow = "hidden";
-      requestBrowserFullscreen(fullscreenPlayer);
+      zoomStage.innerHTML = "";
+      activeVideoEl = null;
     }
 
-    function stopFullscreenPlay() {
-      exitBrowserFullscreen();
-      hideBuffering();
-      fullscreenPlayer.classList.remove("active");
-      document.body.style.overflow = "";
-      mediaContainer.innerHTML = "";
-      resetZoom();
-    }
-
-    exitBtn.addEventListener("click", stopFullscreenPlay);
-
+    // 监听系统手势返回（popstate）或 ESC 退出原生全屏时自动关闭播放层
     document.addEventListener("fullscreenchange", () => {
-      if (!document.fullscreenElement && fullscreenPlayer.classList.contains("active")) {
-        stopFullscreenPlay();
+      if (!document.fullscreenElement && player.classList.contains("active")) {
+        closeFullscreenPlayer();
       }
     });
     document.addEventListener("webkitfullscreenchange", () => {
-      if (!document.webkitFullscreenElement && fullscreenPlayer.classList.contains("active")) {
-        stopFullscreenPlay();
+      if (!document.webkitFullscreenElement && player.classList.contains("active")) {
+        closeFullscreenPlayer();
       }
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && fullscreenPlayer.classList.contains("active")) {
-        stopFullscreenPlay();
+      if (e.key === "Escape" && player.classList.contains("active")) {
+        closeFullscreenPlayer();
       }
     });
   </script>
+
 </body>
 </html>
