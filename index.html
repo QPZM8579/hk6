@@ -202,12 +202,12 @@
       overflow: hidden;
     }
 
-    /* 全屏沉浸式播放层（无边框，满屏黑底） */
+    /* 网页满屏沉浸式播放层（纯 CSS 铺满视口，不触发安卓系统全屏弹窗） */
     .fullscreen-player {
       position: fixed;
       inset: 0;
       width: 100vw;
-      height: 100vh;
+      height: 100dvh;
       background: #000;
       z-index: 9999;
       display: none;
@@ -222,7 +222,7 @@
       display: flex;
     }
 
-    /* 仅保留还原比例按钮（放大后才显示） */
+    /* 仅在画面放大后显示还原按钮 */
     .reset-zoom-btn {
       position: fixed;
       top: 18px;
@@ -438,9 +438,8 @@
     <main class="video-grid" id="videoGrid"></main>
   </div>
 
-  <!-- 全屏沉浸式播放容器 -->
+  <!-- 网页满屏沉浸式播放容器（无系统全屏提示弹窗） -->
   <div class="fullscreen-player" id="fullscreenPlayer">
-    <!-- 仅在画面放大后显示还原按钮，无退出播放按钮及退屏提示 -->
     <button class="reset-zoom-btn" id="resetZoomBtn" title="还原画面比例">↺ 还原比例 (<span id="zoomBadge">1.0x</span>)</button>
 
     <!-- 左侧亮度 / 右侧音量调节提示浮层 -->
@@ -503,16 +502,6 @@
         title: "卷须39P",
         cover: "https://img.91papa.loan/img/2026/06/dbfa54965c3144dd937ca221c1b402da.webp",
         videoUrl: "https://520xxx.4everbucket.com/Po7.mp4"
-      },
-      {
-        title: "视频标题 7：经典电影配乐纯享版",
-        cover: "",
-        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4"
-      },
-      {
-        title: "视频标题 8：户外徒步露营装备清单解析",
-        cover: "",
-        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
       },
       {
         title: "视频标题 9：十分钟快手早餐食谱合集",
@@ -660,8 +649,8 @@
     let scale = 1;
     let translateX = 0;
     let translateY = 0;
-    let currentBrightness = 1.0; // 亮度范围: 0.25 ~ 1.80 (默认 1.0 = 100%)
-    let currentVolume = 1.0;     // 音量范围: 0.00 ~ 1.00 (默认 1.0 = 100%)
+    let currentBrightness = 1.0;
+    let currentVolume = 1.0;
     let hudHideTimer = null;
 
     let isPinching = false;
@@ -674,8 +663,7 @@
     let startTranslateX = 0;
     let startTranslateY = 0;
 
-    // 滑动调亮度/音量状态
-    let gestureMode = null; // null | "brightness" | "volume" | "pan"
+    let gestureMode = null;
     let touchStartX = 0;
     let touchStartY = 0;
     let touchStartBrightness = 1.0;
@@ -763,7 +751,6 @@
         touchStartY = e.touches[0].clientY;
 
         if (scale > 1) {
-          // 放大状态下：单指拖动查看画面细节
           gestureMode = "pan";
           isDragging = true;
           dragStartX = touchStartX;
@@ -771,8 +758,7 @@
           startTranslateX = translateX;
           startTranslateY = translateY;
         } else {
-          // 正常 1.0x 比例下：左侧上下滑调亮度，右侧上下滑调音量
-          gestureMode = null; // 等滑动方向明确后再锁定
+          gestureMode = null;
           touchStartBrightness = currentBrightness;
           touchStartVolume = activeVideoEl ? activeVideoEl.volume : currentVolume;
         }
@@ -802,28 +788,24 @@
           return;
         }
 
-        // 在未放大状态下，判定是否为垂直滑动以调节亮度或音量
         if (scale === 1 && !isPinching) {
           if (!gestureMode && (Math.abs(dy) > 10 || Math.abs(dx) > 10)) {
             if (Math.abs(dy) > Math.abs(dx)) {
               gestureMode = touchStartX < window.innerWidth / 2 ? "brightness" : "volume";
             } else {
-              gestureMode = "horizontal"; // 横向滑动交给原生进度条
+              gestureMode = "horizontal";
             }
           }
 
           if (gestureMode === "brightness") {
             e.preventDefault();
-            // 向上滑动 (dy < 0) 增加亮度，向下滑动减少亮度
             const deltaRatio = -dy / (window.innerHeight * 0.55);
             currentBrightness = Math.max(0.25, Math.min(1.80, touchStartBrightness + deltaRatio * 1.55));
             applyVideoBrightness();
-            // 映射 0.25~1.80 为 10%~100% 直观显示（默认 1.0 显示为 60% 左右或直接显示相对百分比）
             const displayPercent = ((currentBrightness - 0.25) / (1.80 - 0.25)) * 100;
             showGestureHud("☀ 屏幕亮度", displayPercent);
           } else if (gestureMode === "volume") {
             e.preventDefault();
-            // 向上滑动 (dy < 0) 增大音量，向下滑动减小音量
             const deltaRatio = -dy / (window.innerHeight * 0.55);
             currentVolume = Math.max(0, Math.min(1, touchStartVolume + deltaRatio));
             if (activeVideoEl) {
@@ -868,7 +850,7 @@
       bufferIndicator.classList.remove("visible");
     }
 
-    // 打开全屏播放
+    // 打开满屏播放（已移除 requestFullscreen，彻底消除安卓系统全屏顶部提示）
     function openFullscreenPlayer(item) {
       resetZoom();
       zoomStage.innerHTML = "";
@@ -888,7 +870,8 @@
         video.preload = "auto";
         video.playsInline = true;
         video.setAttribute("webkit-playsinline", "true");
-        video.setAttribute("controlsList", "nodownload");
+        video.setAttribute("controlsList", "nodownload nofullscreen");
+        video.disablePictureInPicture = true;
         video.volume = currentVolume;
         activeVideoEl = video;
 
@@ -918,50 +901,44 @@
         hideBufferUI();
         const iframe = document.createElement("iframe");
         iframe.src = url;
-        iframe.allow = "autoplay; fullscreen; picture-in-picture";
-        iframe.allowFullscreen = true;
+        iframe.allow = "autoplay; picture-in-picture";
         zoomStage.appendChild(iframe);
       }
 
       player.classList.add("active");
+      document.body.style.overflow = "hidden";
 
-      if (player.requestFullscreen) {
-        player.requestFullscreen().catch(() => {});
-      } else if (player.webkitRequestFullscreen) {
-        player.webkitRequestFullscreen();
+      // 注入一条历史记录，让手机侧滑返回直接关闭播放器而不是跳出网页
+      if (!history.state || !history.state.playerOpen) {
+        history.pushState({ playerOpen: true }, "");
       }
     }
 
-    function closeFullscreenPlayer() {
-      if (document.fullscreenElement || document.webkitFullscreenElement) {
-        if (document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        }
-      }
+    function closeFullscreenPlayer(fromPopState = false) {
       player.classList.remove("active");
+      document.body.style.overflow = "";
       hideBufferUI();
       gestureHud.classList.remove("visible");
       resetZoom();
       zoomStage.innerHTML = "";
       activeVideoEl = null;
+
+      if (!fromPopState && history.state && history.state.playerOpen) {
+        history.back();
+      }
     }
 
-    // 监听系统手势返回（popstate）或 ESC 退出原生全屏时自动关闭播放层
-    document.addEventListener("fullscreenchange", () => {
-      if (!document.fullscreenElement && player.classList.contains("active")) {
-        closeFullscreenPlayer();
+    // 监听手机系统侧滑返回键
+    window.addEventListener("popstate", () => {
+      if (player.classList.contains("active")) {
+        closeFullscreenPlayer(true);
       }
     });
-    document.addEventListener("webkitfullscreenchange", () => {
-      if (!document.webkitFullscreenElement && player.classList.contains("active")) {
-        closeFullscreenPlayer();
-      }
-    });
+
+    // 监听电脑键盘 ESC 键关闭播放
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && player.classList.contains("active")) {
-        closeFullscreenPlayer();
+        closeFullscreenPlayer(false);
       }
     });
   </script>
