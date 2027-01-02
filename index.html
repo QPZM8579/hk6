@@ -202,7 +202,7 @@
       overflow: hidden;
     }
 
-    /* 网页满屏沉浸式播放层（纯 CSS 铺满视口，不触发安卓系统全屏弹窗） */
+    /* 网页满屏沉浸式播放层（默认不弹系统提示，点击右下角全屏可随时切换） */
     .fullscreen-player {
       position: fixed;
       inset: 0;
@@ -438,7 +438,7 @@
     <main class="video-grid" id="videoGrid"></main>
   </div>
 
-  <!-- 网页满屏沉浸式播放容器（无系统全屏提示弹窗） -->
+  <!-- 网页满屏沉浸式播放容器 -->
   <div class="fullscreen-player" id="fullscreenPlayer">
     <button class="reset-zoom-btn" id="resetZoomBtn" title="还原画面比例">↺ 还原比例 (<span id="zoomBadge">1.0x</span>)</button>
 
@@ -850,7 +850,7 @@
       bufferIndicator.classList.remove("visible");
     }
 
-    // 打开满屏播放（已移除 requestFullscreen，彻底消除安卓系统全屏顶部提示）
+    // 打开满屏播放（默认铺满视口，同时保留右下角原生全屏按钮供手动点击）
     function openFullscreenPlayer(item) {
       resetZoom();
       zoomStage.innerHTML = "";
@@ -870,8 +870,7 @@
         video.preload = "auto";
         video.playsInline = true;
         video.setAttribute("webkit-playsinline", "true");
-        video.setAttribute("controlsList", "nodownload nofullscreen");
-        video.disablePictureInPicture = true;
+        video.setAttribute("controlsList", "nodownload");
         video.volume = currentVolume;
         activeVideoEl = video;
 
@@ -901,7 +900,8 @@
         hideBufferUI();
         const iframe = document.createElement("iframe");
         iframe.src = url;
-        iframe.allow = "autoplay; picture-in-picture";
+        iframe.allow = "autoplay; fullscreen; picture-in-picture";
+        iframe.allowFullscreen = true;
         zoomStage.appendChild(iframe);
       }
 
@@ -915,6 +915,13 @@
     }
 
     function closeFullscreenPlayer(fromPopState = false) {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
       player.classList.remove("active");
       document.body.style.overflow = "";
       hideBufferUI();
@@ -935,9 +942,14 @@
       }
     });
 
-    // 监听电脑键盘 ESC 键关闭播放
+    // 监听电脑键盘 ESC 键关闭播放（仅当未处于视频自身全屏时关闭播放器）
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && player.classList.contains("active")) {
+      if (
+        e.key === "Escape" &&
+        player.classList.contains("active") &&
+        !document.fullscreenElement &&
+        !document.webkitFullscreenElement
+      ) {
         closeFullscreenPlayer(false);
       }
     });
